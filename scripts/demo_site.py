@@ -10,7 +10,7 @@ Needs a database filled with demo data and a built zman-app:
     cargo build -p zman-desktop
     ZMAN_HOME=./demo python scripts/demo_site.py 2026-11-19
 """
-import io, json, os, shutil, subprocess, sys
+import hashlib, io, json, os, shutil, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UI = os.path.join(ROOT, "crates", "desktop", "ui")
@@ -144,6 +144,10 @@ for name in ("style.css", "app.js"):
 # The demo is part of the home page; search engines should not list it alone.
 page = io.open(os.path.join(UI, "index.html"), encoding="utf-8").read()
 page = page.replace("<title>", '<meta name="robots" content="noindex">\n  <title>', 1)
+# Browsers keep these files for a while: their address changes when they do.
+stamp = hashlib.sha256(b"".join(open(os.path.join(UI, name), "rb").read() for name in ("style.css", "mock.js", "app.js"))).hexdigest()[:8]
+for name in ("style.css", "mock.js", "app.js"):
+    page = page.replace('"%s"' % name, '"%s?v=%s"' % (name, stamp), 1)
 with io.open(os.path.join(OUT, "index.html"), "w", encoding="utf-8", newline="\n") as f:
     f.write(page)
 print("demo data rebuilt for", day)
