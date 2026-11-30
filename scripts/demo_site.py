@@ -59,12 +59,13 @@ MOCK = """// Demo data, used when the dashboard runs in a browser instead of ins
   };
   const clients = [
     { name: "Acme", own: false, keywords: ["acme"], domains: ["acme.com"], apps: [], payments: [{ date: "2026-11-05", amount: 1200, currency: "USD", note: "" }] },
-    { name: "Studio Norte", own: false, keywords: ["norte"], domains: [], apps: ["figma.exe"], payments: [{ date: "2026-11-10", amount: 450000, currency: "ARS", note: "" }] },
-    { name: "Side project", own: true, keywords: ["zman"], domains: ["github.com"], apps: [], payments: [] },
+    { name: "Estudio Norte", own: false, keywords: ["norte"], domains: [], apps: ["figma.exe"], payments: [{ date: "2026-11-10", amount: 450000, currency: "ARS", note: "" }] },
+    { name: "Café Rivera", own: false, keywords: ["rivera"], domains: [], apps: [], payments: [{ date: "2026-11-18", amount: 280000, currency: "ARS", note: "" }] },
+    { name: "Mi blog", own: true, keywords: ["blog"], domains: [], apps: [], payments: [] },
   ];
   const H = 3600000;
   const clientsReply = () => {
-    const month = { Acme: 31 * H, "Studio Norte": 9.5 * H, "Side project": 6 * H };
+    const month = { Acme: 31 * H, "Estudio Norte": 9.5 * H, "Café Rivera": (22 + 10 / 60) * H, "Mi blog": 6 * H };
     const usage = (ms, c) => {
       const paid = {};
       for (const p of c.payments) paid[p.currency] = (paid[p.currency] || 0) + p.amount;
@@ -77,7 +78,7 @@ MOCK = """// Demo data, used when the dashboard runs in a browser instead of ins
       period: { total_ms: 0, unassigned_ms: 1.2 * H, clients: known.map((c) => ({ ...usage(month[c.name] / 9, c), paid: [], per_hour: [] })) },
       month: { total_ms: 0, unassigned_ms: 14 * H, clients: known.map((c) => usage(month[c.name], c)).sort((a, b) => b.ms - a.ms) },
       month_start: "2026-11-01",
-      suggestions: [{ name: "landing-cafe", ms: 2.5 * H }],
+      suggestions: [{ name: "tienda-lopez", ms: 2.5 * H }],
     };
   };
   let pairing = null;
