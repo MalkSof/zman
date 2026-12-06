@@ -1,4 +1,4 @@
-# zman
+# Tu Hora Vale (zman)
 
 [English](README.md) · **Español**
 
@@ -8,7 +8,10 @@ tiempo, te muestra a dónde se va tu tiempo y deja que tu asistente de IA
 responda preguntas sobre eso. Tus datos quedan en tu máquina salvo que elijas
 sincronizarlos con tu propio servidor.
 
-Sitio web y demo en vivo: https://zman.malkadigital.com/
+Sitio web y demo en vivo: https://tuhoravale.com/
+
+La app se llama **Tu Hora Vale** desde la versión 0.4.0. `zman` sigue siendo el
+nombre de este repositorio, de los crates y de la herramienta de terminal.
 
 > Estado: temprano. Desarrollado y probado en Windows. Ver
 > [qué está verificado](#qué-está-verificado).

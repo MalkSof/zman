@@ -1,4 +1,4 @@
-# zman
+# Tu Hora Vale (zman)
 
 **English** · [Español](README.es.md)
 
@@ -8,7 +8,10 @@ how long, shows you where your time goes, and lets your AI assistant answer
 questions about it. Your data stays on your machine unless you choose to sync
 it to your own server.
 
-Website and live demo: https://zman.malkadigital.com/
+Website and live demo, in Spanish: https://tuhoravale.com/
+
+The app is called **Tu Hora Vale** since version 0.4.0. `zman` remains the name
+of this repository, of the crates and of the command line tool.
 
 > Status: early. Developed and tested on Windows. See
 > [what has been verified](#what-has-been-verified).

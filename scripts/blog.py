@@ -13,12 +13,12 @@ TEXT = {
     "en": {"prefix": "", "blog": "Blog", "lead": "Numbers, guides and comparisons about time, focus and working with AI.",
            "title": "zman blog · time tracking, focus and AI", "read": "Read", "home": "Home",
            "cta_title": "See where your own time goes", "cta_text": "zman is a free, open source automatic time tracker for Windows. Your data stays on your computer.",
-           "cta": "Download zman free", "maker": "Made by MalkaDigital · custom websites and software", "back": "All articles", "footer": "free and open source time tracker",
+           "cta": "Download zman free", "get": "Download", "by": "By the MalkaDigital team", "updated": "updated", "more": "Keep reading", "try": "You can also %s.", "maker": "Made by MalkaDigital · custom websites and software", "back": "All articles", "footer": "free and open source time tracker",
            "date": lambda d: "%s %d, %s" % (["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][int(d[5:7]) - 1], int(d[8:10]), d[:4])},
     "es": {"prefix": "es/", "blog": "Blog", "lead": "Datos, guías y comparativas sobre tiempo, foco y trabajo con IA.",
            "title": "Blog de zman · registro de tiempo, foco e IA", "read": "Leer", "home": "Inicio",
            "cta_title": "Mirá a dónde se va tu propio tiempo", "cta_text": "zman es un time tracker automático, gratis y open source para Windows. Tus datos quedan en tu computadora.",
-           "cta": "Descargar zman gratis", "maker": "Hecho por MalkaDigital · sitios y software a medida", "back": "Todos los artículos", "footer": "time tracker gratis y open source",
+           "cta": "Descargar zman gratis", "get": "Descargar", "by": "Por el equipo de MalkaDigital", "updated": "actualizado el", "more": "Seguí leyendo", "try": "También podés %s.", "maker": "Hecho por MalkaDigital · sitios y software a medida", "back": "Todos los artículos", "footer": "time tracker gratis y open source",
            "date": lambda d: "%d de %s de %s" % (int(d[8:10]), ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"][int(d[5:7]) - 1], d[:4])},
 }
 
@@ -37,23 +37,31 @@ PAGE = """<!doctype html>
   <meta property="og:title" content="{title}">
   <meta property="og:description" content="{description}">
   <meta property="og:image" content="{site}og-{lang}.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{title}">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{title}">
+  <meta name="twitter:description" content="{description}">
+  <meta name="twitter:image" content="{site}og-{lang}.png">
   <meta name="theme-color" content="#14161c">
 {structured}
   <link rel="alternate" type="application/rss+xml" title="zman" href="{site}{prefix}blog/feed.xml">
-  <link rel="icon" href="{root}icon.png">
+  <link rel="icon" href="{root}favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="512x512" href="{root}icon.png">
+  <link rel="apple-touch-icon" href="{root}apple-touch-icon.png">
   <link rel="stylesheet" href="{root}site.css">
 </head>
 <body>
   <header class="nav">
-    <a class="brand" href="{home}"><img src="{root}icon.png" alt="zman" width="28" height="28">zman</a>
+    <a class="brand" href="{home}"><img src="{root}icon-64.png" alt="zman" width="28" height="28">zman</a>
     <nav>
       <a href="{home}">{home_label}</a>
       <a href="{blog}">Blog</a>
     </nav>
     <div class="nav-right">
       <span class="lang-toggle">{toggle}</span>
-      <a class="btn small" href="%s">GitHub</a>
+      <a class="btn small" href="{home}#download">{get}</a>
     </div>
   </header>
   <main>
@@ -67,16 +75,21 @@ PAGE = """<!doctype html>
   <footer>
     <span>zman · {footer} · MIT</span>
     <a href="https://malkadigital.com/">{maker}</a>
-    <a href="%s">github.com/MalkSof/zman</a>
+{legal}    <a href="%s">github.com/MalkSof/zman</a>
   </footer>
 </body>
 </html>
-""" % (REPO, REPO)
+""" % REPO
 
 
 # Set by `only`: the address of the site being built, when it carries just
 # the posts that belong to it.
 OWN = None
+# Links for the footer of every page, as (label, path from the root of the site).
+LEGAL = []
+# Where a post invites to try the paid plan, as (address, what the link says).
+TRIAL = None
+MAKER = {"@type": "Organization", "name": "MalkaDigital", "url": "https://malkadigital.com/"}
 
 
 def only(lang, site):
@@ -121,20 +134,29 @@ def render(lang, path, site, title, description, body, others, og_type="website"
     return PAGE.format(
         lang=lang, title=esc(title), description=esc(description), url=site + path, canonical=canonical or site + path, site=site, root=root,
         prefix=t["prefix"], alternates="\n".join(alternates), og_type=og_type,
-        structured="" if structured is None else '  <script type="application/ld+json">%s</script>' % json.dumps(structured, ensure_ascii=False),
+        structured="\n".join('  <script type="application/ld+json">%s</script>' % json.dumps(item, ensure_ascii=False)
+                             for item in (structured if isinstance(structured, list) else [structured] if structured else [])),
+        get=t["get"], legal="".join('    <a href="%s%s">%s</a>\n' % (root, to, label) for label, to in LEGAL),
         home=root + t["prefix"] if root + t["prefix"] else "./", home_label=t["home"], blog=root + t["prefix"] + "blog/",
         toggle=toggle, body=body, cta_title=t["cta_title"], cta_text=t["cta_text"], cta=t["cta"], footer=t["footer"], maker=t["maker"],
     )
 
 
-def cards(posts, lang, root, limit=None):
+def cards(posts, lang, root, limit=None, heading="h3", skip=None):
     """Links to the posts of one language, newest first."""
-    listed = sorted((p[lang] for p in posts.values() if lang in p), key=lambda p: p["date"], reverse=True)[:limit]
+    listed = sorted((p[lang] for p in posts.values() if lang in p and p[lang]["name"] != skip), key=lambda p: p["date"], reverse=True)[:limit]
     return "\n".join(
-        '        <a class="post-card" href="%s%s"><time datetime="%s">%s</time><h3>%s</h3><p>%s</p></a>'
-        % (root, p["path"], p["date"], TEXT[lang]["date"](p["date"]), html.escape(p["title"]), html.escape(p["description"]))
+        '        <a class="post-card" href="%s%s"><time datetime="%s">%s</time><%s>%s</%s><p>%s</p></a>'
+        % (root, p["path"], p["date"], TEXT[lang]["date"](p["date"]), heading, html.escape(p["title"]), heading, html.escape(p["description"]))
         for p in listed
     )
+
+
+def breadcrumbs(site, lang, trail):
+    """The path from the home page to a page, for search engines. `trail` is (name, path) after the home."""
+    steps = [(TEXT[lang]["home"], TEXT[lang]["prefix"])] + trail
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": n, "name": name, "item": site + path} for n, (name, path) in enumerate(steps, 1)]}
 
 
 def build(src, out, site, write):
@@ -144,9 +166,10 @@ def build(src, out, site, write):
     for lang, t in TEXT.items():
         index = t["prefix"] + "blog/"
         body = '    <section class="post-index">\n      <h1>%s</h1>\n      <p class="section-lead">%s</p>\n      <div class="post-list">\n%s\n      </div>\n    </section>' % (
-            t["blog"], t["lead"], cards(posts, lang, "../" * index.count("/")))
+            t["blog"], t["lead"], cards(posts, lang, "../" * index.count("/"), heading="h2"))
         others = {code: other["prefix"] + "blog/" for code, other in TEXT.items()}
-        write(os.path.join(out, index, "index.html"), render(lang, index, site, t["title"], t["lead"], body, others))
+        write(os.path.join(out, index, "index.html"),
+              render(lang, index, site, t["title"], t["lead"], body, others, structured=breadcrumbs(site, lang, [(t["blog"], index)])))
         paths.append((index, others))
 
         items = []
@@ -157,15 +180,24 @@ def build(src, out, site, write):
             others = {code: version["path"] for code, version in versions.items()}
             home = "../" * post["path"].count("/") + t["prefix"]
             article = post["body"].replace("{{home}}", home or "./")
-            body = '    <article class="post">\n      <a class="post-back" href="../">← %s</a>\n      <h1>%s</h1>\n      <p class="post-meta"><time datetime="%s">%s</time></p>\n%s\n    </article>' % (
-                t["back"], html.escape(post["title"]), post["date"], t["date"](post["date"]), article)
-            structured = {
+            updated = post.get("updated", post["date"])
+            meta = '<time datetime="%s">%s</time> · %s' % (post["date"], t["date"](post["date"]), t["by"])
+            if updated != post["date"]:
+                meta += ' · %s <time datetime="%s">%s</time>' % (t["updated"], updated, t["date"](updated))
+            more = cards(posts, lang, "../" * post["path"].count("/"), 3, skip=post["name"])
+            if TRIAL:
+                article += '\n      <p class="post-note">%s</p>' % (t["try"] % ('<a href="%s">%s</a>' % TRIAL))
+            if more:
+                article += '\n      <h2>%s</h2>\n      <div class="post-list">\n%s\n      </div>' % (t["more"], more)
+            body = '    <article class="post">\n      <a class="post-back" href="../">← %s</a>\n      <h1>%s</h1>\n      <p class="post-meta">%s</p>\n%s\n    </article>' % (
+                t["back"], html.escape(post["title"]), meta, article)
+            structured = [{
                 "@context": "https://schema.org", "@type": "BlogPosting", "headline": post["title"],
-                "description": post["description"], "datePublished": post["date"], "dateModified": post["date"],
-                "inLanguage": lang, "mainEntityOfPage": site + post["path"], "image": "%sog-%s.png" % (site, lang),
-                "author": {"@type": "Organization", "name": "zman", "url": site},
-                "publisher": {"@type": "Organization", "name": "zman", "logo": {"@type": "ImageObject", "url": site + "icon.png"}},
-            }
+                "description": post["description"], "datePublished": post["date"], "dateModified": updated,
+                "inLanguage": lang, "mainEntityOfPage": {"@type": "WebPage", "@id": site + post["path"]}, "image": "%sog-%s.png" % (site, lang),
+                "author": MAKER,
+                "publisher": {"@type": "Organization", "name": "zman", "url": site, "logo": {"@type": "ImageObject", "url": site + "icon.png"}},
+            }, breadcrumbs(site, lang, [(t["blog"], t["prefix"] + "blog/"), (post["title"], post["path"])])]
             # A post whose home is another site of ours is shown here too, but
             # search engines are pointed at its home.
             home_site = post.get("home")

@@ -1,10 +1,20 @@
-"""Builds the website into docs/, which GitHub Pages serves.
+"""Builds the website.
+
+    SITE=tuhoravale python scripts/build_site.py
+
+writes the site of the app, https://tuhoravale.com/, into dist/tuhoravale:
+the landing page in Spanish, the blog (see blog.py), the pages around them
+(see pages.py), sitemap.xml, robots.txt and llms.txt.
+
+Without SITE it writes docs/, which GitHub Pages serves at the address the
+project had while the app was called zman. That site moved (see MOVED_TO):
+each of its pages is now a short note that sends to the same page of the
+new one.
 
 site/index.html holds both languages side by side, as pairs of
-`<span lang="en">` and `<span lang="es">`. This script writes one page per
-language (docs/index.html in English, docs/es/index.html in Spanish), each
-with its own title, description, social card, structured data and links to
-the other language, plus the blog (see blog.py), sitemap.xml and robots.txt.
+`<span lang="en">` and `<span lang="es">`, and one page is written per
+language, each with its own title, description, social card, structured
+data and links to the other language.
 
 The address of the site is https://malksof.github.io/zman/ unless the file
 site/CNAME exists; then it is the domain written there (for example
@@ -17,6 +27,7 @@ The dashboard demo under docs/demo is rebuilt separately by demo_site.py.
 import html, io, json, os, re, shutil
 
 import blog
+import pages
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "site")
@@ -26,6 +37,13 @@ if os.path.exists(os.path.join(SRC, "CNAME")):
     URL = "https://%s/" % io.open(os.path.join(SRC, "CNAME"), encoding="utf-8").read().strip()
 REPO = "https://github.com/MalkSof/zman"
 VERSION = "0.4.0"
+# The installer of that version, as the release workflow names it.
+INSTALLER = "%s/releases/download/v%s/TuHoraVale_%s_x64-setup.exe" % (REPO, VERSION, VERSION)
+# The day the landing page and the pages around it last changed.
+UPDATED = "2026-12-06"
+MAKER = {"@type": "Organization", "name": "MalkaDigital", "url": "https://malkadigital.com/"}
+# Written where the old name of the app has to stay as it is; see RENAME.
+OLD_NAME = "ZMAN_OLD"
 # The hosted service, sold as Tu Hora Vale. With CLOUD_URL empty the plan's
 # button leads to the waitlist instead of the sign-up page.
 CLOUD_URL = "https://app.tuhoravale.com"
@@ -116,6 +134,23 @@ DROP = []
 RENAME = None
 # Where the Spanish home page really lives, when it is not this site.
 HOME_CANONICAL = {"es": "https://tuhoravale.com/"}
+# The site this one moved to. Every page written here becomes a note that
+# sends visitors and search engines to its Spanish version over there.
+MOVED_TO = "https://tuhoravale.com/"
+MOVED = """<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tu Hora Vale</title>
+  <link rel="canonical" href="{target}">
+  <meta http-equiv="refresh" content="0; url={target}">
+</head>
+<body>
+  <p>zman ahora se llama Tu Hora Vale y su sitio se mudó. zman is now called Tu Hora Vale and its site has moved: <a href="{target}">{target}</a></p>
+</body>
+</html>
+"""
 
 # `SITE=tuhoravale python scripts/build_site.py` builds, from these same
 # sources, the site of the hosted product into dist/tuhoravale: Spanish
@@ -125,34 +160,52 @@ if os.environ.get("SITE") == "tuhoravale":
     URL = "https://tuhoravale.com/"
     OUT = os.path.join(ROOT, "dist", "tuhoravale")
     HOME_CANONICAL = {}
+    MOVED_TO = None
     page = PAGES["es"]
     page.update(
         path="",
-        title="Tu Hora Vale · Sabé cuánto ganás por hora con cada cliente",
-        description="Para freelancers: Tu Hora Vale separa tus horas por cliente sin cronómetros, las cruza con lo que cobrás "
-                    "y te muestra tu tarifa real por hora. App gratis para Windows y panel web con %d días de prueba." % TRIAL_DAYS,
-        card_title="Sabé cuánto ganás por hora con cada cliente.",
+        title="Control de horas por cliente y tu tarifa real · Tu Hora Vale",
+        description="Tu Hora Vale mide tus horas por cliente sin cronómetros, las cruza con lo que cobrás "
+                    "y te muestra tu tarifa real por hora. App gratis para Windows.",
+        card_title="Sabé cuánto ganás por hora con cada cliente",
     )
     keep = {q: a for q, a in page["faq"]}
     page["faq"] = [
         ("¿Tu Hora Vale es gratis?",
          "La app de escritorio es gratis y open source: la descargás y funciona sin cuenta, con las horas por cliente "
-         "y tu tarifa por hora incluidas. El plan Freelancer suma el panel web, el celular y varias computadoras: cuesta $%s por mes, "
+         "y tu tarifa por hora incluidas. El plan Freelancer suma el panel web, el celular y varias computadoras: cuesta $%s pesos argentinos por mes, "
          "con %d días de prueba sin tarjeta." % (PRICE_ARS, TRIAL_DAYS)),
         ("¿Cómo sabe para qué cliente estoy trabajando?", keep["¿Cómo sabe para qué cliente estoy trabajando?"]),
         ("¿Cómo calcula mi tarifa por hora?", keep["¿Cómo calcula mi tarifa por hora?"]),
         ("¿Puedo facturar en ARCA desde Tu Hora Vale?",
          "Todavía no. Estamos trabajando para que arme la factura de ARCA a partir de las horas del mes. Hoy mide las horas y calcula "
          "tu tarifa; la factura la seguís haciendo donde la hacés siempre."),
-        ("¿Qué registra la app? ¿Es privado?", keep["¿Qué registra zman? ¿Es privado?"]),
+        ("¿Qué registra la app? ¿Es privado?",
+         "Solo el nombre de la app en uso, el título de la ventana, la dirección del sitio en tu navegador y por cuánto tiempo. Nunca registra "
+         "teclas, capturas de pantalla ni el contenido de las páginas, y saltea las ventanas privadas del navegador. Sin cuenta, nada sale de tu "
+         "computadora. Con el plan Freelancer tus registros se sincronizan con nuestros servidores para que los veas en la web; si preferís, "
+         "podés usar un servidor tuyo."),
         ("¿Cómo funciona con Claude y ChatGPT?",
          "La app habla MCP, el protocolo que usan los asistentes de IA para conectarse a herramientas. Tocás Conectar y Claude Desktop puede "
          "responder preguntas como \"¿cuánto gané por hora con este cliente?\" con tus números reales. Con el plan Freelancer también se conectan "
          "ChatGPT y Claude en la web. Los asistentes solo reciben totales, nunca títulos de ventanas."),
         ("¿En qué sistemas funciona?", keep["¿En qué sistemas funciona?"]),
+        ("¿Tu Hora Vale es lo mismo que %s?" % OLD_NAME,
+         "Sí. Es la misma app, que hasta noviembre de 2026 se llamaba %s. El código sigue en GitHub con ese nombre y licencia MIT, "
+         "y si la tenías instalada, la versión nueva la reemplaza y conserva tus datos." % OLD_NAME),
     ]
     PAGES = {"es": page}
     blog.only("es", URL)
+    blog.TEXT["es"].update(
+        lead="Guías para freelancers sobre cuánto cobrar, qué cliente te conviene y cómo medir las horas de cada cliente sin cronómetro.",
+        cta_title="Mirá cuánto te deja cada cliente",
+        cta_text="Tu Hora Vale es un control de horas automático, gratis y open source para Windows. Sin cuenta, tus datos quedan en tu computadora.",
+        cta="Descargar Tu Hora Vale gratis",
+    )
+    blog.LEGAL = [("Descargar", "descargar/"), ("Privacidad", "privacidad/"), ("Términos", "terminos/")]
+    blog.TRIAL = (CLOUD_URL + "/signup", "probar el panel web %d días gratis" % TRIAL_DAYS)
+    WAITLIST["teams"] = REPO + ("/issues/new?title=Lista+de+espera%3A+Tu+Hora+Vale+para+equipos"
+                                "&body=Quiero+saber+cuando+abre+Tu+Hora+Vale+para+equipos.%0A%0ACu%C3%A1ntas+personas+somos%3A+")
     REPLACE = [
         ('alt="zman" width="28" height="28">zman</a>', 'alt="Tu Hora Vale" width="28" height="28">Tu Hora Vale</a>'),
         ('<meta property="og:site_name" content="zman">', '<meta property="og:site_name" content="Tu Hora Vale">'),
@@ -160,11 +213,20 @@ if os.environ.get("SITE") == "tuhoravale":
         ('title="zman" href=', 'title="Tu Hora Vale" href='),
         ("<span>zman · ", "<span>Tu Hora Vale · "),
         ("Blog de zman · registro de tiempo, foco e IA", "Blog de Tu Hora Vale · horas, clientes y cuánto cobrar"),
-        ("Datos, guías y comparativas sobre tiempo, foco y trabajo con IA.", "Guías para freelancers: cuánto cobrar, qué cliente conviene y cómo medir tus horas."),
-        ("zman registra solo en qué trabajás, lo separa por cliente", "Tu Hora Vale registra solo en qué trabajás, lo separa por cliente"),
+        ("zman registra solo en qué trabajás, lo separa por cliente",
+         "Tu Hora Vale es un control de horas automático para Windows: registra solo en qué trabajás, lo separa por cliente"),
         ("Tu Hora Vale, nuestro servicio en la nube, le suma la web", "El plan Freelancer le suma la web"),
-        ("<h2>Instalalo en un minuto</h2>", "<h2>Instalá Tu Hora Vale en un minuto</h2>"),
-        ("Levantá tu propio servidor zman", "Levantá tu propio servidor, que es open source,"),
+        ("<h2>Instalalo en un minuto</h2>", "<h2>Instalá Tu Hora Vale en Windows en un minuto</h2>"),
+        ("<h2>Todo lo que hace</h2>", "<h2>Registro de horas automático, y todo lo demás</h2>"),
+        ("Levantá tu propio servidor zman y conectá ChatGPT o Claude en la web iniciando sesión.",
+         "Con el plan Freelancer, o con un servidor tuyo, conectás ChatGPT o Claude en la web iniciando sesión."),
+        ("Sync opcional a un servidor que alojás vos con Docker. Computadoras y un teléfono Android en un solo lugar.",
+         "Con el plan Freelancer, o con un servidor que alojás vos con Docker, juntás tus computadoras y un teléfono Android en un solo lugar."),
+        ("Si sincronizás, es a tu propio servidor, y los títulos de ventana pueden quedarse en casa.",
+         "Si sincronizás, elegís a dónde: a nuestros servidores con el plan Freelancer o a un servidor tuyo. Los títulos de ventana pueden quedarse en tu computadora."),
+        ('title="zman dashboard demo"', 'title="Demo del panel de Tu Hora Vale"'),
+        ("levantás tu propio servidor zman chico e iniciás sesión en él desde el asistente",
+         "usás el plan Freelancer, o levantás tu propio servidor, e iniciás sesión desde el asistente"),
     ]
     # The app is called Tu Hora Vale; zman is only the name of its source
     # code. What stays: addresses, and the commands of the terminal tool.
@@ -187,23 +249,42 @@ def head(lang):
     esc = lambda value: html.escape(value, quote=True)
     url = URL + page["path"]
     image = "%sog-%s.png" % (URL, lang)
+    organization = {"@id": URL + "#organization"}
+    offers = [{"@type": "Offer", "name": "App", "price": "0", "priceCurrency": "ARS", "availability": "https://schema.org/InStock", "url": INSTALLER}]
+    if CLOUD_URL:
+        offers.append({"@type": "Offer", "name": "Freelancer", "price": PRICE_ARS.replace(".", ""), "priceCurrency": "ARS",
+                       "availability": "https://schema.org/InStock", "url": CLOUD_URL + "/signup"})
     structured = [
         {
             "@context": "https://schema.org",
+            "@graph": [
+                {"@type": "Organization", "@id": organization["@id"], "name": BRAND, "alternateName": OLD_NAME, "url": URL,
+                 "logo": {"@type": "ImageObject", "url": URL + "icon.png", "width": 512, "height": 512},
+                 "parentOrganization": MAKER, "sameAs": [REPO]},
+                {"@type": "WebSite", "@id": URL + "#website", "name": BRAND, "url": URL, "inLanguage": lang, "publisher": organization},
+            ],
+        },
+        {
+            "@context": "https://schema.org",
             "@type": "SoftwareApplication",
+            "@id": URL + "#software",
             "name": BRAND,
+            "alternateName": OLD_NAME,
             "description": page["description"],
             "url": url,
             "image": image,
-            "applicationCategory": "ProductivityApplication",
+            "applicationCategory": "BusinessApplication",
             "operatingSystem": "Windows 10, Windows 11",
             "softwareVersion": VERSION,
-            "downloadUrl": REPO + "/releases/latest",
+            "downloadUrl": INSTALLER,
+            "installUrl": URL + "descargar/",
             "license": "https://opensource.org/licenses/MIT",
             "isAccessibleForFree": True,
             "inLanguage": lang,
-            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+            "offers": offers,
             "codeRepository": REPO,
+            "author": organization,
+            "publisher": organization,
         },
         {
             "@context": "https://schema.org",
@@ -231,6 +312,7 @@ def head(lang):
         '<meta property="og:image" content="%s">' % image,
         '<meta property="og:image:width" content="1200">',
         '<meta property="og:image:height" content="630">',
+        '<meta property="og:image:alt" content="%s">' % esc(page["card_title"]),
         '<meta property="og:locale" content="%s">' % page["locale"],
         '<meta name="twitter:card" content="summary_large_image">',
         '<meta name="twitter:title" content="%s">' % esc(page["card_title"]),
@@ -252,7 +334,11 @@ def faq(lang):
 
 
 def write(path, text):
-    if path.endswith((".html", ".xml")):
+    if MOVED_TO and path.endswith("index.html"):
+        # Each page names its Spanish version, which is the one the new site has.
+        spanish = re.search(r'hreflang="es" href="([^"]+)"', text).group(1)
+        text = MOVED.format(target=MOVED_TO + spanish.split(URL + "es/", 1)[1])
+    elif path.endswith((".html", ".xml")):
         for old, new in REPLACE:
             used[old] += text.count(old)
             text = text.replace(old, new)
@@ -260,6 +346,7 @@ def write(path, text):
             text = re.sub(pattern, "\n", text, flags=re.S)
         if RENAME:
             text = RENAME.sub(BRAND, text)
+        text = text.replace(OLD_NAME, "zman")
         if len(PAGES) == 1:
             # One language: nothing to switch to.
             text = re.sub(r'<span class="lang-toggle".*?</span>', "", text, flags=re.S)
@@ -296,6 +383,9 @@ for lang, page in PAGES.items():
         "cloud_label": CLOUD[lang]["open" if CLOUD_URL else "closed"],
         "cloud_note": CLOUD[lang]["open_note" if CLOUD_URL else "closed_note"],
         "waitlist_teams": html.escape(WAITLIST["teams"], quote=True),
+        "installer": INSTALLER,
+        "send_mail": html.escape(pages.send_links(URL)[0], quote=True),
+        "send_whatsapp": html.escape(pages.send_links(URL)[1], quote=True),
         "blog": root + page["path"] + "blog/",
         "en": root or "./",
         "es": root + PAGES["es"]["path"],
@@ -314,23 +404,50 @@ if other_site:
     # The live demo of the dashboard, built by demo_site.py into docs/demo.
     shutil.copytree(os.path.join(ROOT, "docs", "demo"), os.path.join(OUT, "demo"), dirs_exist_ok=True)
 
+extra = []
+if other_site:
+    # The pages around the landing: how to install, privacy and terms.
+    own_posts = sorted((p["es"] for p in posts.values() if "es" in p), key=lambda p: p["date"], reverse=True)
+    for path, title, description, body in (
+            pages.download(URL, REPO, INSTALLER, VERSION, CLOUD_URL, TRIAL_DAYS, UPDATED),
+            pages.privacy(REPO, CLOUD_URL, UPDATED),
+            pages.terms(REPO, CLOUD_URL, PRICE_ARS, TRIAL_DAYS, UPDATED)):
+        crumbs = blog.breadcrumbs(URL, "es", [(title.split(" · ")[0], path)])
+        write(os.path.join(OUT, path, "index.html"), blog.render("es", path, URL, title, description, body, {"es": path}, structured=[crumbs]))
+        extra.append(path)
+    path, title, description, body = pages.not_found()
+    missing = blog.render("es", path, URL, title, description, body, {"es": path})
+    # Shown at any address, so nothing in it can be relative to its own.
+    missing = re.sub(r'(href|src)="(?!https?:|/|#|mailto:)(\./)?', r'\1="/', missing)
+    missing = re.sub(r'\s*<link rel="(?:canonical|alternate)"[^>]*>', "", missing).replace("</title>", '</title>\n  <meta name="robots" content="noindex">', 1)
+    write(os.path.join(OUT, path), missing)
+    write(os.path.join(OUT, "llms.txt"), pages.llms(URL, REPO, INSTALLER, CLOUD_URL, TRIAL_DAYS, PAGES["es"]["description"], own_posts))
+
+# The last day each page changed: a post says its own, the rest follow the landing.
+changed = {post["path"]: post.get("updated", post["date"]) for versions in posts.values() for post in versions.values()}
+newest = max(changed.values()) if changed else UPDATED
+many = len(PAGES) > 1
+
+
+def entry(path, others):
+    index = path.rstrip("/").endswith("blog")
+    alternates = "".join('    <xhtml:link rel="alternate" hreflang="%s" href="%s"/>\n' % (code, URL + other) for code, other in others.items()) if many else ""
+    return "  <url>\n    <loc>%s</loc>\n    <lastmod>%s</lastmod>\n%s  </url>\n" % (
+        URL + path, changed.get(path, max(newest, UPDATED) if index else UPDATED), alternates)
+
+
 write(os.path.join(OUT, "sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\n'
-      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
-      + "".join(
-          "  <url>\n    <loc>%s</loc>\n%s  </url>\n" % (
-              URL + page["path"],
-              "".join('    <xhtml:link rel="alternate" hreflang="%s" href="%s"/>\n' % (code, URL + other["path"])
-                      for code, other in PAGES.items()))
-          for page in PAGES.values())
-      + "".join(
-          "  <url>\n    <loc>%s</loc>\n%s  </url>\n" % (
-              URL + path,
-              "".join('    <xhtml:link rel="alternate" hreflang="%s" href="%s"/>\n' % (code, URL + other)
-                      for code, other in others.items()))
-          for path, others in blog_paths)
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"%s>\n' % (' xmlns:xhtml="http://www.w3.org/1999/xhtml"' if many else "")
+      + "".join(entry(page["path"], {code: other["path"] for code, other in PAGES.items()}) for page in PAGES.values())
+      + "".join(entry(path, {}) for path in extra)
+      + "".join(entry(path, others) for path, others in blog_paths)
       + "</urlset>\n")
 # Only read by crawlers when the site sits at the root of its domain.
 write(os.path.join(OUT, "robots.txt"), "User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n" % URL)
+if MOVED_TO:
+    # A site that moved has no pages of its own to list.
+    os.remove(os.path.join(OUT, "sitemap.xml"))
+    write(os.path.join(OUT, "robots.txt"), "User-agent: *\nAllow: /\n")
 write(os.path.join(OUT, ".nojekyll"), "")
 unused = [old for old, count in used.items() if not count]
 assert not unused, "text to replace was not found: %r" % unused

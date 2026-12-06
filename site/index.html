@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 {{head}}
-  <link rel="icon" href="{{root}}icon.png">
-  <link rel="apple-touch-icon" href="{{root}}icon.png">
+  <link rel="icon" href="{{root}}favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="512x512" href="{{root}}icon.png">
+  <link rel="apple-touch-icon" href="{{root}}apple-touch-icon.png">
   <link rel="stylesheet" href="{{root}}site.css">
 </head>
 <body>
   <header class="nav">
-    <a class="brand" href="#top"><img src="{{root}}icon.png" alt="zman" width="28" height="28">zman</a>
+    <a class="brand" href="#top"><img src="{{root}}icon-64.png" alt="zman" width="28" height="28">zman</a>
     <nav>
       <a href="#clients"><span lang="en">Clients</span><span lang="es">Clientes</span></a>
       <a href="#claude">Claude</a>
@@ -22,7 +23,7 @@
     </nav>
     <div class="nav-right">
       <span class="lang-toggle" id="lang-toggle"><a data-code="en" hreflang="en" href="{{en}}" title="English">EN</a><a data-code="es" hreflang="es" href="{{es}}" title="Español">ES</a></span>
-      <a class="btn small" href="https://github.com/MalkSof/zman">GitHub</a>
+      <a class="btn small" href="#download"><span lang="en">Download</span><span lang="es">Descargar</span></a>
     </div>
   </header>
 
@@ -60,7 +61,7 @@
         </p>
         <ul class="ticks">
           <li><span lang="en"><b>No timers.</b> Nothing to start, nothing to forget.</span><span lang="es"><b>Sin cronómetros.</b> Nada que prender, nada que olvidarse.</span></li>
-          <li><span lang="en"><b>Your real rate.</b> Add what each client paid, in pesos or dollars, and see what an hour of yours is really worth with each one.</span><span lang="es"><b>Tu tarifa real.</b> Cargá lo que te pagó cada cliente, en pesos o en dólares, y mirá cuánto vale de verdad tu hora con cada uno.</span></li>
+          <li><span lang="en"><b>Your real rate.</b> Add what each client paid, in pesos or dollars, and see what an hour of yours is really worth with each one.</span><span lang="es"><b>Tu tarifa real.</b> Cargá lo que te pagó cada cliente, en pesos, dólares o euros, y mirá cuánto vale de verdad tu hora con cada uno.</span></li>
           <li><span lang="en"><b>Ask in plain language.</b> "How much did I earn per hour with Acme this month?"</span><span lang="es"><b>Preguntalo como lo dirías.</b> "¿Cuánto gané por hora con Acme este mes?"</span></li>
         </ul>
       </div>
@@ -190,6 +191,7 @@
         <li><span lang="en">Exclude any app, window title or site: it is never written to disk.</span><span lang="es">Excluí cualquier app, título de ventana o sitio: nunca se escribe en disco.</span></li>
         <li><span lang="en">Private browser windows are never reported.</span><span lang="es">Las ventanas privadas del navegador nunca se informan.</span></li>
         <li><span lang="en">If you sync, it is to your own server, and window titles can stay home.</span><span lang="es">Si sincronizás, es a tu propio servidor, y los títulos de ventana pueden quedarse en casa.</span></li>
+        <li><span lang="en">What is kept and where, in full: <a href="{{root}}privacidad/">privacy</a>.</span><span lang="es">Qué se guarda y dónde, completo: <a href="{{root}}privacidad/">privacidad</a>.</span></li>
       </ul>
     </section>
 
@@ -217,7 +219,7 @@
         <article class="featured">
           <p class="tag">Tu Hora Vale</p>
           <h3>Freelancer</h3>
-          <p class="price">{{price}} <small><span lang="en">a month</span><span lang="es">por mes</span></small></p>
+          <p class="price">{{price}} <small><span lang="en">a month</span><span lang="es">pesos por mes</span></small></p>
           <ul>
             <li><span lang="en">Everything in the free app</span><span lang="es">Todo lo de la app gratis</span></li>
             <li><span lang="en">Your panel on the web and on your phone</span><span lang="es">Tu panel en la web y en el celular</span></li>
@@ -281,14 +283,15 @@
       <h2><span lang="en">Install it in a minute</span><span lang="es">Instalalo en un minuto</span></h2>
       <p class="section-lead"><span lang="en">Free and open source, for Windows 10 and 11.</span><span lang="es">Gratis y open source, para Windows 10 y 11.</span></p>
       <div class="cta center">
-        <a class="btn" href="https://github.com/MalkSof/zman/releases/latest">
+        <a class="btn" href="{{installer}}">
           <span lang="en">Download for Windows</span><span lang="es">Descargar para Windows</span>
         </a>
-        <a class="btn ghost" href="https://github.com/MalkSof/zman">
-          <span lang="en">See the code</span><span lang="es">Ver el código</span>
+        <a class="btn ghost" href="{{root}}descargar/">
+          <span lang="en">How to install it</span><span lang="es">Cómo instalarla</span>
         </a>
       </div>
-      <p class="small-note"><span lang="en">The installer is not code-signed yet: Windows will ask you to confirm with "More info" and "Run anyway". macOS and Linux are not supported yet.</span><span lang="es">El instalador todavía no está firmado: Windows te va a pedir confirmar con "Más información" y "Ejecutar de todas formas". macOS y Linux todavía no están soportados.</span></p>
+      <p class="send-link"><span lang="en">On your phone? Send yourself the link and install it later on your computer:</span><span lang="es">¿Estás en el celular? Mandate el link y la instalás después en tu compu:</span> <a href="{{send_mail}}"><span lang="en">by email</span><span lang="es">por mail</span></a> · <a href="{{send_whatsapp}}"><span lang="en">by WhatsApp</span><span lang="es">por WhatsApp</span></a></p>
+      <p class="small-note"><span lang="en">The installer is not code-signed yet: Windows will ask you to confirm with "More info" and "Run anyway". macOS and Linux are not supported yet. <a href="https://github.com/MalkSof/zman">See the code</a>.</span><span lang="es">El instalador todavía no está firmado: Windows te va a pedir confirmar con "Más información" y "Ejecutar de todas formas". macOS y Linux todavía no están soportados. <a href="https://github.com/MalkSof/zman">Ver el código</a>.</span></p>
     </section>
 
     <section class="maker" id="malkadigital">
@@ -304,6 +307,9 @@
   <footer>
     <span>zman · <span lang="en">hours per client for freelancers, free and open source</span><span lang="es">horas por cliente para freelancers, gratis y open source</span> · MIT</span>
     <a href="https://malkadigital.com/"><span lang="en">Made by MalkaDigital · custom websites and software</span><span lang="es">Hecho por MalkaDigital · sitios y software a medida</span></a>
+    <a href="{{root}}descargar/"><span lang="en">Download</span><span lang="es">Descargar</span></a>
+    <a href="{{root}}privacidad/"><span lang="en">Privacy</span><span lang="es">Privacidad</span></a>
+    <a href="{{root}}terminos/"><span lang="en">Terms</span><span lang="es">Términos</span></a>
     <a href="https://github.com/MalkSof/zman">github.com/MalkSof/zman</a>
   </footer>
 

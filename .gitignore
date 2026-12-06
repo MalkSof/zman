@@ -2,3 +2,4 @@
 /crates/desktop/gen
 /deploy/.env
 /dist
+__pycache__/
