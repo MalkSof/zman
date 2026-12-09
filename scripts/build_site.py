@@ -4,7 +4,11 @@
 
 writes the site of the app, https://tuhoravale.com/, into dist/tuhoravale:
 the landing page in Spanish, the blog (see blog.py), the pages around them
-(see pages.py), sitemap.xml, robots.txt and llms.txt.
+(see pages.py), the script behind the install command (site/install.ps1),
+sitemap.xml, robots.txt and llms.txt.
+
+After a release, VERSION and INSTALLER_SHA256 change together: the install
+command refuses a file that is not the one named here.
 
 Without SITE it writes docs/, which GitHub Pages serves at the address the
 project had while the app was called zman. That site moved (see MOVED_TO):
@@ -39,8 +43,12 @@ REPO = "https://github.com/MalkSof/zman"
 VERSION = "0.4.0"
 # The installer of that version, as the release workflow names it.
 INSTALLER = "%s/releases/download/v%s/TuHoraVale_%s_x64-setup.exe" % (REPO, VERSION, VERSION)
-# The day the landing page and the pages around it last changed.
-UPDATED = "2026-12-06"
+# The SHA-256 of that file, as its release page shows it.
+INSTALLER_SHA256 = "b9fa100250e67464f516194ed87084d19630fa2da22a20a162572d78d23c4f4e"
+# The day the landing page and the install page last changed, and the day
+# the privacy and terms pages did.
+UPDATED = "2026-12-09"
+LEGAL_UPDATED = "2026-12-06"
 MAKER = {"@type": "Organization", "name": "MalkaDigital", "url": "https://malkadigital.com/"}
 # Written where the old name of the app has to stay as it is; see RENAME.
 OLD_NAME = "ZMAN_OLD"
@@ -368,6 +376,10 @@ def latest(lang, root):
         page["posts_title"], blog.cards(posts, lang, root, 3), root, page["path"], page["posts_more"])
 
 
+# What installs the app from PowerShell: it runs the script written below.
+# `powershell -c` so that it also works pasted in the old command prompt.
+INSTALL_COMMAND = 'powershell -c "irm %sinstall.ps1 | iex"' % URL
+
 template = io.open(os.path.join(SRC, "index.html"), encoding="utf-8").read()
 for lang, page in PAGES.items():
     root = "../" * page["path"].count("/")
@@ -384,6 +396,7 @@ for lang, page in PAGES.items():
         "cloud_note": CLOUD[lang]["open_note" if CLOUD_URL else "closed_note"],
         "waitlist_teams": html.escape(WAITLIST["teams"], quote=True),
         "installer": INSTALLER,
+        "install_command": html.escape(INSTALL_COMMAND),
         "send_mail": html.escape(pages.send_links(URL)[0], quote=True),
         "send_whatsapp": html.escape(pages.send_links(URL)[1], quote=True),
         "blog": root + page["path"] + "blog/",
@@ -396,7 +409,7 @@ for lang, page in PAGES.items():
     write(os.path.join(OUT, page["path"], "index.html"), text)
 
 other_site = BRAND != "zman"
-skip = {"index.html", "CNAME", "og-en.png", "og-es.png"} if other_site else {"index.html", "og-tuhoravale.png"}
+skip = {"index.html", "install.ps1"} | ({"CNAME", "og-en.png", "og-es.png"} if other_site else {"og-tuhoravale.png", "copy.js"})
 for name in os.listdir(SRC):
     if name not in skip and os.path.isfile(os.path.join(SRC, name)):
         shutil.copyfile(os.path.join(SRC, name), os.path.join(OUT, "og-es.png" if name == "og-tuhoravale.png" else name))
@@ -409,9 +422,9 @@ if other_site:
     # The pages around the landing: how to install, privacy and terms.
     own_posts = sorted((p["es"] for p in posts.values() if "es" in p), key=lambda p: p["date"], reverse=True)
     for path, title, description, body in (
-            pages.download(URL, REPO, INSTALLER, VERSION, CLOUD_URL, TRIAL_DAYS, UPDATED),
-            pages.privacy(REPO, CLOUD_URL, UPDATED),
-            pages.terms(REPO, CLOUD_URL, PRICE_ARS, TRIAL_DAYS, UPDATED)):
+            pages.download(URL, REPO, INSTALLER, VERSION, INSTALL_COMMAND, CLOUD_URL, TRIAL_DAYS, UPDATED),
+            pages.privacy(REPO, CLOUD_URL, LEGAL_UPDATED),
+            pages.terms(REPO, CLOUD_URL, PRICE_ARS, TRIAL_DAYS, LEGAL_UPDATED)):
         crumbs = blog.breadcrumbs(URL, "es", [(title.split(" · ")[0], path)])
         write(os.path.join(OUT, path, "index.html"), blog.render("es", path, URL, title, description, body, {"es": path}, structured=[crumbs]))
         extra.append(path)
@@ -421,11 +434,18 @@ if other_site:
     missing = re.sub(r'(href|src)="(?!https?:|/|#|mailto:)(\./)?', r'\1="/', missing)
     missing = re.sub(r'\s*<link rel="(?:canonical|alternate)"[^>]*>', "", missing).replace("</title>", '</title>\n  <meta name="robots" content="noindex">', 1)
     write(os.path.join(OUT, path), missing)
-    write(os.path.join(OUT, "llms.txt"), pages.llms(URL, REPO, INSTALLER, CLOUD_URL, TRIAL_DAYS, PAGES["es"]["description"], own_posts))
+    write(os.path.join(OUT, "llms.txt"), pages.llms(URL, REPO, INSTALLER, INSTALL_COMMAND, CLOUD_URL, TRIAL_DAYS, PAGES["es"]["description"], own_posts))
+    # The script the install command runs, with the version it installs.
+    script = io.open(os.path.join(SRC, "install.ps1"), encoding="utf-8").read()
+    for key, value in {"command": INSTALL_COMMAND, "version": VERSION, "installer": INSTALLER, "sha256": INSTALLER_SHA256, "repo": REPO, "site": URL}.items():
+        script = script.replace("{{%s}}" % key, value)
+    assert "{{" not in script
+    write(os.path.join(OUT, "install.ps1"), script)
 
 # The last day each page changed: a post says its own, the rest follow the landing.
 changed = {post["path"]: post.get("updated", post["date"]) for versions in posts.values() for post in versions.values()}
 newest = max(changed.values()) if changed else UPDATED
+changed.update({"privacidad/": LEGAL_UPDATED, "terminos/": LEGAL_UPDATED})
 many = len(PAGES) > 1
 
 
@@ -433,7 +453,7 @@ def entry(path, others):
     index = path.rstrip("/").endswith("blog")
     alternates = "".join('    <xhtml:link rel="alternate" hreflang="%s" href="%s"/>\n' % (code, URL + other) for code, other in others.items()) if many else ""
     return "  <url>\n    <loc>%s</loc>\n    <lastmod>%s</lastmod>\n%s  </url>\n" % (
-        URL + path, changed.get(path, max(newest, UPDATED) if index else UPDATED), alternates)
+        URL + path, changed.get(path, newest if index else UPDATED), alternates)
 
 
 write(os.path.join(OUT, "sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\n'

@@ -44,10 +44,21 @@ nombre de este repositorio, de los crates y de la herramienta de terminal.
 
 ## Inicio rápido
 
+**Windows, con un comando**: abrí PowerShell y pegá
+
+```powershell
+powershell -c "irm https://tuhoravale.com/install.ps1 | iex"
+```
+
+Baja el instalador de la versión actual desde las versiones de este
+repositorio, comprueba su SHA-256, lo ejecuta y abre la app. No pide permisos
+de administrador. El script es [`site/install.ps1`](site/install.ps1).
+
 **Instalador para Windows**: descargá `TuHoraVale_x.y.z_x64-setup.exe` de la
 [última versión](https://github.com/MalkSof/zman/releases/latest) y ejecutalo.
-El instalador todavía no está firmado, así que Windows SmartScreen te va a
-pedir confirmación ("Más información" → "Ejecutar de todas formas").
+El instalador todavía no está firmado, así que al bajarlo con un navegador
+Windows SmartScreen te va a pedir confirmación ("Más información" →
+"Ejecutar de todas formas").
 
 **Desde el código**: necesitás [Rust](https://rustup.rs). En Windows la app
 usa WebView2, que Windows 10 y 11 ya traen.

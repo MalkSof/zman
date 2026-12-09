@@ -44,10 +44,20 @@ of this repository, of the crates and of the command line tool.
 
 ## Quick start
 
+**Windows, one command**: open PowerShell and paste
+
+```powershell
+powershell -c "irm https://tuhoravale.com/install.ps1 | iex"
+```
+
+It downloads the installer of the current version from this repository's
+releases, checks its SHA-256, runs it and opens the app. It does not ask for
+administrator rights. The script is [`site/install.ps1`](site/install.ps1).
+
 **Windows installer**: download `TuHoraVale_x.y.z_x64-setup.exe` from the
 [latest release](https://github.com/MalkSof/zman/releases/latest) and run it.
-The installer is not code-signed yet, so Windows SmartScreen will ask you to
-confirm ("More info" → "Run anyway").
+The installer is not code-signed yet, so when it is downloaded with a browser
+Windows SmartScreen will ask you to confirm ("More info" → "Run anyway").
 
 **From source**: you need [Rust](https://rustup.rs). On Windows the app uses
 WebView2, which Windows 10 and 11 already include.

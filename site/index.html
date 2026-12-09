@@ -282,16 +282,22 @@
     <section class="start" id="download">
       <h2><span lang="en">Install it in a minute</span><span lang="es">Instalalo en un minuto</span></h2>
       <p class="section-lead"><span lang="en">Free and open source, for Windows 10 and 11.</span><span lang="es">Gratis y open source, para Windows 10 y 11.</span></p>
+      <div class="command-box">
+        <p class="tag"><span lang="en">Recommended</span><span lang="es">Recomendado</span></p>
+        <h3><span lang="en">With one command, without the blue Windows warning</span><span lang="es">Con un comando, sin el cartel azul de Windows</span></h3>
+        <div class="command"><code id="install-command">{{install_command}}</code><button type="button" data-copy="install-command"><span lang="en">Copy</span><span lang="es">Copiar</span></button></div>
+        <p><span lang="en">Open the Start menu, type <b>PowerShell</b> and press Enter. Paste the command and press Enter again: the app installs and opens by itself.</span><span lang="es">Abrí el menú Inicio, escribí <b>PowerShell</b> y tocá Enter. Pegá el comando y tocá Enter de nuevo: la app se instala y se abre sola.</span></p>
+      </div>
       <div class="cta center">
-        <a class="btn" href="{{installer}}">
-          <span lang="en">Download for Windows</span><span lang="es">Descargar para Windows</span>
+        <a class="btn ghost" href="{{installer}}">
+          <span lang="en">Download the installer</span><span lang="es">Bajar el instalador</span>
         </a>
         <a class="btn ghost" href="{{root}}descargar/">
           <span lang="en">How to install it</span><span lang="es">Cómo instalarla</span>
         </a>
       </div>
       <p class="send-link"><span lang="en">On your phone? Send yourself the link and install it later on your computer:</span><span lang="es">¿Estás en el celular? Mandate el link y la instalás después en tu compu:</span> <a href="{{send_mail}}"><span lang="en">by email</span><span lang="es">por mail</span></a> · <a href="{{send_whatsapp}}"><span lang="en">by WhatsApp</span><span lang="es">por WhatsApp</span></a></p>
-      <p class="small-note"><span lang="en">The installer is not code-signed yet: Windows will ask you to confirm with "More info" and "Run anyway". macOS and Linux are not supported yet. <a href="https://github.com/MalkSof/zman">See the code</a>.</span><span lang="es">El instalador todavía no está firmado: Windows te va a pedir confirmar con "Más información" y "Ejecutar de todas formas". macOS y Linux todavía no están soportados. <a href="https://github.com/MalkSof/zman">Ver el código</a>.</span></p>
+      <p class="small-note"><span lang="en">The command downloads the same installer from GitHub, checks that it is the published file and runs it: <a href="{{root}}install.ps1">read what it does</a>. If you download the installer yourself, Windows asks you to confirm with "More info" and "Run anyway", because it is not code-signed yet. macOS and Linux are not supported yet. <a href="https://github.com/MalkSof/zman">See the code</a>.</span><span lang="es">El comando baja el mismo instalador desde GitHub, comprueba que sea el archivo publicado y lo ejecuta: <a href="{{root}}install.ps1">mirá qué hace</a>. Si bajás el instalador a mano, Windows te pide confirmar con "Más información" y "Ejecutar de todas formas", porque todavía no está firmado. macOS y Linux todavía no están soportados. <a href="https://github.com/MalkSof/zman">Ver el código</a>.</span></p>
     </section>
 
     <section class="maker" id="malkadigital">
@@ -313,6 +319,7 @@
     <a href="https://github.com/MalkSof/zman">github.com/MalkSof/zman</a>
   </footer>
 
+  <script src="{{root}}copy.js" defer></script>
   <script>
     // Each language has its own page. Remember the choice; on a first visit
     // from a Spanish browser, go to the Spanish page.

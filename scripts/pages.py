@@ -5,6 +5,7 @@ and llms.txt. Used by build_site.py.
 Each page is (path, title, description, body). What the privacy page says
 about the app and the service is what their code does: change both together.
 """
+from html import escape
 from urllib.parse import quote
 
 CONTACT = "https://malkadigital.com/#contacto"
@@ -26,17 +27,32 @@ def send_links(site):
     return ("mailto:?subject=%s&body=%s" % (quote("Instalar Tu Hora Vale"), quote(text)), "https://wa.me/?text=%s" % quote(text))
 
 
-def download(site, repo, installer, version, cloud, trial_days, updated):
+def download(site, repo, installer, version, command, cloud, trial_days, updated):
     mail, whatsapp = send_links(site)
-    body = """      <p>Tu Hora Vale es gratis y open source. Funciona en Windows 10 y 11, no pide cuenta y guarda todo en tu computadora.</p>
-      <p><a class="btn" href="%(installer)s">Descargar el instalador para Windows</a></p>
-      <p class="post-note">Versión %(version)s · unos 4 MB · licencia MIT</p>
+    body = """      <p>Tu Hora Vale es gratis y open source. Funciona en Windows 10 y 11, no pide cuenta y guarda todo en tu computadora. Hay dos formas de instalarla: con un comando, que es la más directa, o bajando el instalador.</p>
 
-      <h2>Cómo instalarlo</h2>
+      <h2>Con un comando</h2>
+      <ol>
+        <li><b>Abrí PowerShell.</b> Tocá el menú Inicio, escribí <b>PowerShell</b> y tocá Enter. Se abre una ventana azul o negra donde se escribe.</li>
+        <li><b>Copiá este comando, pegalo en esa ventana y tocá Enter.</b>
+          <div class="command"><code id="install-command">%(command)s</code><button type="button" data-copy="install-command">Copiar</button></div></li>
+        <li><b>Listo.</b> En unos segundos la app queda instalada y se abre sola.</li>
+      </ol>
+      <p class="post-note">Qué hace el comando: baja el instalador de la versión %(version)s desde GitHub, comprueba que sea el archivo publicado y lo ejecuta. No pide permisos de administrador y podés <a href="../install.ps1">leerlo antes de usarlo</a>. El mismo comando sirve para actualizar la app cuando salga una versión nueva.</p>
+      <p class="post-note">Por qué así no aparece el cartel azul: Windows lo muestra con los instaladores sin firma digital que se bajan desde un navegador. El instalador es el mismo en los dos casos; lo que cambia es cómo llega a tu computadora.</p>
+
+      <h2>Bajando el instalador</h2>
+      <p><a class="btn ghost" href="%(installer)s">Descargar el instalador para Windows</a></p>
+      <p class="post-note">Versión %(version)s · unos 4 MB · licencia MIT</p>
       <ol>
         <li><b>Abrí el instalador que bajaste.</b> Windows muestra un cartel azul que dice «Windows protegió su PC».</li>
         <li><b>Tocá «Más información» y después «Ejecutar de todas formas».</b> El cartel aparece porque el instalador todavía no tiene firma digital, no porque haya detectado algo. El código es abierto y lo podés revisar en <a href="%(repo)s">GitHub</a>.</li>
-        <li><b>Listo.</b> La app queda en la bandeja del sistema, al lado del reloj, y empieza a registrar sola.</li>
+        <li><b>Seguí los pasos del instalador</b> y abrí la app al terminar.</li>
+      </ol>
+
+      <h2>Después de instalarla</h2>
+      <ol>
+        <li><b>Buscala al lado del reloj.</b> La app queda en la bandeja del sistema y empieza a registrar sola.</li>
         <li><b>Activá «Iniciar con el sistema»</b> en la app, para que arranque cuando prendés la computadora y no se pierda ningún día.</li>
         <li><b>Cargá tu primer cliente</b> con una palabra del título de la ventana, su sitio o una app. Desde ahí las horas se asignan solas.</li>
       </ol>
@@ -54,9 +70,11 @@ def download(site, repo, installer, version, cloud, trial_days, updated):
         <li>Windows 10 u 11 de 64 bits. macOS y Linux todavía no están soportados.</li>
         <li>No registra teclas ni capturas de pantalla. Qué guarda y dónde está explicado en <a href="../privacidad/">privacidad</a>.</li>
         <li>Si tenías instalada la versión anterior, que se llamaba ZMAN_OLD, el instalador la reemplaza y conserva tus datos.</li>
-      </ul>""" % dict(installer=installer, version=version, repo=repo, mail=mail, whatsapp=whatsapp, cloud=cloud, trial_days=trial_days)
+      </ul>
+      <script src="../copy.js" defer></script>""" % dict(installer=installer, version=version, command=escape(command), repo=repo, mail=mail, whatsapp=whatsapp,
+                                                        cloud=cloud, trial_days=trial_days)
     return ("descargar/", "Descargar Tu Hora Vale para Windows, gratis",
-            "Bajá el instalador de Tu Hora Vale para Windows 10 y 11 y seguí los pasos: qué hacer con el cartel azul de Windows y cómo dejarla andando en un minuto.",
+            "Instalá Tu Hora Vale en Windows 10 y 11 con un comando o con el instalador: los pasos de cada forma y cómo dejarla andando en un minuto.",
             article("Descargar Tu Hora Vale para Windows", updated, body))
 
 
@@ -142,19 +160,20 @@ def not_found():
     return ("404.html", "Página no encontrada · Tu Hora Vale", "La página que buscás no existe.", body)
 
 
-def llms(site, repo, installer, cloud, trial_days, description, posts):
+def llms(site, repo, installer, command, cloud, trial_days, description, posts):
     lines = ["# Tu Hora Vale", "", "> " + description, "",
              "Tu Hora Vale es una app gratis y open source para Windows que registra sola en qué trabajás, separa las horas por cliente "
              "y las cruza con lo que cobrás para mostrar la tarifa real por hora. Hasta noviembre de 2026 se llamaba zman. La hace MalkaDigital.", "",
              "## Páginas", "",
              "- [Inicio](%s): qué hace, planes, preguntas frecuentes y demo" % site,
-             "- [Descargar](%sdescargar/): instalador para Windows y pasos de instalación" % site,
+             "- [Descargar](%sdescargar/): comando de instalación, instalador para Windows y pasos" % site,
              "- [Privacidad](%sprivacidad/): qué se registra y dónde queda" % site,
              "- [Términos](%sterminos/): condiciones de la app y del plan Freelancer" % site,
              "- [Blog](%sblog/): guías para freelancers" % site, "",
              "## Blog", ""]
     lines += ["- [%s](%s%s): %s" % (p["title"], site, p["path"], p["description"]) for p in posts]
     lines += ["", "## Acciones", "",
+              "- Instalar en Windows desde PowerShell: `%s`" % command,
               "- [Descargar el instalador para Windows](%s)" % installer,
               "- [Probar el plan Freelancer %d días gratis](%s/signup)" % (trial_days, cloud), "",
               "## Optional", "", "- [Código fuente en GitHub](%s)" % repo, ""]

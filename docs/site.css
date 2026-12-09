@@ -199,6 +199,19 @@ footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12
 
 .send-link { margin-top: 18px; color: var(--ink-2); font-size: 15.5px; }
 .post-note { color: var(--ink-2); font-size: 15.5px; }
+
+/* The install command and its button to copy it. */
+.command-box { max-width: 720px; margin: 34px auto 0; padding: 24px 26px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); text-align: left; }
+.command-box > p:last-child { color: var(--ink-2); font-size: 15.5px; }
+.command { display: flex; align-items: center; gap: 12px; margin: 14px 0; padding: 10px 10px 10px 16px; border-radius: 12px; background: #14161c; }
+.command code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; color: #e9e8e4; font-size: 14.5px; user-select: all; scrollbar-width: thin; }
+.command button { flex: none; padding: 8px 16px; border: 0; border-radius: 9px; background: var(--accent); color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.command button:hover { filter: brightness(1.08); }
+/* Inside the numbered steps of a page, where each step is a grid cell. */
+.post ol > li { min-width: 0; }
+.command button.copied::after { content: " ✓"; }
+/* A phone has nowhere to paste it: there the page offers to send itself the link. */
+@media (max-width: 640px) { .start .command-box { display: none; } }
 .post ol { padding-left: 22px; display: grid; gap: 10px; }
 .post .btn { display: inline-block; margin: 4px 8px 4px 0; }
 

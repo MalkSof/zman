@@ -1,0 +1,59 @@
+# Runs the install command of the site on a clean Windows and checks that the
+# app is installed and running afterwards.
+#
+# On a change to the script it runs the one in this checkout. Started by hand
+# with "live" ticked, it runs the command exactly as tuhoravale.com shows it.
+name: Install command
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - site/install.ps1
+      - scripts/build_site.py
+      - .github/workflows/install-command.yml
+  workflow_dispatch:
+    inputs:
+      live:
+        description: Run the command as published at tuhoravale.com
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the site
+        if: ${{ !inputs.live }}
+        env:
+          SITE: tuhoravale
+        run: python scripts/build_site.py
+
+      # Windows PowerShell 5, which is what the command starts on any Windows.
+      - name: Install with the script of this checkout
+        if: ${{ !inputs.live }}
+        shell: powershell
+        run: Get-Content -Raw -Encoding UTF8 dist/tuhoravale/install.ps1 | Invoke-Expression
+
+      - name: Install with the published command
+        if: ${{ inputs.live }}
+        shell: cmd
+        run: powershell -c "irm https://tuhoravale.com/install.ps1 | iex"
+
+      - name: Check that the app is installed and running
+        shell: powershell
+        run: |
+          $folder = (Get-ItemProperty 'HKCU:\Software\MalkaDigital\Tu Hora Vale').'(default)'
+          $app = Join-Path $folder 'tuhoravale.exe'
+          if (-not (Test-Path -LiteralPath $app)) { throw "Not installed: $app" }
+          (Get-Item -LiteralPath $app).VersionInfo | Format-List ProductName, ProductVersion
+          Start-Sleep -Seconds 10
+          $running = Get-Process tuhoravale -ErrorAction SilentlyContinue
+          if (-not $running) { throw 'Installed, but the app is not running.' }
+          $running | Format-Table Id, StartTime, Path
