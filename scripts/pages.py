@@ -115,6 +115,16 @@ def privacy(repo, cloud, updated):
       <p><b>Tu clave fiscal no se guarda.</b> Si elegís conectar con tu clave fiscal, se usa una sola vez: viaja cifrada a afipsdk.com, que entra a ARCA para crear el certificado y autorizarlo a facturar, y se descarta. No queda en nuestra base ni en nuestros registros. Si preferís no escribirla, podés generar el certificado vos en ARCA y pegarlo en el panel. Lo que afipsdk.com hace con lo que recibe depende de su propia política.</p>
       <p>Al desconectar tu CUIT borramos el certificado y su clave de nuestros servidores. El certificado sigue existiendo en ARCA hasta que lo des de baja ahí, en «Administración de Certificados Digitales». Los comprobantes emitidos quedan en ARCA aunque borres tu cuenta: son documentos fiscales y no dependen de nosotros.</p>
 
+      <h2>Si formás parte de un equipo</h2>
+      <p>Quien lidera un equipo puede invitarte con un enlace. No se comparte nada hasta que aceptás: la invitación te muestra qué se comparte y recién al aceptar quien lidera el equipo empieza a ver tus datos. Guardamos a qué equipo pertenecés y desde cuándo.</p>
+      <ul>
+        <li><b>Qué ve quien lidera el equipo:</b> tu email, cuántas horas registró la app por día, a qué cliente del equipo corresponden, qué aplicaciones y qué sitios usaste (del sitio, solo el nombre: por ejemplo «github.com») y si estás trabajando ahora.</li>
+        <li><b>Qué no ve:</b> los títulos de tus ventanas, las páginas exactas, tus propios clientes, tus cobros ni nada de lo que registraste antes de unirte.</li>
+        <li><b>Cómo se reconoce el cliente:</b> con las palabras y los sitios que el equipo definió para cada cliente, que se buscan en tus registros. Quien lidera ve el resultado, es decir cuánto tiempo fue a cada cliente, y no el registro.</li>
+      </ul>
+      <p>Se comparte todo lo que la app registra mientras está andando, no solo el trabajo. Podés pausar el registro desde el ícono de la app y excluir apps o sitios, igual que siempre. Podés salir del equipo cuando quieras desde tu panel: desde ese momento quien lo lidera deja de ver tus horas, y tus registros siguen en tu cuenta.</p>
+      <p>Si liderás un equipo, las personas que no cargaron clientes propios ven los nombres de tus clientes, para saber a cuál le dedicaron sus horas. Nunca ven lo que cada cliente te pagó.</p>
+
       <h2>Este sitio web</h2>
       <p>tuhoravale.com no usa cookies ni herramientas de seguimiento de terceros. El servidor guarda registros técnicos de acceso (dirección IP, página pedida y fecha) durante 30 días, para contar visitas y detectar errores. El panel web usa solo las cookies necesarias para iniciar y mantener tu sesión.</p>
 
@@ -146,6 +156,9 @@ def terms(repo, cloud, price, trial_days, updated):
 
       <h2>Facturas de ARCA</h2>
       <p>Las facturas y notas de crédito que emitís desde el panel se emiten en ARCA a tu nombre, con tu CUIT y con los datos que cargaste. Sos responsable de que esos datos sean correctos y de que el tipo de comprobante corresponda a tu situación fiscal: ante la duda, consultá con tu contador. Un comprobante emitido no se puede borrar; se anula con una nota de crédito. La conexión con ARCA depende de ARCA y de afipsdk.com, así que puede no estar disponible en algún momento.</p>
+
+      <h2>Equipos</h2>
+      <p>Nadie entra a un equipo sin aceptarlo: cada persona lee qué se comparte antes de unirse y puede salir cuando quiera. Si liderás un equipo, sos responsable de invitar solo a personas que trabajan con vos, de contarles para qué vas a usar lo que ves y de cumplir las normas laborales y de protección de datos que te correspondan. Si sos parte de un equipo, tu cuenta sigue siendo tuya: al salir conservás tus registros.</p>
 
       <h2>Tu cuenta</h2>
       <p>Sos responsable de lo que pase con tu cuenta y de mantener en reserva tu contraseña. No uses el servicio para registrar la actividad de otra persona sin que lo sepa, ni para intentar entrar a datos que no son tuyos.</p>
