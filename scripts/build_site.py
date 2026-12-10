@@ -48,7 +48,7 @@ INSTALLER_SHA256 = "b9fa100250e67464f516194ed87084d19630fa2da22a20a162572d78d23c
 # The day the landing page and the install page last changed, and the day
 # the privacy and terms pages did.
 UPDATED = "2026-12-09"
-LEGAL_UPDATED = "2026-12-06"
+LEGAL_UPDATED = "2026-12-10"
 MAKER = {"@type": "Organization", "name": "MalkaDigital", "url": "https://malkadigital.com/"}
 # Written where the old name of the app has to stay as it is; see RENAME.
 OLD_NAME = "ZMAN_OLD"

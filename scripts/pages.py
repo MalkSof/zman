@@ -102,8 +102,18 @@ def privacy(repo, cloud, updated):
         <li><b>Tus ajustes:</b> tus categorías y tu zona horaria.</li>
         <li><b>Tu suscripción:</b> el identificador que nos da Mercado Pago. El pago lo procesa Mercado Pago; nosotros no vemos ni guardamos los datos de tu tarjeta.</li>
       </ul>
-      <p>Los servidores están en Amazon Web Services, en Estados Unidos. No vendemos tus datos ni los compartimos con nadie para publicidad. Los únicos terceros que intervienen son los que hacen funcionar el servicio: Amazon Web Services (alojamiento), Mercado Pago (cobro) y Google (inicio de sesión, solo si lo elegís).</p>
+      <p>Los servidores están en Amazon Web Services, en Estados Unidos. No vendemos tus datos ni los compartimos con nadie para publicidad. Los únicos terceros que intervienen son los que hacen funcionar el servicio: Amazon Web Services (alojamiento), Mercado Pago (cobro), Google (inicio de sesión, solo si lo elegís) y afipsdk.com (facturas de ARCA, solo si facturás desde el panel).</p>
       <p>Si no querés usar nuestros servidores, el servidor de sincronización es open source y lo podés alojar vos.</p>
+
+      <h2>Si facturás en ARCA desde el panel</h2>
+      <p>Facturar es opcional. Si lo usás, la conexión con ARCA pasa por <a href="https://afipsdk.com/">afipsdk.com</a>, un servicio de terceros, y guardamos:</p>
+      <ul>
+        <li><b>Tus datos fiscales:</b> CUIT, nombre o razón social, domicilio, condición frente al IVA, punto de venta y, si los cargás, tu número de Ingresos Brutos y tu inicio de actividades.</li>
+        <li><b>Tu certificado de ARCA y su clave privada:</b> es lo que te identifica ante ARCA para facturar. Se guardan cifrados. Para emitir o consultar un comprobante se envían a afipsdk.com, que es quien habla con ARCA.</li>
+        <li><b>Tus comprobantes:</b> a quién le facturaste (documento, nombre, domicilio y condición frente al IVA), el detalle, los importes y el CAE. Esos mismos datos pasan por afipsdk.com camino a ARCA.</li>
+      </ul>
+      <p><b>Tu clave fiscal no se guarda.</b> Si elegís conectar con tu clave fiscal, se usa una sola vez: viaja cifrada a afipsdk.com, que entra a ARCA para crear el certificado y autorizarlo a facturar, y se descarta. No queda en nuestra base ni en nuestros registros. Si preferís no escribirla, podés generar el certificado vos en ARCA y pegarlo en el panel. Lo que afipsdk.com hace con lo que recibe depende de su propia política.</p>
+      <p>Al desconectar tu CUIT borramos el certificado y su clave de nuestros servidores. El certificado sigue existiendo en ARCA hasta que lo des de baja ahí, en «Administración de Certificados Digitales». Los comprobantes emitidos quedan en ARCA aunque borres tu cuenta: son documentos fiscales y no dependen de nosotros.</p>
 
       <h2>Este sitio web</h2>
       <p>tuhoravale.com no usa cookies ni herramientas de seguimiento de terceros. El servidor guarda registros técnicos de acceso (dirección IP, página pedida y fecha) durante 30 días, para contar visitas y detectar errores. El panel web usa solo las cookies necesarias para iniciar y mantener tu sesión.</p>
@@ -133,6 +143,9 @@ def terms(repo, cloud, price, trial_days, updated):
         <li><b>Baja.</b> Cancelás cuando quieras desde tu cuenta de Mercado Pago o <a href="%(contact)s">escribiéndonos</a>. La baja corta los cobros siguientes; la app gratis sigue funcionando con tus datos.</li>
         <li><b>Arrepentimiento.</b> Tenés derecho a revocar la contratación dentro de los 10 días corridos desde que te suscribiste, sin dar motivos. <a href="%(contact)s">Escribinos</a> y te devolvemos lo cobrado.</li>
       </ul>
+
+      <h2>Facturas de ARCA</h2>
+      <p>Las facturas y notas de crédito que emitís desde el panel se emiten en ARCA a tu nombre, con tu CUIT y con los datos que cargaste. Sos responsable de que esos datos sean correctos y de que el tipo de comprobante corresponda a tu situación fiscal: ante la duda, consultá con tu contador. Un comprobante emitido no se puede borrar; se anula con una nota de crédito. La conexión con ARCA depende de ARCA y de afipsdk.com, así que puede no estar disponible en algún momento.</p>
 
       <h2>Tu cuenta</h2>
       <p>Sos responsable de lo que pase con tu cuenta y de mantener en reserva tu contraseña. No uses el servicio para registrar la actividad de otra persona sin que lo sepa, ni para intentar entrar a datos que no son tuyos.</p>
