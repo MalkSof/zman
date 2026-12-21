@@ -267,3 +267,30 @@ main > .maker { display: flex; align-items: center; justify-content: space-betwe
 .maker .eyebrow { color: #6fb0f7; margin: 0 0 10px; }
 footer { flex-wrap: wrap; gap: 8px 24px; }
 @media (max-width: 860px) { main > .maker { margin: 0 16px 64px; padding: 28px 24px; } }
+
+/* The groups of the blog's index */
+.post-index .post-topic { margin-top: 56px; font-size: 26px; text-align: left; }
+.post-index .post-topic + .section-lead { margin-top: 8px; }
+.post-index .post-topic ~ .post-list { margin-top: 20px; }
+
+/* The rate calculator */
+.calc { margin-top: 28px; padding: 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 22px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); }
+.calc label { display: grid; grid-template-rows: subgrid; grid-row: span 3; gap: 6px; font-size: 15.5px; font-weight: 600; color: var(--ink); }
+.calc label span { align-self: end; }
+.calc small { font-size: 13.5px; font-weight: 400; color: var(--muted); line-height: 1.4; }
+.calc input, .calc select, .calc-project input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--page); color: var(--ink); font: inherit; font-weight: 400; font-variant-numeric: tabular-nums; }
+.calc input:focus, .calc select:focus, .calc-project input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.calc-result .stat { font-size: 18px; }
+.calc-result td { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+.calc-result th { white-space: normal; font-weight: 400; color: var(--ink-2); }
+.post .calc-project { font-size: 17px; }
+.calc-project input { display: inline-block; width: 84px; margin: 0 4px; padding: 6px 8px; }
+@media (max-width: 640px) { .calc { grid-template-columns: minmax(0, 1fr); padding: 18px; } }
+
+/* A file to download from a post, and a message to copy */
+.post .download { margin-top: 24px; padding: 22px 24px; border-radius: 16px; background: var(--accent-soft); color: var(--ink); }
+.post .download p { margin-top: 6px; font-size: 15.5px; color: var(--ink); }
+.post .download .btn { margin-top: 12px; }
+.post blockquote { margin-top: 18px; padding: 16px 20px; border-left: 3px solid var(--accent); border-radius: 0 12px 12px 0; background: var(--surface); }
+.post blockquote p { margin-top: 10px; font-size: 16.5px; }
+.post blockquote p:first-child { margin-top: 0; }

@@ -5,7 +5,8 @@
 writes the site of the app, https://tuhoravale.com/, into dist/tuhoravale:
 the landing page in Spanish, the blog (see blog.py), the pages around them
 (see pages.py), the script behind the install command (site/install.ps1),
-sitemap.xml, robots.txt and llms.txt.
+sitemap.xml, robots.txt, llms.txt and the file that proves to IndexNow that
+the site is ours (scripts/indexnow.py tells the search engines what changed).
 
 After a release, VERSION and INSTALLER_SHA256 change together: the install
 command refuses a file that is not the one named here.
@@ -47,8 +48,13 @@ INSTALLER = "%s/releases/download/v%s/TuHoraVale_%s_x64-setup.exe" % (REPO, VERS
 INSTALLER_SHA256 = "b9fa100250e67464f516194ed87084d19630fa2da22a20a162572d78d23c4f4e"
 # The day the landing page and the install page last changed, and the day
 # the privacy and terms pages did.
-UPDATED = "2026-12-09"
+UPDATED = "2026-12-21"
 LEGAL_UPDATED = "2026-12-10"
+# The day the page that explains the app and the rate calculator last changed.
+GUIDES_UPDATED = "2026-12-21"
+# What scripts/indexnow.py shows the search engines that take part in
+# IndexNow. It is public: the site serves it at /<key>.txt.
+INDEXNOW_KEY = "ad54d0c6edf3e9a0133c1efee574235f"
 MAKER = {"@type": "Organization", "name": "MalkaDigital", "url": "https://malkadigital.com/"}
 # Written where the old name of the app has to stay as it is; see RENAME.
 OLD_NAME = "ZMAN_OLD"
@@ -210,7 +216,14 @@ if os.environ.get("SITE") == "tuhoravale":
         cta_text="Tu Hora Vale es un control de horas automático, gratis y open source para Windows. Sin cuenta, tus datos quedan en tu computadora.",
         cta="Descargar Tu Hora Vale gratis",
     )
-    blog.LEGAL = [("Descargar", "descargar/"), ("Privacidad", "privacidad/"), ("Términos", "terminos/")]
+    blog.NAV = [("Cómo funciona", "como-funciona/"), ("Calculadora", "calculadora-tarifa-freelance/")]
+    blog.LEGAL = [("Cómo funciona", "como-funciona/"), ("Calculadora de tarifa", "calculadora-tarifa-freelance/"),
+                  ("Descargar", "descargar/"), ("Privacidad", "privacidad/"), ("Términos", "terminos/")]
+    blog.TOPICS = [
+        ("cobrar", "Cuánto cobrar", "Cómo poner tu tarifa, presupuestar, subir el precio y saber qué cliente te deja más."),
+        ("horas", "Horas por cliente", "Cómo medir las horas de cada cliente, con planilla, con cronómetro o en automático, y qué hacer con el dato."),
+        ("foco", "Foco y herramientas", "Interrupciones, sitios que distraen y programas para ver a dónde se va el día."),
+    ]
     blog.TRIAL = (CLOUD_URL + "/signup", "probar el panel web %d días gratis" % TRIAL_DAYS)
     WAITLIST["teams"] = REPO + ("/issues/new?title=Lista+de+espera%3A+Tu+Hora+Vale+para+equipos"
                                 "&body=Quiero+saber+cuando+abre+Tu+Hora+Vale+para+equipos.%0A%0ACu%C3%A1ntas+personas+somos%3A+")
@@ -242,6 +255,8 @@ if os.environ.get("SITE") == "tuhoravale":
     # Services to order for companies and families belong to the other site.
     DROP = [r'\n    <section id="services" class="services">.*?</section>\n']
 used = {old: 0 for old, _ in REPLACE}
+# Whether this is the site of the app and not the one of its source code.
+other_site = BRAND != "zman"
 
 
 def one_language(text, lang):
@@ -371,9 +386,11 @@ posts, blog_paths = blog.build(SRC, OUT, URL, write)
 
 def latest(lang, root):
     page = PAGES[lang]
+    more = '<a class="btn ghost" href="%s%sblog/">%s</a>' % (root, page["path"], page["posts_more"])
+    if other_site:
+        more += ' <a class="btn ghost" href="%scalculadora-tarifa-freelance/">Calculadora de tarifa por hora</a>' % root
     return ('    <section class="from-blog">\n      <h2>%s</h2>\n      <div class="post-list three">\n%s\n      </div>\n'
-            '      <div class="cta center"><a class="btn ghost" href="%s%sblog/">%s</a></div>\n    </section>') % (
-        page["posts_title"], blog.cards(posts, lang, root, 3), root, page["path"], page["posts_more"])
+            '      <div class="cta center">%s</div>\n    </section>') % (page["posts_title"], blog.cards(posts, lang, root, 3), more)
 
 
 # What installs the app from PowerShell: it runs the script written below.
@@ -408,8 +425,9 @@ for lang, page in PAGES.items():
     assert "{{" not in text and 'lang="en">' not in text.split("</head>")[1].replace('hreflang="en">', ""), lang
     write(os.path.join(OUT, page["path"], "index.html"), text)
 
-other_site = BRAND != "zman"
-skip = {"index.html", "install.ps1"} | ({"CNAME", "og-en.png", "og-es.png"} if other_site else {"og-tuhoravale.png", "copy.js"})
+# Files only the site of the app carries: what its own pages use.
+OWN_FILES = {"og-tuhoravale.png", "copy.js", "calc.js", "planilla-horas-por-cliente.xlsx"}
+skip = {"index.html", "install.ps1"} | ({"CNAME", "og-en.png", "og-es.png"} if other_site else OWN_FILES)
 for name in os.listdir(SRC):
     if name not in skip and os.path.isfile(os.path.join(SRC, name)):
         shutil.copyfile(os.path.join(SRC, name), os.path.join(OUT, "og-es.png" if name == "og-tuhoravale.png" else name))
@@ -419,15 +437,28 @@ if other_site:
 
 extra = []
 if other_site:
-    # The pages around the landing: how to install, privacy and terms.
-    own_posts = sorted((p["es"] for p in posts.values() if "es" in p), key=lambda p: p["date"], reverse=True)
+    # The pages around the landing: what the app is, the rate calculator,
+    # how to install, privacy and terms.
+    own_posts = sorted((p["es"] for p in posts.values() if "es" in p), key=lambda p: (int(p.get("weight", 0)), p["date"]), reverse=True)
+    calculator = pages.calculator(GUIDES_UPDATED)
+    # What search engines are told a page is, besides where it sits.
+    more = {calculator[0]: [{
+        "@context": "https://schema.org", "@type": "WebApplication", "name": calculator[1], "description": calculator[2],
+        "url": URL + calculator[0], "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "inLanguage": "es",
+        "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "ARS"},
+        "publisher": {"@id": URL + "#organization"},
+    }]}
     for path, title, description, body in (
+            pages.how_it_works(REPO, CLOUD_URL, PRICE_ARS, TRIAL_DAYS, GUIDES_UPDATED),
+            calculator,
             pages.download(URL, REPO, INSTALLER, VERSION, INSTALL_COMMAND, CLOUD_URL, TRIAL_DAYS, UPDATED),
             pages.privacy(REPO, CLOUD_URL, LEGAL_UPDATED),
             pages.terms(REPO, CLOUD_URL, PRICE_ARS, TRIAL_DAYS, LEGAL_UPDATED)):
         crumbs = blog.breadcrumbs(URL, "es", [(title.split(" · ")[0], path)])
-        write(os.path.join(OUT, path, "index.html"), blog.render("es", path, URL, title, description, body, {"es": path}, structured=[crumbs]))
+        write(os.path.join(OUT, path, "index.html"),
+              blog.render("es", path, URL, title, description, body, {"es": path}, structured=[crumbs] + more.get(path, [])))
         extra.append(path)
+    write(os.path.join(OUT, INDEXNOW_KEY + ".txt"), INDEXNOW_KEY)
     path, title, description, body = pages.not_found()
     missing = blog.render("es", path, URL, title, description, body, {"es": path})
     # Shown at any address, so nothing in it can be relative to its own.
@@ -445,7 +476,8 @@ if other_site:
 # The last day each page changed: a post says its own, the rest follow the landing.
 changed = {post["path"]: post.get("updated", post["date"]) for versions in posts.values() for post in versions.values()}
 newest = max(changed.values()) if changed else UPDATED
-changed.update({"privacidad/": LEGAL_UPDATED, "terminos/": LEGAL_UPDATED})
+changed.update({"privacidad/": LEGAL_UPDATED, "terminos/": LEGAL_UPDATED,
+                "como-funciona/": GUIDES_UPDATED, "calculadora-tarifa-freelance/": GUIDES_UPDATED})
 many = len(PAGES) > 1
 
 

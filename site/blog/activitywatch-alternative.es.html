@@ -1,0 +1,100 @@
+title: Alternativa a ActivityWatch para medir horas por cliente
+description: ActivityWatch es gratis, open source y guarda todo en tu equipo, pero no sabe de clientes ni de cobros. Qué hace bien, qué le falta a un freelancer y qué elegir.
+slug: alternativa-a-activitywatch
+date: 2026-12-21
+home: https://tuhoravale.com/
+topic: horas
+---
+<p><b>ActivityWatch es el mejor registro automático de tiempo que hay si lo que querés es ver en qué se te va el día, gratis, con código abierto y sin que tus datos salgan de tu computadora.</b> Lo que no tiene es la idea de cliente: no sabe para quién trabajaste ni cuánto te pagaron. Si sos freelancer y esa es la pregunta que querés contestar, hay que armarlo a mano con categorías, o usar una herramienta pensada para eso.</p>
+<p>Esta nota la escribimos los que hacemos Tu Hora Vale, que es una de esas herramientas. Los datos de ActivityWatch salen de su sitio y de su repositorio, consultados el 21 de diciembre de 2026 y enlazados al final.</p>
+
+<h2>Qué es ActivityWatch</h2>
+<p>Un programa open source, con licencia MPL 2.0, que registra solo qué aplicación y qué ventana tenés adelante, la pestaña del navegador y si estás frente a la computadora. Después agrupa ese tiempo en categorías con reglas que definís vos.</p>
+<ul>
+  <li><b>Sistemas:</b> Windows, macOS, Linux y Android.</li>
+  <li><b>Datos:</b> quedan en tu equipo. Su documentación dice que nunca se envían a un servidor.</li>
+  <li><b>Precio:</b> gratis, sin funciones bloqueadas.</li>
+  <li><b>Idioma:</b> tiene traducción al castellano desde la versión 0.14.2.</li>
+  <li><b>Estado:</b> sigue en desarrollo. La versión 0.14.4 salió el 17 de diciembre de 2026.</li>
+</ul>
+
+<h2>Lo que hace muy bien</h2>
+<ul>
+  <li><b>Es de verdad tuyo.</b> Código abierto, datos locales, sin cuenta.</li>
+  <li><b>Funciona en los tres sistemas de escritorio.</b> Si usás Mac o Linux, es la opción.</li>
+  <li><b>Es extensible.</b> Tiene una API, se le pueden agregar «watchers» para registrar otras cosas y se pueden escribir consultas propias sobre los datos.</li>
+  <li><b>Las categorías son flexibles:</b> reglas con expresiones regulares sobre la aplicación y el título de la ventana, con subcategorías.</li>
+</ul>
+
+<h2>Lo que le falta a un freelancer</h2>
+<ul>
+  <li><b>No tiene clientes.</b> Hay categorías, y una categoría se puede usar como cliente, pero no hay un lugar donde cargar a quién le trabajás.</li>
+  <li><b>No sabe cuánto cobraste.</b> No hay cobros ni pagos, así que no puede decirte cuánto te quedó por hora con cada cliente.</li>
+  <li><b>No bloquea sitios.</b> Mide las distracciones, no las frena.</li>
+  <li><b>Las reglas se escriben a mano.</b> Para cada cliente hay que pensar una expresión que matchee sus ventanas.</li>
+</ul>
+<p>Para ser justos: desde la versión 0.14.0 trae una exportación de «horas facturables», que suma las horas por categoría, les aplica una tarifa por hora si se la ponés y saca un CSV. Sirve para facturar por hora. No es lo mismo que cruzar las horas con lo que el cliente te pagó de verdad.</p>
+
+<h2>Cómo llevar horas por cliente con ActivityWatch</h2>
+<p>Se puede, y si ya lo usás conviene probarlo antes de cambiar:</p>
+<ol>
+  <li><b>Creá una categoría por cliente,</b> por ejemplo dentro de una categoría «Trabajo».</li>
+  <li><b>Escribí la regla de cada una</b> con lo que aparece en el título de la ventana cuando trabajás para ese cliente: el nombre de la carpeta del proyecto, su dominio, su nombre.</li>
+  <li><b>Revisá lo que quedó sin categoría</b> y ajustá las reglas.</li>
+  <li><b>A fin de mes, usá la exportación de horas facturables</b> para sacar las horas por categoría.</li>
+  <li><b>Llevá los cobros aparte,</b> en una planilla, y dividí lo cobrado por las horas de cada cliente. Hay una <a href="{{home}}blog/planilla-de-horas-por-cliente-excel/">planilla para descargar</a> que hace esa división.</li>
+</ol>
+<p>Funciona. El costo es el mantenimiento: cada cliente nuevo es una regla nueva, y la cuenta de cuánto te deja cada uno la hacés vos, todos los meses.</p>
+
+<h2>La comparación</h2>
+<div class="table-wrap">
+<table>
+  <tr><th></th><th>ActivityWatch</th><th>Tu Hora Vale</th></tr>
+  <tr><th>Licencia</th><td>MPL 2.0, open source</td><td>MIT, open source</td></tr>
+  <tr><th>Precio</th><td>Gratis</td><td>App gratis; plan web opcional</td></tr>
+  <tr><th>Sistemas</th><td>Windows, macOS, Linux, Android</td><td>Windows</td></tr>
+  <tr><th>Datos</th><td>En tu equipo</td><td>En tu equipo, sin cuenta</td></tr>
+  <tr><th>Registro automático</th><td>Sí</td><td>Sí</td></tr>
+  <tr><th>Categorías</th><td>Sí, con reglas propias</td><td>Sí, con un puntaje de productividad</td></tr>
+  <tr><th>Clientes</th><td>No; se arman con categorías</td><td>Sí, con reglas simples y sugerencias</td></tr>
+  <tr><th>Cobros y tarifa real por hora</th><td>No</td><td>Sí</td></tr>
+  <tr><th>Bloqueo de sitios</th><td>No</td><td>Sí, con sesiones de foco y límites diarios</td></tr>
+  <tr><th>Asistentes de IA</th><td>No viene incluido</td><td>Conexión con Claude y ChatGPT</td></tr>
+  <tr><th>Extensible</th><td>Mucho: API, watchers, consultas</td><td>Poco: exporta a CSV</td></tr>
+</table>
+</div>
+
+<h2>Qué cambia con Tu Hora Vale</h2>
+<p>Tu Hora Vale registra lo mismo que ActivityWatch, la aplicación, el título de la ventana y el sitio, y está construida alrededor de la pregunta que ActivityWatch deja afuera: cuánto ganás por hora con cada cliente.</p>
+<ul>
+  <li><b>Los clientes son una lista,</b> no expresiones regulares. A cada uno le ponés una palabra del título de la ventana, su sitio o una app.</li>
+  <li><b>Te sugiere clientes.</b> Detecta las carpetas de proyecto que vio en tus ventanas y todavía no tienen cliente; tocás una y queda creada.</li>
+  <li><b>Anotás los cobros ahí mismo,</b> en pesos, dólares o euros, y divide lo cobrado por las horas reales.</li>
+  <li><b>Le podés preguntar a Claude o a ChatGPT</b> «¿cuánto gané por hora con este cliente?». El asistente recibe totales, nunca los títulos de tus ventanas. Ver <a href="{{home}}blog/preguntarle-a-claude-por-tu-tiempo/">preguntale a Claude por tu semana</a>.</li>
+  <li><b>Está en castellano</b> y pensada para quien cobra en pesos y en dólares.</li>
+</ul>
+<p>El detalle de qué registra y qué no está en <a href="{{home}}como-funciona/">cómo funciona</a>, y el paso a paso para cargar clientes, en <a href="{{home}}blog/horas-por-cliente-sin-cronometro/">horas por cliente sin cronómetro</a>.</p>
+
+<h2>Cuándo quedarte con ActivityWatch</h2>
+<ul>
+  <li><b>Usás Mac o Linux.</b> Tu Hora Vale hoy funciona solo en Windows.</li>
+  <li><b>Querés el máximo control:</b> consultas propias, datos crudos, integraciones hechas por vos.</li>
+  <li><b>Tu pregunta es en qué se va tu tiempo,</b> no cuánto te deja cada cliente.</li>
+  <li><b>Tenés pocos clientes</b> y no te molesta mantener las reglas y hacer la cuenta a mano.</li>
+</ul>
+
+<h2>Cuándo probar Tu Hora Vale</h2>
+<ul>
+  <li>Trabajás en Windows para varios clientes y querés ver <a href="{{home}}blog/cuanto-ganas-por-hora-como-freelancer/">cuánto ganás por hora con cada uno</a> sin armar nada.</li>
+  <li>Querés <a href="{{home}}blog/bloquear-sitios-que-distraen-en-windows/">bloquear los sitios que te distraen</a>, además de medirlos.</li>
+  <li>Preferís cargar clientes en un formulario antes que escribir reglas.</li>
+</ul>
+<p>Las dos son gratis y guardan los datos en tu equipo, así que se pueden probar una semana en paralelo y comparar. Si venís de otro tipo de herramienta, también están comparados los <a href="{{home}}blog/toggl-clockify-o-registro-automatico/">cronómetros como Toggl y Clockify</a> y las <a href="{{home}}blog/alternativas-a-rescuetime/">alternativas a RescueTime</a>.</p>
+
+<div class="sources">
+  <p><b>Fuentes</b>, consultadas el 21 de diciembre de 2026.</p>
+  <ul>
+    <li><a href="https://activitywatch.net/" rel="nofollow">Sitio de ActivityWatch</a> y <a href="https://docs.activitywatch.net/en/latest/faq.html" rel="nofollow">sus preguntas frecuentes</a></li>
+    <li><a href="https://github.com/ActivityWatch/activitywatch" rel="nofollow">Repositorio en GitHub</a> y <a href="https://github.com/ActivityWatch/activitywatch/releases/tag/v0.14.4" rel="nofollow">versión 0.14.4</a></li>
+  </ul>
+</div>

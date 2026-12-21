@@ -1,0 +1,76 @@
+title: Planilla de horas por cliente en Excel, gratis para descargar
+description: Descargá una planilla de Excel y Google Sheets para anotar tus horas por cliente, con el resumen mensual y la tarifa real por hora ya calculados.
+slug: planilla-de-horas-por-cliente-excel
+date: 2026-12-21
+home: https://tuhoravale.com/
+topic: horas
+---
+<p><b>Esta planilla sirve para anotar tus horas de trabajo por cliente y ver, mes a mes, cuántas horas te llevó cada uno y cuánto te pagó por hora.</b> Funciona en Excel, en Google Sheets y en LibreOffice. Es gratis y no pide registro.</p>
+<div class="download">
+  <b>Planilla de horas por cliente</b>
+  <p>Archivo de Excel (.xlsx), 30 KB. Tres hojas: horas, cobros y resumen del mes.</p>
+  <a class="btn" href="{{home}}planilla-horas-por-cliente.xlsx" download>Descargar la planilla</a>
+</div>
+
+<h2>Qué trae</h2>
+<div class="table-wrap">
+<table>
+  <tr><th>Hoja</th><th>Qué anotás</th><th>Qué calcula sola</th></tr>
+  <tr><th>Horas</th><td>Fecha, cliente, qué hiciste, desde, hasta y si se cobra</td><td>La duración de cada rato, en horas</td></tr>
+  <tr><th>Cobros</th><td>Fecha, cliente, importe y una nota</td><td></td></tr>
+  <tr><th>Resumen</th><td>El mes que querés mirar y la lista de tus clientes</td><td>Horas del mes, horas que se cobran, cobrado y tarifa real por hora de cada cliente</td></tr>
+</table>
+</div>
+<p>Viene con cuatro filas de ejemplo para que veas cómo se completa. Borralas antes de empezar.</p>
+
+<h2>Cómo usarla</h2>
+<ol>
+  <li><b>Anotá cada rato de trabajo en la hoja «Horas».</b> Una fila por rato: la fecha, el cliente, una descripción corta y la hora de inicio y de fin. La columna «Horas» se completa sola.</li>
+  <li><b>Anotá también lo que no cobrás.</b> Los mensajes, las reuniones y las correcciones van en la planilla, con «No» en la última columna. Es el tiempo que más importa ver.</li>
+  <li><b>Escribí el nombre del cliente siempre igual.</b> «Café Rivera» y «Cafe Rivera» son dos clientes distintos para la planilla.</li>
+  <li><b>Cargá cada pago en la hoja «Cobros»</b> el día que lo recibís.</li>
+  <li><b>Abrí «Resumen» a fin de mes.</b> Escribí el primer día del mes en la celda de arriba y la lista de tus clientes en la primera columna. El resto se calcula.</li>
+</ol>
+<p>Para el trabajo de tu propio negocio (vender, presupuestar, facturar) usá un cliente que se llame «Propio» o «Sin cliente». Así ves cuánto tiempo se va ahí.</p>
+
+<h2>En Google Sheets</h2>
+<p>Entrá a Google Sheets, creá una hoja de cálculo en blanco y elegí <b>Archivo → Importar → Subir</b>. Seleccioná el archivo que descargaste y aceptá. Las fórmulas funcionan igual.</p>
+
+<h2>Cómo leer el resumen</h2>
+<p>La columna que importa es la última: <b>tarifa real por hora</b>. Es lo que te pagó el cliente en el mes dividido por todas las horas que te llevó, se cobren o no.</p>
+<ul>
+  <li>Si un cliente está muy por debajo de los demás, está mal cotizado. Cómo corregirlo está en <a href="{{home}}blog/como-subirle-el-precio-a-un-cliente/">cómo subirle el precio a un cliente</a>.</li>
+  <li>Si las «horas que se cobran» son mucho menos que las «horas del mes», le estás regalando tiempo a ese cliente. Ver <a href="{{home}}blog/horas-facturables-y-no-facturables/">horas facturables y no facturables</a>.</li>
+  <li>Un mes solo puede engañar, sobre todo si el cliente pagó dos facturas juntas o ninguna. Miralo por trimestre: ver <a href="{{home}}blog/cliente-mas-rentable/">cómo saber cuál es tu cliente más rentable</a>.</li>
+</ul>
+
+<h2>Las fórmulas, por si querés armar la tuya</h2>
+<p>Están escritas como las muestra Excel en castellano. Si tu Excel usa comas en lugar de punto y coma para separar, cambialos.</p>
+<h3>La duración de cada rato</h3>
+<p>Con la hora de inicio en D2 y la de fin en E2:</p>
+<p class="formula">=SI(Y(D2&lt;&gt;"";E2&lt;&gt;"");REDONDEAR(RESIDUO(E2-D2;1)*24;2);"")</p>
+<p>La resta de dos horas da una fracción de día; por 24 queda en horas. RESIDUO hace que funcione si el rato cruza la medianoche.</p>
+<h3>Las horas de un cliente en el mes</h3>
+<p>Con el nombre del cliente en A5 y el primer día del mes en B1:</p>
+<p class="formula">=SUMAR.SI.CONJUNTO(Horas!F:F;Horas!B:B;A5;Horas!A:A;"&gt;="&amp;$B$1;Horas!A:A;"&lt;"&amp;FECHA.MES($B$1;1))</p>
+<p>Suma la columna de horas de las filas que son de ese cliente y cuya fecha cae dentro del mes.</p>
+<h3>Lo cobrado en el mes</h3>
+<p class="formula">=SUMAR.SI.CONJUNTO(Cobros!C:C;Cobros!B:B;A5;Cobros!A:A;"&gt;="&amp;$B$1;Cobros!A:A;"&lt;"&amp;FECHA.MES($B$1;1))</p>
+<h3>La tarifa real por hora</h3>
+<p class="formula">= lo cobrado en el mes ÷ las horas del mes</p>
+
+<h2>Si cobrás en pesos y en dólares</h2>
+<p>La planilla suma importes sin mirar la moneda. Si tenés clientes en dos monedas, usá una copia para cada una, o convertí cada cobro a una sola moneda al cargarlo.</p>
+
+<h2>Hasta dónde llega una planilla</h2>
+<p>Una planilla es la mejor forma de empezar: es gratis y en una semana ya tenés un número. Conviene saber también dónde falla, para no confiar de más en lo que muestra:</p>
+<ul>
+  <li><b>Depende de que anotes en el momento.</b> La mayoría termina completándola el viernes, de memoria. Una semana reconstruida siempre es más corta que la real.</li>
+  <li><b>Lo chico se escapa.</b> Nadie abre Excel para anotar un mensaje de cinco minutos, y sumados son horas.</li>
+  <li><b>Es otra tarea.</b> Justo una de las que no se cobran.</li>
+</ul>
+<p>Si la usás un mes y ves que la sostenés, quedate con la planilla. Si a las dos semanas tiene días en blanco, el método que sigue es que las horas se midan solas.</p>
+
+<h2>Lo mismo, sin anotar nada</h2>
+<p>Tu Hora Vale hace la cuenta de esta planilla sin que cargues las horas. Es una app gratis para Windows que mira qué ventana tenés adelante, reconoce para qué cliente es el trabajo por la carpeta del proyecto, el sitio o el título de la ventana, y suma el tiempo sola. Vos solo anotás los cobros, y te muestra la misma tabla: horas y tarifa real por cliente.</p>
+<p>Los datos quedan en tu computadora y se pueden exportar a CSV para abrirlos en Excel cuando quieras. Las tres formas de medir están comparadas en la <a href="{{home}}blog/control-de-horas-por-cliente/">guía de control de horas por cliente</a>, y cómo se arma la app está en <a href="{{home}}blog/horas-por-cliente-sin-cronometro/">horas por cliente sin cronómetro</a>.</p>

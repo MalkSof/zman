@@ -1,6 +1,7 @@
 """The pages of tuhoravale.com that are neither the landing nor the blog:
-how to install, privacy, terms, the page for an address that does not exist,
-and llms.txt. Used by build_site.py.
+what the app is and how it works, the hourly rate calculator (its sums are
+in site/calc.js), how to install, privacy, terms, the page for an address
+that does not exist, and llms.txt. Used by build_site.py.
 
 Each page is (path, title, description, body). What the privacy page says
 about the app and the service is what their code does: change both together.
@@ -177,6 +178,172 @@ def terms(repo, cloud, price, trial_days, updated):
             article("Términos de uso", updated, body))
 
 
+def how_it_works(repo, cloud, price, trial_days, updated):
+    body = """      <p><b>Tu Hora Vale es una app gratis y open source para Windows que mide sola las horas que le dedicás a cada cliente y las cruza con lo que te pagó cada uno.</b> El resultado es un número que casi ningún freelancer tiene: cuánto ganás de verdad por hora con cada cliente.</p>
+      <p>No hay cronómetros que prender ni planillas que completar. La app mira qué ventana tenés adelante, reconoce para quién es el trabajo y suma el tiempo sola.</p>
+
+      <h2>El problema que resuelve</h2>
+      <p>Un freelancer sabe cuánto cobra. Lo que no sabe es cuántas horas le llevó cobrarlo. Presupuestás diez horas, y entre mensajes, reuniones y correcciones terminan siendo veinte: ese cliente te paga la mitad de lo que creías y no te enterás, porque nadie anota los diez minutos de WhatsApp ni el cambio de las once de la noche.</p>
+      <p>Los cronómetros no lo arreglan, porque dependen de que te acuerdes de prenderlos y de cambiarlos cada vez que saltás de un cliente a otro. Tu Hora Vale no depende de tu memoria.</p>
+
+      <h2>Cómo funciona, en tres pasos</h2>
+      <ol>
+        <li><b>Registra sola.</b> La instalás y queda al lado del reloj de Windows. Mientras trabajás, anota qué app usás, el título de la ventana, el sitio abierto en el navegador y por cuánto tiempo. Si te alejás de la computadora, deja de contar.</li>
+        <li><b>Reconoce al cliente.</b> Cargás cada cliente una sola vez, con algo que aparezca cuando trabajás para él: la carpeta del proyecto, su sitio web, una palabra del título de la ventana o una app. Desde ahí reparte el tiempo sola, también el que ya había registrado. Además te sugiere las carpetas de proyecto que vio y todavía no tienen cliente.</li>
+        <li><b>Cruza las horas con lo que cobrás.</b> Anotás lo que te pagó cada cliente, en pesos, dólares o euros, y la app divide lo cobrado por las horas reales. Ahí aparece tu tarifa real por hora, cliente por cliente.</li>
+      </ol>
+
+      <h2>Qué ves</h2>
+      <p>Una tabla como esta, con tus propios clientes. Los números de acá son un ejemplo:</p>
+      <div class="table-wrap">
+      <table>
+        <tr><th>Cliente</th><th>Horas del mes</th><th>Cobrado</th><th>Tarifa real por hora</th></tr>
+        <tr><th>Estudio Norte</th><td>9 h 30 m</td><td>$ 450.000</td><td>$ 47.368</td></tr>
+        <tr><th>Café Rivera</th><td>22 h 10 m</td><td>$ 280.000</td><td>$ 12.632</td></tr>
+        <tr><th>Acme</th><td>31 h</td><td>US$ 1.200</td><td>US$ 39</td></tr>
+        <tr><th>Sin cliente</th><td>14 h 20 m</td><td></td><td></td></tr>
+      </table>
+      </div>
+      <p>Con esa tabla se contestan las preguntas que importan: a quién subirle el precio, qué tipo de trabajo buscar más, cuánto pedir la próxima vez y cuánto tiempo se te va en tareas que nadie paga. Podés <a href="../demo/">tocar la demo</a> para verla funcionando, sin instalar nada.</p>
+
+      <h2>Qué más hace</h2>
+      <ul>
+        <li><b>Te muestra a dónde se va el día:</b> tiempo por app, por sitio y por categoría, con un puntaje de productividad y tus bloques de foco.</li>
+        <li><b>Bloquea lo que distrae:</b> sesiones de foco de 25, 50 o 90 minutos, límites diarios por sitio y horarios de trabajo, con la extensión de navegador. Cómo se usa está en <a href="../blog/bloquear-sitios-que-distraen-en-windows/">cómo bloquear sitios que distraen</a>.</li>
+        <li><b>Habla con tu asistente de IA:</b> conectás Claude o ChatGPT y le preguntás «¿cuánto gané por hora con este cliente?» o «¿en qué se me fue la semana?». También le podés decir que anote un cobro. El asistente recibe totales, nunca los títulos de tus ventanas. La configuración está en <a href="../blog/preguntarle-a-claude-por-tu-tiempo/">preguntale a Claude por tu semana</a>.</li>
+        <li><b>Exporta a CSV</b> lo que registró, para armar un informe o llevarlo a una planilla.</li>
+      </ul>
+
+      <h2>Qué registra y qué no</h2>
+      <ul>
+        <li>Registra el nombre de la app, el título de la ventana, la dirección del sitio y la duración.</li>
+        <li>No registra teclas, capturas de pantalla ni el contenido de las páginas, y saltea las ventanas privadas del navegador.</li>
+        <li>Podés excluir cualquier app, ventana o sitio: lo excluido nunca se guarda.</li>
+        <li>Sin cuenta, todo queda en un archivo en tu computadora y nosotros no recibimos nada.</li>
+      </ul>
+      <p>El detalle completo está en <a href="../privacidad/">privacidad</a>, y como el código es abierto, se puede comprobar en <a href="%(repo)s">GitHub</a>.</p>
+
+      <h2>Para quién es</h2>
+      <ul>
+        <li><b>Freelancers y profesionales independientes</b> que trabajan en la computadora para varios clientes: desarrollo, diseño, redacción, marketing, contabilidad, consultoría.</li>
+        <li><b>Agencias y estudios chicos</b> que quieren saber qué cliente les conviene.</li>
+        <li>Cualquiera que quiera ver en qué se le va el día sin cargar nada a mano.</li>
+      </ul>
+      <p>No es para vos si tu trabajo pasa lejos de la computadora: una reunión presencial o una llamada por teléfono no quedan registradas. Y hoy funciona solo en Windows 10 y 11; macOS y Linux todavía no están soportados.</p>
+
+      <h2>Cuánto cuesta</h2>
+      <p><b>La app es gratis</b>, sin cuenta y sin límite de tiempo, con las horas por cliente y la tarifa por hora incluidas.</p>
+      <p><b>El plan Freelancer</b> es opcional y cuesta $%(price)s pesos argentinos por mes: suma un panel web para ver tus números desde cualquier lado, el celular, varias computadoras y la conexión con ChatGPT y Claude en la web. Tiene <a href="%(cloud)s/signup">%(trial_days)d días de prueba sin tarjeta</a>.</p>
+
+      <h2>Lo que todavía no hace</h2>
+      <ul>
+        <li>No factura: la factura de ARCA la seguís haciendo donde la hacés siempre. Estamos trabajando para que salga de las horas del mes.</li>
+        <li>No separa por cliente los chats donde atendés a varios en la misma ventana, como WhatsApp Web: ese tiempo queda «sin cliente».</li>
+        <li>No hay versión para macOS ni para Linux.</li>
+      </ul>
+
+      <h2>Quién la hace</h2>
+      <p>Tu Hora Vale es un producto de <a href="https://malkadigital.com/">MalkaDigital</a>, un estudio de software de Argentina que hace sitios, apps y sistemas a medida. La usamos todos los días con nuestros propios clientes. Hasta noviembre de 2026 la app se llamaba ZMAN_OLD, y el código sigue publicado con ese nombre y licencia MIT.</p>
+
+      <h2>Empezá hoy</h2>
+      <p>Instalala, trabajá normal una semana y mirá la tabla. No hace falta cambiar nada de cómo trabajás.</p>
+      <p><a class="btn" href="../descargar/">Descargar gratis para Windows</a> <a class="btn ghost" href="../calculadora-tarifa-freelance/">Calcular cuánto cobrar la hora</a></p>
+      <p>Si querés leer más antes: <a href="../blog/cuanto-cobrar-la-hora-como-freelancer/">cuánto cobrar la hora como freelancer</a> y <a href="../blog/control-de-horas-por-cliente/">cómo llevar el control de horas por cliente</a>.</p>""" % dict(
+        repo=repo, cloud=cloud, price=price, trial_days=trial_days)
+    return ("como-funciona/", "Qué es Tu Hora Vale y cómo funciona",
+            "Tu Hora Vale es una app gratis para Windows que mide sola las horas de cada cliente y te muestra cuánto ganás por hora con cada uno. Así funciona.",
+            article("Qué es Tu Hora Vale y cómo funciona", updated, body))
+
+
+def calculator(updated):
+    body = """      <p><b>Completá tus datos y la calculadora te dice cuál es la tarifa mínima por hora que tenés que cobrar</b> para que te quede lo que querés ganar, después de gastos, impuestos, vacaciones y horas que no se facturan. Es gratis, no pide registro y nada de lo que escribís sale de tu navegador.</p>
+
+      <form class="calc" id="calc" onsubmit="return false">
+        <label><span>Moneda</span>
+          <select name="currency"><option value="$">Pesos ($)</option><option value="US$">Dólares (US$)</option><option value="€">Euros (€)</option></select></label>
+        <label><span>Cuánto querés que te quede por mes, en mano</span>
+          <input name="net" type="number" inputmode="decimal" min="0" step="any" value="1500000"></label>
+        <label><span>Gastos del trabajo por mes</span>
+          <input name="costs" type="number" inputmode="decimal" min="0" step="any" value="200000">
+          <small>Monotributo o autónomos, contador, programas, internet, equipo.</small></label>
+        <label><span>Impuestos y comisiones sobre lo que facturás (%)</span>
+          <input name="tax" type="number" inputmode="decimal" min="0" max="95" step="any" value="5">
+          <small>Ingresos brutos, comisión de la plataforma de cobro, retenciones.</small></label>
+        <label><span>Horas que trabajás por semana</span>
+          <input name="hours" type="number" inputmode="decimal" min="0" max="168" step="any" value="40">
+          <small>Todas: las que cobrás y las que no.</small></label>
+        <label><span>Semanas que no trabajás por año</span>
+          <input name="off" type="number" inputmode="decimal" min="0" max="52" step="any" value="6">
+          <small>Vacaciones, feriados y días de enfermedad.</small></label>
+        <label><span>De tus horas, cuántas son facturables (%)</span>
+          <input name="billable" type="number" inputmode="decimal" min="1" max="100" step="any" value="60">
+          <small>El resto se va en mensajes, reuniones, presupuestos y administración.</small></label>
+        <label><span>Margen para imprevistos y meses flojos (%)</span>
+          <input name="margin" type="number" inputmode="decimal" min="0" step="any" value="10"></label>
+      </form>
+      <noscript><p class="post-note">La calculadora necesita JavaScript. Más abajo está la fórmula para hacer la cuenta a mano.</p></noscript>
+
+      <div class="calc-result" id="calc-result" aria-live="polite">
+        <p class="stat"><b id="calc-rate">—</b> es tu tarifa mínima por hora</p>
+        <div class="table-wrap">
+        <table>
+          <tr><th>Tenés que facturar por mes, en promedio</th><td id="calc-month">—</td></tr>
+          <tr><th>Tenés que facturar por año</th><td id="calc-year">—</td></tr>
+          <tr><th>Horas facturables por mes, en promedio</th><td id="calc-hours">—</td></tr>
+          <tr><th>La cuenta rápida daría (lo que necesitás por mes ÷ cuatro semanas de trabajo)</th><td id="calc-naive">—</td></tr>
+        </table>
+        </div>
+        <p class="calc-project"><label>Un proyecto de <input name="project" id="calc-project-hours" type="number" inputmode="decimal" min="0" step="any" value="20" aria-label="Horas del proyecto"> horas</label> no debería salir menos de <b id="calc-project">—</b>.</p>
+      </div>
+      <p class="post-note">Los valores iniciales son un ejemplo para mostrar la cuenta, no un promedio de nada: cambialos por los tuyos. El resultado es un piso, no un precio de lista. Si el mercado paga más por lo que hacés, cobrá más.</p>
+
+      <h2>Cómo se hace la cuenta</h2>
+      <p class="formula">Tarifa por hora = lo que tenés que facturar en el año ÷ las horas que vas a poder cobrar</p>
+      <ol>
+        <li><b>Lo que necesitás por año.</b> Lo que querés que te quede por mes más los gastos del trabajo, por doce. Se multiplica por doce y no por once porque en vacaciones también comés.</li>
+        <li><b>El margen.</b> Se suma un porcentaje para los meses flojos, el cliente que paga tarde y la computadora que se rompe.</li>
+        <li><b>Impuestos y comisiones.</b> Lo que sale de cada factura antes de llegar a tu bolsillo. Se divide por lo que queda: si se va el 5%, dividís por 0,95.</li>
+        <li><b>Las horas que vas a poder cobrar.</b> Horas por semana, por las semanas que trabajás, por el porcentaje que es facturable.</li>
+      </ol>
+      <p>Con los valores del ejemplo: ($ 1.500.000 + $ 200.000) × 12 = $ 20.400.000. Con 10% de margen, $ 22.440.000. Dividido 0,95, hay que facturar $ 23.621.053 por año. Las horas: 40 por semana × 46 semanas × 60% = 1.104 horas facturables. La tarifa mínima da $ 21.396 por hora.</p>
+
+      <h2>El error de las 160 horas</h2>
+      <p>La cuenta que hace casi todo el mundo es dividir lo que quiere ganar por 160 horas, que son las de un mes de oficina. En el ejemplo daría $ 10.625 la hora: la mitad de lo que hace falta. La diferencia sale de tres cosas que esa cuenta ignora: las semanas en que no trabajás, las horas que trabajás y no cobrás, y lo que se llevan los impuestos.</p>
+      <p>Por eso la última fila de la tabla muestra el resultado de esa cuenta rápida con tus números. Si hoy cobrás algo parecido a eso, estás trabajando por bastante menos de lo que creés.</p>
+
+      <h2>Qué poner en cada casillero</h2>
+      <h3>Cuánto querés que te quede</h3>
+      <p>Lo que querés tener disponible para vivir y ahorrar. Si venís de un trabajo en relación de dependencia, no alcanza con poner tu sueldo de bolsillo: un empleado también recibe aguinaldo, vacaciones pagas, obra social y aportes jubilatorios. Como independiente, todo eso sale de tu tarifa.</p>
+      <h3>Gastos del trabajo</h3>
+      <p>Todo lo que pagás para poder trabajar: el monotributo o autónomos, el contador, las licencias de programas, internet, el celular, el coworking y una parte del equipo. Una computadora que cuesta lo que cuesta y dura cuatro años es un gasto mensual, aunque la pagues una sola vez.</p>
+      <h3>Horas facturables</h3>
+      <p>Es el dato que más mueve el resultado y el que casi nadie conoce. De 40 horas de trabajo, una parte se va en contestar mensajes, reuniones, presupuestos que no salen, facturas y cobranzas. Si nunca lo mediste, 60% sirve como punto de partida, pero no es un dato: el tuyo puede ser 40% u 80%, y la tarifa cambia mucho entre uno y otro.</p>
+      <p>Para tener tu número real, medí un mes. <a href="../como-funciona/">Tu Hora Vale</a> lo hace sola: registra tus horas, las reparte por cliente y te muestra cuántas quedaron sin cliente. En <a href="../blog/horas-facturables-y-no-facturables/">horas facturables y no facturables</a> está explicado cómo calcular el porcentaje.</p>
+
+      <h2>Preguntas frecuentes</h2>
+      <h3>¿Sirve si soy monotributista?</h3>
+      <p>Sí. Poné la cuota mensual del monotributo en los gastos del trabajo. Tené en cuenta además que cada categoría tiene un tope de facturación anual: si la calculadora te dice que tenés que facturar más que el tope de tu categoría, vas a tener que recategorizarte, y la cuota nueva cambia la cuenta. Los valores vigentes están en <a href="https://www.arca.gob.ar/monotributo/categorias.asp">la tabla de categorías de ARCA</a>, que se actualiza dos veces por año.</p>
+      <h3>¿Y si cobro en dólares?</h3>
+      <p>Elegí dólares en la moneda y cargá todo en dólares, también los gastos. La cuenta es la misma.</p>
+      <h3>¿Cada cuánto conviene rehacer la cuenta?</h3>
+      <p>Cada vez que cambian tus gastos o tus horas, y si cobrás en pesos, cada pocos meses: con inflación, una tarifa que no se mueve es una tarifa que baja. En <a href="../blog/ajustar-tarifa-freelance-por-inflacion/">cómo ajustar tu tarifa por inflación</a> hay tres formas de hacerlo.</p>
+      <h3>¿Cobro por hora o por proyecto?</h3>
+      <p>La tarifa por hora es la base de las dos. Para un proyecto, multiplicá las horas que estimás por tu tarifa y sumá un margen por lo que no podés prever. La diferencia entre una forma y otra está en <a href="../blog/cobrar-por-hora-o-por-proyecto/">cobrar por hora o por proyecto</a>.</p>
+      <h3>¿Cómo sé si el número que cobro hoy está bien?</h3>
+      <p>Comparando esta tarifa mínima con tu tarifa real: lo que te pagó cada cliente dividido por todas las horas que te llevó. La cuenta está en <a href="../blog/cuanto-ganas-por-hora-como-freelancer/">cuánto ganás por hora como freelancer</a>.</p>
+
+      <h2>Seguí leyendo</h2>
+      <ul>
+        <li><a href="../blog/cuanto-cobrar-la-hora-como-freelancer/">Cuánto cobrar la hora como freelancer: la cuenta completa</a></li>
+        <li><a href="../blog/como-presupuestar-un-proyecto-freelance/">Cómo presupuestar un proyecto sin quedarte corto</a></li>
+        <li><a href="../blog/como-subirle-el-precio-a-un-cliente/">Cómo subirle el precio a un cliente, con mensajes de ejemplo</a></li>
+      </ul>
+      <script src="../calc.js" defer></script>"""
+    return ("calculadora-tarifa-freelance/", "Calculadora de tarifa por hora para freelancers",
+            "Calculá cuánto cobrar la hora como freelancer: lo que querés ganar, tus gastos, tus vacaciones y tus horas facturables. Gratis y sin registrarte.",
+            article("Calculadora de tarifa por hora para freelancers", updated, body))
+
+
 def not_found():
     body = """    <section class="post-index">
       <h1>Esta página no existe</h1>
@@ -192,6 +359,8 @@ def llms(site, repo, installer, command, cloud, trial_days, description, posts):
              "y las cruza con lo que cobrás para mostrar la tarifa real por hora. Hasta noviembre de 2026 se llamaba zman. La hace MalkaDigital.", "",
              "## Páginas", "",
              "- [Inicio](%s): qué hace, planes, preguntas frecuentes y demo" % site,
+             "- [Cómo funciona](%scomo-funciona/): qué es la app, para quién es, qué registra y cuánto cuesta" % site,
+             "- [Calculadora de tarifa por hora](%scalculadora-tarifa-freelance/): cuánto cobrar la hora como freelancer, con la fórmula" % site,
              "- [Descargar](%sdescargar/): comando de instalación, instalador para Windows y pasos" % site,
              "- [Privacidad](%sprivacidad/): qué se registra y dónde queda" % site,
              "- [Términos](%sterminos/): condiciones de la app y del plan Freelancer" % site,
