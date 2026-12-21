@@ -10,6 +10,11 @@ it to your own server.
 
 Website and live demo, in Spanish: https://tuhoravale.com/
 
+For freelancers, also in Spanish: [how it works](https://tuhoravale.com/como-funciona/), an
+[hourly rate calculator](https://tuhoravale.com/calculadora-tarifa-freelance/) and guides on
+[how much to charge per hour](https://tuhoravale.com/blog/cuanto-cobrar-la-hora-como-freelancer/)
+and [tracking hours per client](https://tuhoravale.com/blog/control-de-horas-por-cliente/).
+
 The app is called **Tu Hora Vale** since version 0.4.0. `zman` remains the name
 of this repository, of the crates and of the command line tool.
 

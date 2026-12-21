@@ -10,6 +10,11 @@ sincronizarlos con tu propio servidor.
 
 Sitio web y demo en vivo: https://tuhoravale.com/
 
+Para freelancers: [cómo funciona](https://tuhoravale.com/como-funciona/), la
+[calculadora de tarifa por hora](https://tuhoravale.com/calculadora-tarifa-freelance/)
+y las guías de [cuánto cobrar la hora](https://tuhoravale.com/blog/cuanto-cobrar-la-hora-como-freelancer/)
+y de [control de horas por cliente](https://tuhoravale.com/blog/control-de-horas-por-cliente/).
+
 La app se llama **Tu Hora Vale** desde la versión 0.4.0. `zman` sigue siendo el
 nombre de este repositorio, de los crates y de la herramienta de terminal.
 
