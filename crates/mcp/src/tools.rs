@@ -207,6 +207,9 @@ pub fn call(server: &Server<'_>, name: &str, args: &Value) -> Result<Value, Stri
         "stop_focus" => ctx.stop_focus(),
         "time_by_client" => ctx.time_by_client(args),
         "record_payment" => ctx.record_payment(args),
+        _ if crate::goals::NAMES.contains(&name) => {
+            crate::goals::call(server.goals.ok_or("Goals are not available here.")?, name, args, &ctx.tz)
+        }
         _ => Err(format!("Unknown tool: {name}")),
     }
 }

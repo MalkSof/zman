@@ -28,7 +28,7 @@ of this repository, of the crates and of the command line tool.
 | **Desktop app** (`zman-app`) | Tracks in the background, lives in the system tray, starts with the system, shows the dashboard, blocks distracting sites and connects AI assistants |
 | **CLI** (`zman`) | `today`, `week`, `apps`, `export`, `watch`, `status`, `sync` |
 | **Daemon** (`zman-daemon`) | The tracker alone, for those who do not want the app |
-| **Local MCP server** (`zman-mcp`, or `zman-app --mcp`) | Tools for Claude and other assistants on this computer: read-only reports, plus focus sessions if you allow it |
+| **Local MCP server** (`zman-mcp`, or `zman-app --mcp`) | Tools for Claude and other assistants on this computer: reports, payments and goals of your clients, plus focus sessions if you allow it |
 | **Browser extension** (`extension/`) | Adds the site of the active tab to your tracking, and blocks the sites zman tells it to |
 | **Sync server** (`zman-server`) | Collects all your devices; remote MCP with sign-in for ChatGPT and Claude on the web |
 | **Android app** (`android/`) | Adds your phone's app usage |
@@ -40,10 +40,12 @@ of this repository, of the crates and of the command line tool.
 - Apps, window titles and sites you exclude are never written to disk.
 - Private browser windows are never read or reported. Query strings of URLs
   are never stored.
-- AI assistants only ever receive aggregates (time per category, app and
-  site). Window titles are never exposed through MCP. The only thing an
-  assistant can change is starting or ending a focus session, and only after
-  you turn that on.
+- AI assistants receive aggregates (time per category, app, site and
+  client). Window titles are never exposed through MCP. If you link a git
+  repository to a client, an assistant on this computer can also read the
+  dates and titles of its commits, never the code.
+- An assistant on this computer can save payments and goals of your clients.
+  It can start or end a focus session only after you turn that on.
 - Nothing leaves your computer unless you sign in to a sync server, and you
   can keep window titles local even then.
 
@@ -110,6 +112,33 @@ Tools: `daily_summary`, `weekly_summary`, `time_by_category`, `time_by_app`,
 `start_focus` and `stop_focus`, which only work after you turn on **Let my AI
 assistant start focus sessions** in the Focus dialog. Then *"block my
 distractions for an hour"* just works.
+
+For clients, on your own computer: `time_by_client`, `record_payment`, and
+the ones for [goals](#goals-per-client): `list_goals`, `goal_evidence`,
+`set_goal` and `review_goal`.
+
+## Goals per client
+
+Set an ambitious goal for a client, with a number and a date, and see every
+day whether you are getting there.
+
+- **Measured by results.** What the client pays you, what you earn per hour
+  and the hours you put in are measured automatically. Any other number
+  (sales, users) you write down as you go. Without a number, progress is the
+  share of steps done.
+- **On track or not.** The bar marks where you should be by today, and the
+  app says when you would get there at the current pace.
+- **Aim high.** While you write the goal, the app shows what the client gave
+  in the last 90 days and offers a target well above it.
+- **Repositories.** Link the folders of the client's git repositories: the
+  goal shows the commits since it started. They are evidence of movement;
+  they never count as progress.
+- **Ask your assistant** to propose a goal, or to read the commits and tell
+  you honestly whether the work leads to it. It saves the review in the goal.
+
+Goals and repositories stay on this computer: they are not synced, so an
+assistant connected through a sync server does not see them. Reading
+repositories needs `git` installed.
 
 ## Focus and blocking
 

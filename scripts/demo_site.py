@@ -82,7 +82,88 @@ MOCK = """// Demo data, used when the dashboard runs in a browser instead of ins
     };
   };
   let pairing = null;
+  // Goals: dates move with the day the demo is opened on.
+  const day = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+  const spanish = lang === "es";
+  const goalList = [
+    {
+      id: "g1", client: "Acme", state: "active", start: day(-45), due: day(45),
+      title: spanish ? "Duplicar las ventas de la tienda" : "Double the store's sales",
+      outcome: spanish ? "La tienda vende sola y Acme renueva por un año" : "The store sells on its own and Acme renews for a year",
+      measure: { kind: "manual", unit: spanish ? "ventas por mes" : "sales per month", from: 100, target: 200 },
+      milestones: (spanish ? ["Checkout nuevo en producción", "Recuperar carritos abandonados", "Primera campaña"] : ["New checkout live", "Win back abandoned carts", "First campaign"])
+        .map((title, i) => ({ title, done_on: i === 0 ? day(-20) : null })),
+      checkins: [
+        { date: day(-20), by_assistant: false, note: spanish ? "Salió el checkout nuevo." : "The new checkout is live.", next_step: "", value: 118 },
+        { date: day(-3), by_assistant: true, value: 131,
+          note: spanish ? "El checkout subió las ventas, pero casi todos los commits de la semana son del panel interno: eso no trae pedidos." : "The checkout lifted sales, but most of this week's commits are on the internal panel: that brings no orders.",
+          next_step: spanish ? "Recuperar carritos abandonados" : "Win back abandoned carts" },
+      ],
+    },
+    {
+      id: "g2", client: "Estudio Norte", state: "active", start: day(-30), due: day(60), checkins: [], milestones: [],
+      title: spanish ? "Llegar a $60.000 por hora" : "Reach ARS 60,000 per hour", outcome: "",
+      measure: { kind: "rate", unit: "ARS", from: 0, target: 60000 },
+    },
+  ];
+  const repos = { Acme: [{ path: "C:\\\\Proyectos\\\\acme-tienda", name: "acme-tienda", error: null }] };
+  // The same rules as crates/core/src/goal.rs, short.
+  const assessGoal = (g) => {
+    const at = (d) => Date.parse(d) / 86400000;
+    const elapsed = Math.max(0, at(day(0)) - at(g.start));
+    const expected = Math.min(1, elapsed / Math.max(1, at(g.due) - at(g.start)));
+    const usage = clientsReply().month.clients.find((c) => c.name === g.client) || { ms: 0, paid: [], per_hour: [] };
+    const m = g.measure;
+    const inCurrency = (list) => (list.find((x) => x.currency === m.unit) || { amount: 0 }).amount;
+    const values = g.checkins.filter((c) => c.value !== null);
+    const current = !m ? null : m.kind === "manual" ? (values.length ? values[values.length - 1].value : m.from)
+      : m.kind === "hours" ? Math.round(usage.ms / H) : inCurrency(m.kind === "paid" ? usage.paid : usage.per_hour);
+    const progress = m ? (current - m.from) / (m.target - m.from) : g.milestones.length ? g.milestones.filter((x) => x.done_on).length / g.milestones.length : null;
+    const rate = m && m.kind === "rate";
+    const should = rate ? 1 : expected;
+    const days_left = Math.round(at(g.due) - at(day(0)));
+    const status = progress === null ? "unmeasured" : progress >= 1 ? (rate ? "on_track" : "reached") : days_left < 0 ? "overdue"
+      : expected < 0.1 || progress >= should * 0.9 ? "on_track" : progress >= should * 0.5 ? "behind" : "at_risk";
+    const projected = !rate && progress > 0 && progress < 1 && elapsed >= 3 ? day(Math.ceil(elapsed / progress) - elapsed) : null;
+    return { status, progress: progress === null ? null : Math.max(0, Math.min(1, progress)), expected, current, days_left, projected };
+  };
+  const goalsReply = () => ({
+    today: day(0),
+    baseline_days: 90,
+    goals: goalList.map((g) => {
+      const linked = (repos[g.client] || []).length > 0;
+      const subjects = spanish ? ["Panel: filtros por fecha", "Panel: exportar a Excel", "Checkout: pago en cuotas"] : ["Panel: date filters", "Panel: export to Excel", "Checkout: pay in installments"];
+      return {
+        ...g,
+        assessment: assessGoal(g),
+        ms: 0,
+        activity: linked ? { commits: 48, commits_last_7_days: 9, last_commit_ms: Date.now() - 3 * H } : null,
+        recent_commits: linked ? subjects.map((subject, i) => ({ repo: "acme-tienda", hash: "a" + i, at_ms: Date.now() - (3 + i * 26) * H, subject })) : [],
+      };
+    }),
+    clients: clients.map((c) => ({ name: c.name, own: c.own, repos: repos[c.name] || [], baseline: clientsReply().month.clients.find((u) => u.name === c.name) || null })),
+  });
+  const goalCommands = {
+    get_goals: () => goalsReply(),
+    save_goal: ({ goal }) => {
+      const old = goalList.find((g) => g.id === goal.id);
+      const id = goal.id || "g" + Date.now();
+      if (old) Object.assign(old, goal); else goalList.push({ ...goal, id, checkins: [], state: "active" });
+      return { ...goalsReply(), saved_id: id };
+    },
+    check_in_goal: ({ id, note, value }) => { goalList.find((g) => g.id === id).checkins.push({ date: day(0), by_assistant: false, note, next_step: "", value }); return goalsReply(); },
+    set_goal_step: ({ id, index, done }) => { goalList.find((g) => g.id === id).milestones[index].done_on = done ? day(0) : null; return goalsReply(); },
+    set_goal_state: ({ id, value }) => { goalList.find((g) => g.id === id).state = value; return goalsReply(); },
+    delete_goal: ({ id }) => { goalList.splice(goalList.findIndex((g) => g.id === id), 1); return goalsReply(); },
+    link_repo: ({ client }) => {
+      const name = client.toLowerCase().replaceAll(" ", "-");
+      (repos[client] = repos[client] || []).push({ path: "C:\\\\Proyectos\\\\" + name, name, error: null });
+      return goalsReply();
+    },
+    unlink_repo: ({ client, path }) => { repos[client] = repos[client].filter((r) => r.path !== path); return goalsReply(); },
+  };
   window.zmanMock = async (command, args) => {
+    if (goalCommands[command]) return goalCommands[command](args);
     if (command === "get_dashboard") {
       const view = all[lang][args.period] || all[lang].day;
       return { ...view, status, goal_minutes: settings.goal_minutes, focus_until_ms: settings.block.focus_until_ms };
@@ -139,14 +220,14 @@ os.makedirs(OUT, exist_ok=True)
 for folder in (UI, OUT):
     with io.open(os.path.join(folder, "mock.js"), "w", encoding="utf-8", newline="\n") as f:
         f.write(mock)
-for name in ("style.css", "app.js"):
+for name in ("style.css", "app.js", "goals.js"):
     shutil.copyfile(os.path.join(UI, name), os.path.join(OUT, name))
 # The demo is part of the home page; search engines should not list it alone.
 page = io.open(os.path.join(UI, "index.html"), encoding="utf-8").read()
 page = page.replace("<title>", '<meta name="robots" content="noindex">\n  <title>', 1)
 # Browsers keep these files for a while: their address changes when they do.
-stamp = hashlib.sha256(b"".join(open(os.path.join(UI, name), "rb").read() for name in ("style.css", "mock.js", "app.js"))).hexdigest()[:8]
-for name in ("style.css", "mock.js", "app.js"):
+stamp = hashlib.sha256(b"".join(open(os.path.join(UI, name), "rb").read() for name in ("style.css", "mock.js", "app.js", "goals.js"))).hexdigest()[:8]
+for name in ("style.css", "mock.js", "app.js", "goals.js"):
     page = page.replace('"%s"' % name, '"%s?v=%s"' % (name, stamp), 1)
 with io.open(os.path.join(OUT, "index.html"), "w", encoding="utf-8", newline="\n") as f:
     f.write(page)

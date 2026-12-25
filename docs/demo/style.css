@@ -341,3 +341,57 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
 .chip-btn:hover { border-color: var(--accent); color: var(--accent); }
 .chip-btn small { color: var(--muted); margin-left: 4px; }
 #client-suggestions .rule-list { margin-bottom: 4px; }
+
+/* Goals */
+.goals { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 12px; }
+.goal { display: grid; gap: 8px; align-content: start; min-width: 0; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: none; text-align: left; cursor: pointer; user-select: none; }
+.goal:hover { background: var(--surface-2); }
+.goal:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.goal-top, .goal-line { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.goal-line { flex-wrap: wrap; gap: 2px 12px; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.goal-line b { color: var(--ink); font-weight: 600; }
+.goal-line.muted { color: var(--muted); }
+.goal-name { min-width: 0; }
+.goal-name b { font-weight: 600; font-size: 14.5px; }
+.goal-name em { margin-left: 8px; font-style: normal; font-size: 12.5px; color: var(--muted); }
+.goal-pill { --tone: var(--ink-2); flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--tone) 12%, transparent); color: var(--ink); font-size: 12px; font-weight: 550; white-space: nowrap; }
+.goal-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--tone); }
+.goal-pill[data-status="on_track"], .goal-pill[data-status="reached"], .goal-pill[data-status="done"] { --tone: var(--good); }
+.goal-pill[data-status="behind"] { --tone: var(--warning); }
+.goal-pill[data-status="at_risk"], .goal-pill[data-status="overdue"] { --tone: var(--bad-text); }
+.goal-bar { position: relative; height: 8px; border-radius: 4px; background: var(--accent-track); }
+.goal-bar > div { height: 100%; border-radius: 4px; background: var(--accent); }
+.goal-bar > i { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--ink); }
+#goal-dialog { width: min(640px, calc(100vw - 32px)); }
+.goal-outcome { color: var(--ink-2); user-select: text; }
+.goal-summary { display: grid; gap: 10px; margin-top: 14px; }
+.goal-big { font-size: 17px; }
+.goal-big b { font-size: 24px; letter-spacing: -0.02em; }
+.steps-list { display: grid; gap: 2px; margin-top: 8px; }
+.step { display: flex; align-items: baseline; gap: 10px; padding: 6px 0; cursor: pointer; }
+.step input { accent-color: var(--accent); width: 15px; height: 15px; flex: none; transform: translateY(2px); }
+.step em { margin-left: auto; font-style: normal; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.step.is-done span { color: var(--muted); text-decoration: line-through; }
+.checkin { margin-top: 12px; padding-left: 12px; border-left: 2px solid var(--border); user-select: text; }
+.checkin-value { width: 142px; }
+.checkin-head { display: flex; align-items: baseline; gap: 8px; font-size: 13px; }
+.conn .checkin p { color: var(--ink-2); }
+#goal-content .rule b { white-space: nowrap; }
+#goal-content .rule span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
+.conn .goal-moves { margin-top: 12px; color: var(--ink-2); }
+.commits { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; font-size: 13px; user-select: text; }
+.commits li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.commits em { display: inline-block; min-width: 58px; font-style: normal; color: var(--muted); font-size: 12px; }
+.goal-actions { padding-top: 16px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+.goal-actions .ghost-btn, .goal-form .ghost-btn { margin-left: 0; padding: 7px 14px; }
+.goal-actions .goal-delete { margin-left: auto; }
+.goal-delete.is-sure { color: var(--bad-text); border-color: var(--bad-text); }
+.goal-form select { width: 100%; background: var(--surface); }
+.goal-form .field input { min-width: 0; width: 100%; user-select: text; cursor: text; }
+.goal-form textarea { padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: var(--ink); font: inherit; font-size: 13px; resize: vertical; user-select: text; cursor: text; }
+.goal-form :is(input, select, textarea):focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.measure-fields { display: flex; gap: 10px; }
+.measure-fields > span { flex: 1; min-width: 0; }
+.baseline { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; margin-top: 10px; }
+.baseline:empty { display: none; }
+.goal-form .form-actions { margin-top: 18px; }

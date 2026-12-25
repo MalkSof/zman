@@ -1,5 +1,6 @@
 //! Desktop notifications: a focus session that ended, the daily goal
-//! reached, a long stretch of distraction, and the weekly recap.
+//! reached, a long stretch of distraction, and the weekly recap, with the
+//! goals of clients that are falling behind.
 
 use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
@@ -7,6 +8,7 @@ use std::time::{Duration, Instant};
 use jiff::tz::TimeZone;
 use tauri::{AppHandle, Manager};
 use tauri_plugin_notification::NotificationExt;
+use zman_core::goal::{self, GoalView, State, Status};
 use zman_core::period::{self, format_duration};
 use zman_core::report::{Summary, summarize};
 use zman_core::{Categories, Config, Lang, Range, Settings, Store, now_ms};
@@ -71,6 +73,29 @@ fn recap_note(last: &Summary, before: &Summary, lang: Lang) -> Option<Note> {
     Some((lang.pick("Your week in Tu Hora Vale", "Tu semana en Tu Hora Vale").to_string(), body))
 }
 
+/// Once a week, the goals that need attention. Quiet when all go well.
+fn goals_note(goals: &[GoalView], lang: Lang) -> Option<Note> {
+    let active = goals.iter().filter(|g| g.goal.state == State::Active).count();
+    let late: Vec<String> = goals
+        .iter()
+        .filter(|g| g.goal.state == State::Active)
+        .filter(|g| matches!(g.assessment.status, Status::Behind | Status::AtRisk | Status::Overdue))
+        .map(|g| format!("{} ({})", g.goal.title, g.goal.client))
+        .collect();
+    if late.is_empty() {
+        return None;
+    }
+    let names = late.iter().take(3).cloned().collect::<Vec<_>>().join(", ");
+    let count = late.len();
+    Some((
+        lang.pick("Goals that need a push", "Objetivos que necesitan un empujón").to_string(),
+        match lang {
+            Lang::En => format!("{count} of {active} are behind: {names}."),
+            Lang::Es => format!("{count} de {active} vienen atrasados: {names}."),
+        },
+    ))
+}
+
 struct Checker {
     /// End of the focus session last seen running.
     focus_until_ms: i64,
@@ -126,6 +151,10 @@ impl Checker {
             let last = summary(period::days_range(period::add_days(monday, -7)?, 7, &tz)?, &categories)?;
             let before = summary(period::days_range(period::add_days(monday, -14)?, 7, &tz)?, &categories)?;
             notes.extend(recap_note(&last, &before, lang));
+            match goal::overview(&store, now, &tz) {
+                Ok(view) => notes.extend(goals_note(&view.goals, lang)),
+                Err(e) => eprintln!("zman: {e}"),
+            }
         }
 
         Ok(if settings.notifications { notes } else { Vec::new() })
@@ -196,6 +225,27 @@ mod tests {
         assert!(nudge_note(&summary(&[("code.exe", 10), ("steam.exe", 20)]), Lang::En).is_none());
         let note = nudge_note(&summary(&[("code.exe", 4), ("steam.exe", 26)]), Lang::Es).unwrap();
         assert!(note.1.starts_with("26 de los últimos 30 minutos se fueron en Entertainment"));
+    }
+
+    #[test]
+    fn only_late_goals_are_announced() {
+        let today = period::parse_date("2026-11-11").unwrap();
+        let view = |title: &str, done: bool, state: State| {
+            let goal = goal::Goal {
+                client: "Acme".into(),
+                title: title.into(),
+                start: "2026-11-01".into(),
+                due: "2026-11-21".into(),
+                milestones: vec![goal::Milestone { title: "a".into(), done_on: done.then(|| "2026-11-02".into()) }],
+                state,
+                ..Default::default()
+            };
+            GoalView { assessment: goal.assess(None, today), goal, ms: 0, activity: None, commits: Vec::new() }
+        };
+        let fine = view("Fine", true, State::Active);
+        assert!(goals_note(&[fine.clone(), view("Left", false, State::Dropped)], Lang::Es).is_none());
+        let note = goals_note(&[fine, view("Lanzar", false, State::Active)], Lang::Es).unwrap();
+        assert_eq!(note.1, "1 de 2 vienen atrasados: Lanzar (Acme).");
     }
 
     #[test]

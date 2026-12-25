@@ -6,6 +6,7 @@
 
 mod connections;
 mod dashboard;
+mod goals;
 mod nudges;
 
 use std::sync::atomic::Ordering;
@@ -104,6 +105,7 @@ fn main() {
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| show_window(app)))
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, Some(vec![HIDDEN_FLAG])))
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_dialog::init())
         .manage(state)
         .invoke_handler(tauri::generate_handler![
             get_dashboard,
@@ -124,7 +126,15 @@ fn main() {
             set_category,
             export_csv,
             get_clients,
-            save_clients
+            save_clients,
+            goals::get_goals,
+            goals::save_goal,
+            goals::check_in_goal,
+            goals::set_goal_step,
+            goals::set_goal_state,
+            goals::delete_goal,
+            goals::link_repo,
+            goals::unlink_repo
         ])
         .setup(|app| {
             // The app used to be called zman: Claude Desktop may still point
@@ -418,6 +428,7 @@ fn save_clients(
         out.dedup();
         out
     };
+    let before = std::mem::take(&mut settings.clients);
     settings.clients = clients
         .into_iter()
         .filter(|c| !c.name.trim().is_empty())
@@ -434,6 +445,7 @@ fn save_clients(
         })
         .collect();
     settings.save(&store).map_err(|e| e.to_string())?;
+    zman_core::goal::follow_renames(&store, &before, &settings.clients).map_err(|e| e.to_string())?;
     clients_json(&store, start_ms, end_ms)
 }
 

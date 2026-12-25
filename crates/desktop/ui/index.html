@@ -83,6 +83,14 @@
   <main id="app">
     <section class="tiles" id="tiles"></section>
 
+    <section class="card" id="goals-card">
+      <div class="card-head">
+        <h2 data-i18n="goalsTitle"></h2>
+        <button class="ghost-btn" id="goal-new" data-i18n="goalNew" hidden></button>
+      </div>
+      <div id="goals-body"></div>
+    </section>
+
     <section class="card" id="chart-card">
       <div class="card-head">
         <h2 id="chart-title"></h2>
@@ -301,11 +309,26 @@
     <p class="conn-error" id="clients-error" hidden></p>
   </dialog>
 
+  <dialog id="goal-dialog" aria-labelledby="goal-heading">
+    <div class="dialog-head">
+      <div>
+        <h2 id="goal-heading"></h2>
+        <p id="goal-sub"></p>
+      </div>
+      <button class="icon-btn" id="goal-close" data-i18n-title="close">
+        <svg viewBox="0 0 16 16" width="16" height="16"><path d="m4 4 8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div id="goal-content"></div>
+    <p class="conn-error" id="goal-error" hidden></p>
+  </dialog>
+
   <div class="menu cat-menu" id="cat-menu" hidden></div>
   <div class="toast" id="toast" hidden></div>
   <div class="tooltip" id="tooltip" hidden></div>
 
   <script src="mock.js"></script>
   <script src="app.js"></script>
+  <script src="goals.js"></script>
 </body>
 </html>

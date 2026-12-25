@@ -28,7 +28,7 @@ nombre de este repositorio, de los crates y de la herramienta de terminal.
 | **App de escritorio** (`zman-app`) | Registra en segundo plano, vive en la bandeja del sistema, inicia con el sistema, muestra el dashboard, bloquea los sitios que distraen y conecta asistentes de IA |
 | **CLI** (`zman`) | `today`, `week`, `apps`, `export`, `watch`, `status`, `sync` |
 | **Daemon** (`zman-daemon`) | Solo el tracker, para quien no quiera la app |
-| **Servidor MCP local** (`zman-mcp`, o `zman-app --mcp`) | Herramientas para Claude y otros asistentes en esta computadora: reportes de solo lectura, y sesiones de foco si lo permitís |
+| **Servidor MCP local** (`zman-mcp`, o `zman-app --mcp`) | Herramientas para Claude y otros asistentes en esta computadora: reportes, cobros y objetivos de tus clientes, y sesiones de foco si lo permitís |
 | **Extensión de navegador** (`extension/`) | Suma el sitio de la pestaña activa a tu registro, y bloquea los sitios que zman le indica |
 | **Servidor de sync** (`zman-server`) | Junta todos tus dispositivos; MCP remoto con inicio de sesión para ChatGPT y Claude en la web |
 | **App Android** (`android/`) | Suma el uso de apps de tu teléfono |
@@ -40,10 +40,14 @@ nombre de este repositorio, de los crates y de la herramienta de terminal.
 - Las apps, títulos y sitios que excluyas nunca se escriben en disco.
 - Las ventanas privadas del navegador nunca se leen ni se informan. Los
   parámetros de las URLs nunca se guardan.
-- Los asistentes de IA solo reciben datos agregados (tiempo por categoría, app
-  y sitio). Los títulos de ventana nunca se exponen por MCP. Lo único que un
-  asistente puede cambiar es iniciar o terminar una sesión de foco, y solo
-  después de que lo actives.
+- Los asistentes de IA reciben datos agregados (tiempo por categoría, app,
+  sitio y cliente). Los títulos de ventana nunca se exponen por MCP. Si
+  conectás un repositorio de git a un cliente, un asistente en esta
+  computadora también puede leer las fechas y los títulos de sus commits,
+  nunca el código.
+- Un asistente en esta computadora puede anotar cobros y objetivos de tus
+  clientes. Iniciar o terminar una sesión de foco, solo después de que lo
+  actives.
 - Nada sale de tu computadora salvo que inicies sesión en un servidor de sync,
   y aun así podés dejar los títulos de ventana solo en tu equipo.
 
@@ -112,6 +116,34 @@ están además `start_focus` y `stop_focus`, que solo funcionan después de
 activar **Dejar que mi asistente de IA inicie sesiones de foco** en el
 diálogo de Foco. Ahí *"bloqueame las distracciones por una hora"* funciona
 directo.
+
+Para los clientes, en tu propia computadora: `time_by_client`,
+`record_payment`, y las de [objetivos](#objetivos-por-cliente): `list_goals`,
+`goal_evidence`, `set_goal` y `review_goal`.
+
+## Objetivos por cliente
+
+Poné un objetivo ambicioso para un cliente, con un número y una fecha, y mirá
+todos los días si estás llegando.
+
+- **Se mide por resultados.** Lo que te paga el cliente, lo que ganás por
+  hora y las horas que le ponés se miden solos. Cualquier otro número
+  (ventas, usuarios) lo vas anotando. Sin número, el avance es la proporción
+  de pasos hechos.
+- **En ritmo o no.** La barra marca dónde deberías estar hoy, y la app dice
+  cuándo llegarías al ritmo actual.
+- **Apuntar alto.** Mientras escribís el objetivo, la app te muestra lo que
+  dio ese cliente en los últimos 90 días y te ofrece una meta muy por encima.
+- **Repositorios.** Conectá las carpetas de los repositorios de git del
+  cliente: el objetivo muestra los commits desde que empezó. Son evidencia de
+  movimiento; nunca cuentan como avance.
+- **Pedile a tu asistente** que te proponga un objetivo, o que lea los
+  commits y te diga con honestidad si el trabajo lleva ahí. La revisión queda
+  guardada en el objetivo.
+
+Los objetivos y los repositorios quedan en esta computadora: no se
+sincronizan, así que un asistente conectado por un servidor de sync no los
+ve. Para leer repositorios hace falta tener `git` instalado.
 
 ## Foco y bloqueo
 

@@ -1,13 +1,16 @@
-//! A Model Context Protocol server over zman data. Read-only, except for
-//! starting and stopping focus sessions when the user has allowed it.
+//! A Model Context Protocol server over zman data. It reports; on the user's
+//! own computer it can also save payments and goals, and start and stop focus
+//! sessions when the user has allowed it.
 //!
 //! The protocol layer here is transport-agnostic: [`Server::handle`] takes
 //! one JSON-RPC message and returns the reply, if any. The `zman-mcp` binary
 //! feeds it lines from stdin; an HTTP server can feed it request bodies.
 //!
 //! Tools only ever return aggregates (time per category, app or site),
-//! never raw events or window titles.
+//! never raw events or window titles. The one exception is asked for by the
+//! user: commit subjects of the repositories they linked to a client.
 
+mod goals;
 mod tools;
 
 use jiff::tz::TimeZone;
@@ -32,6 +35,7 @@ pub fn serve_stdio() -> Result<(), Box<dyn std::error::Error>> {
         default_tz: TimeZone::system(),
         focus: Some(&store),
         clients: Some(&store),
+        goals: Some(&store),
     };
 
     let mut stdout = std::io::stdout().lock();
@@ -56,6 +60,10 @@ spent their time on their devices: totals per category, app and website, a produ
 from 0 to 100, and focus blocks. All data is aggregated; window titles are never exposed. \
 When time_by_client is offered, use it for questions about clients: hours per client, what each \
 paid and the real rate per hour; record_payment saves a payment the user tells you about. \
+When list_goals is offered, the user keeps ambitious goals for each client there: use it when they ask \
+how a client is going or what to work on, goal_evidence to judge one against the commits of its \
+repositories, set_goal to write one down with them and review_goal to save where it stands. Be candid: \
+activity is not progress. \
 When start_focus is offered, use it to block distracting websites for a while if the user asks to focus. \
 Dates are YYYY-MM-DD in the user's time zone and ranges are inclusive.";
 
@@ -136,6 +144,8 @@ pub struct Server<'a> {
     pub focus: Option<&'a dyn FocusControl>,
     /// Present only on the user's own computer, where clients and payments live.
     pub clients: Option<&'a dyn ClientBook>,
+    /// Present only on the user's own computer, where goals and repositories live.
+    pub goals: Option<&'a zman_core::Store>,
     pub categories: Categories,
     /// Time zone used when a tool call does not name one.
     pub default_tz: TimeZone,
@@ -189,6 +199,11 @@ impl Server<'_> {
                 list.extend(extra);
             }
         }
+        if self.goals.is_some() {
+            if let (Some(list), Value::Array(extra)) = (list.as_array_mut(), goals::definitions()) {
+                list.extend(extra);
+            }
+        }
         list
     }
 
@@ -197,7 +212,8 @@ impl Server<'_> {
             .get("name")
             .and_then(Value::as_str)
             .ok_or((-32602, "Missing tool name".to_string()))?;
-        if !tools::exists(name, self.focus.is_some(), self.clients.is_some()) {
+        let is_goal_tool = self.goals.is_some() && goals::NAMES.contains(&name);
+        if !is_goal_tool && !tools::exists(name, self.focus.is_some(), self.clients.is_some()) {
             return Err((-32602, format!("Unknown tool: {name}")));
         }
         let empty = json!({});
@@ -272,7 +288,7 @@ mod tests {
     }
 
     fn server(store: &Store) -> Server<'_> {
-        Server { source: store, categories: Categories::defaults(Lang::En), default_tz: TimeZone::UTC, focus: None, clients: None }
+        Server { source: store, categories: Categories::defaults(Lang::En), default_tz: TimeZone::UTC, focus: None, clients: None, goals: None }
     }
 
     fn call(server: &Server<'_>, name: &str, args: Value) -> (Value, bool) {
@@ -365,6 +381,52 @@ mod tests {
         // A server without focus control (the remote one) does not know the tools.
         let reply = self::server(&store)
             .handle(&json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "start_focus"}}))
+            .unwrap();
+        assert_eq!(reply["error"]["code"], -32602);
+    }
+
+    #[test]
+    fn goals_are_set_judged_and_reviewed() {
+        let store = store();
+        let acme = zman_core::Client { name: "Acme".into(), keywords: vec!["acme".into()], ..Default::default() };
+        zman_core::Settings { clients: vec![acme], ..Default::default() }.save(&store).unwrap();
+        let server = Server { goals: Some(&store), ..server(&store) };
+        let due = zman_core::period::add_days(zman_core::period::today(&TimeZone::UTC), 90).unwrap().to_string();
+
+        let (message, failed) = call(&server, "set_goal", json!({"client": "Nobody", "title": "x", "due": due}));
+        assert!(failed && message.as_str().unwrap().contains("Clients: Acme"));
+        assert!(call(&server, "set_goal", json!({"client": "acme", "title": "No date"})).1);
+
+        let (goal, failed) = call(&server, "set_goal", json!({
+            "client": "acme", "title": "Double the sales", "due": due,
+            "measure": {"kind": "manual", "unit": "sales", "from": 100, "target": 200},
+            "milestones": ["New checkout", "Campaign"],
+        }));
+        assert!(!failed, "{goal}");
+        assert_eq!(goal["client"], "Acme");
+        let id = goal["goal_id"].clone();
+
+        // A step that does not exist: nothing is saved, not even the note.
+        assert!(call(&server, "review_goal", json!({"goal_id": id, "note": "n", "milestones_done": [0, 7]})).1);
+        let (goal, failed) =
+            call(&server, "review_goal", json!({"goal_id": id, "note": "Checkout is live", "value": 150, "milestones_done": [0]}));
+        assert!(!failed, "{goal}");
+        assert_eq!(goal["progress_percent"], 50);
+        assert_eq!(goal["check_ins"].as_array().unwrap().len(), 1);
+        assert_eq!(goal["check_ins"][0]["by_assistant"], true);
+
+        // Changing one field leaves the rest alone.
+        let (goal, _) = call(&server, "set_goal", json!({"goal_id": id, "milestones": ["New checkout", "Ads"]}));
+        assert_eq!(goal["title"], "Double the sales");
+        assert!(goal["milestones"][0]["done_on"].is_string() && goal["milestones"][1]["done_on"].is_null());
+        assert_eq!(goal["check_ins"].as_array().unwrap().len(), 1);
+
+        let (list, _) = call(&server, "list_goals", json!({"client": "ACME"}));
+        assert_eq!(list["goals"].as_array().unwrap().len(), 1);
+        assert_eq!(list["clients"][0]["name"], "Acme");
+        // The remote server has no goals.
+        let reply = self::server(&store)
+            .handle(&json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "list_goals"}}))
             .unwrap();
         assert_eq!(reply["error"]["code"], -32602);
     }

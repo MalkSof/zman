@@ -235,6 +235,7 @@ function render(data) {
   renderTiles(data);
   renderChart(data);
   loadClients();
+  loadGoals();
   renderList("categories", data.categories.map((c) => ({ name: c.name, ms: c.ms, color: colorOf(c.name) })), data.total_ms);
   renderList("apps", data.apps.map((a) => ({ kind: "app", id: a.id, name: a.name, note: a.category, ms: a.ms, color: colorOf(a.category) })), data.total_ms);
   renderList("sites", data.sites.map((s) => ({ kind: "site", id: s.id, name: s.name, note: s.category, ms: s.ms, color: colorOf(s.category) })), data.total_ms, t.sitesHint);
@@ -971,4 +972,5 @@ setInterval(() => {
 document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
 if (tauri) tauri.event.listen("status-changed", load);
 
-load();
+// goals.js comes after this file and adds its texts and card.
+document.addEventListener("DOMContentLoaded", load);
