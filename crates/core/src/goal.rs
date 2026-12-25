@@ -1,12 +1,21 @@
-//! Goals per client: what the user wants to reach, by when, and whether
-//! they are getting there.
+//! OKRs per client: an objective, the key results that prove it was reached,
+//! and whether they are getting there.
 //!
-//! Progress comes from results, never from activity: money, rate and hours
-//! are read from what the app already knows, anything else from the numbers
-//! or steps the user (or their assistant) reports. Commits of the client's
-//! repositories are shown as evidence of movement, not as progress.
+//! The rules are the usual ones of the method:
+//! - The objective says where to go, in words. One to five key results say,
+//!   in numbers, whether it was reached.
+//! - They live in a cycle, normally a quarter, with a check-in every week.
+//! - Each key result scores from 0 to 1 and the objective is their average.
+//!   An aspirational objective succeeds at 0.7; a committed one, at 1.
+//! - Initiatives are the work done to move the key results. They never score.
+//! - A cycle ends with a grade and what was learned.
 //!
-//! Goals are kept apart from `Settings`, under their own key, so a version
+//! Scores come from results, never from activity: money and rate are read
+//! from what the app already knows, anything else from the numbers reported
+//! in the check-ins. Commits of the client's repositories are evidence of
+//! movement, not progress.
+//!
+//! They are kept apart from `Settings`, under their own key, so a version
 //! of the app that does not know them cannot erase them when it saves.
 
 use std::collections::BTreeMap;
@@ -26,6 +35,10 @@ const KEY: &str = "goals";
 const DAY_MS: i64 = 86_400_000;
 /// Stretch of past work a new target is compared with.
 pub const BASELINE_DAYS: i64 = 90;
+/// More than this and none of them is the focus.
+pub const MAX_KEY_RESULTS: usize = 5;
+/// Days between check-ins.
+const CHECK_IN_EVERY: i64 = 7;
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 #[serde(default)]
@@ -35,23 +48,48 @@ pub struct Book {
     pub repos: BTreeMap<String, Vec<String>>,
 }
 
+/// An objective with its key results.
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Goal {
     pub id: String,
     /// Name of the client, as in `Settings::clients`.
     pub client: String,
+    /// The objective: where to go, in words.
     pub title: String,
-    /// What will be true when it is reached, in the user's words.
-    pub outcome: String,
-    /// `YYYY-MM-DD`.
+    /// Why it matters now.
+    pub why: String,
+    pub ambition: Ambition,
+    /// The cycle, both days included. `YYYY-MM-DD`.
     pub start: String,
     pub due: String,
-    pub measure: Option<Measure>,
-    pub milestones: Vec<Milestone>,
+    pub key_results: Vec<KeyResult>,
+    pub initiatives: Vec<Initiative>,
     /// Oldest first.
     pub checkins: Vec<CheckIn>,
     pub state: State,
+    /// Present once it is closed.
+    pub closing: Option<Closing>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Ambition {
+    /// A stretch: nobody knows yet how to get there, and 0.7 is a success.
+    #[default]
+    Aspirational,
+    /// A promise: it has to reach 1.
+    Committed,
+}
+
+impl Ambition {
+    /// Score from which the objective counts as achieved.
+    pub fn success(self) -> f64 {
+        match self {
+            Ambition::Aspirational => 0.7,
+            Ambition::Committed => 1.0,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -59,18 +97,21 @@ pub struct Goal {
 pub enum State {
     #[default]
     Active,
+    /// Its cycle was graded.
     Done,
     Dropped,
 }
 
-/// The number that says whether the goal is reached.
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 #[serde(default)]
-pub struct Measure {
+pub struct KeyResult {
+    pub id: String,
+    /// May be empty when it is measured automatically.
+    pub title: String,
     pub kind: Kind,
     /// The currency for `paid` and `rate`; free text for `manual` ("sales").
     pub unit: String,
-    /// Where it stood at the beginning. Always 0 except for `manual`.
+    /// Where it stood at the beginning. Always 0 for `paid`.
     pub from: f64,
     pub target: f64,
 }
@@ -81,17 +122,15 @@ pub enum Kind {
     /// Reported in the check-ins.
     #[default]
     Manual,
-    /// Money the client paid since the start.
+    /// Money the client paid during the cycle.
     Paid,
-    /// Paid divided by hours since the start.
+    /// Paid divided by hours during the cycle.
     Rate,
-    /// Hours worked for the client since the start.
-    Hours,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 #[serde(default)]
-pub struct Milestone {
+pub struct Initiative {
     pub title: String,
     /// Day it was finished.
     pub done_on: Option<String>,
@@ -105,38 +144,94 @@ pub struct CheckIn {
     pub by_assistant: bool,
     pub note: String,
     pub next_step: String,
-    /// The number of a `manual` measure that day.
+    pub updates: Vec<Update>,
+}
+
+/// What a check-in says about one key result.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Update {
+    /// Id of the key result.
+    pub key_result: String,
+    /// Only for `manual` ones.
     pub value: Option<f64>,
+    /// How sure they are of reaching it, 1 to 10.
+    pub confidence: Option<u8>,
+}
+
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Closing {
+    pub date: String,
+    pub learned: String,
+    /// Where each key result ended, by id: what is recorded later does not
+    /// change a grade already given.
+    pub values: BTreeMap<String, f64>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Status {
-    /// The target is reached.
+    /// Its cycle has not begun.
+    NotStarted,
+    /// The score is already a success.
     Reached,
     OnTrack,
     /// Between half and nine tenths of where it should be by today.
     Behind,
     /// Less than half of where it should be.
     AtRisk,
-    /// The date passed without reaching it.
-    Overdue,
-    /// No number and no steps: nobody can tell.
-    Unmeasured,
+    /// The cycle ended below a success.
+    Missed,
+}
+
+/// What the method would point out about an objective.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Advice {
+    /// Numbers belong in the key results.
+    NumberInObjective,
+    /// One key result rarely proves an objective.
+    FewKeyResults,
+    /// An aspirational target reached early was not aspirational.
+    TooEasy,
+    /// Someone gave a key result 3 or less out of 10.
+    LowConfidence,
+    /// The cycle ended: grade it and write down what was learned.
+    GradeIt,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct KeyResultView {
+    pub id: String,
+    pub current: f64,
+    /// 0 to 1.
+    pub score: f64,
+    pub status: Status,
+    /// The last one given, 1 to 10.
+    pub confidence: Option<u8>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Assessment {
     pub status: Status,
-    /// 0 to 1.
-    pub progress: Option<f64>,
-    /// Share of the time already gone, 0 to 1: where progress should be.
-    pub expected: f64,
-    pub current: Option<f64>,
-    /// Negative once the date passed.
+    /// Average of the key results, 0 to 1.
+    pub score: f64,
+    /// Score from which it is achieved.
+    pub success: f64,
+    /// Score it should have by today to end the cycle at `success`.
+    pub expected_score: f64,
+    /// Score it would end the cycle with at the pace so far.
+    pub projected_score: Option<f64>,
+    /// Share of the cycle already gone, 0 to 1.
+    pub time_gone: f64,
+    /// Negative once the cycle ended.
     pub days_left: i64,
-    /// Day it would be reached at the pace so far.
-    pub projected: Option<String>,
+    /// In the order of the goal's key results.
+    pub key_results: Vec<KeyResultView>,
+    /// A week went by without a check-in.
+    pub check_in_due: bool,
+    pub advice: Vec<Advice>,
 }
 
 fn invalid<T>(message: impl Into<String>) -> Result<T> {
@@ -147,99 +242,180 @@ fn days_between(a: Date, b: Date) -> i64 {
     a.until(b).map_or(0, |span| span.get_days() as i64)
 }
 
+fn average(values: impl Iterator<Item = f64>) -> f64 {
+    let (sum, count) = values.fold((0.0, 0), |(sum, count), v| (sum + v, count + 1));
+    if count == 0 { 0.0 } else { sum / count as f64 }
+}
+
+impl KeyResult {
+    fn check(&mut self) -> Result<()> {
+        self.title = self.title.trim().to_string();
+        self.unit = self.unit.trim().to_string();
+        match self.kind {
+            Kind::Manual if self.title.is_empty() => return invalid("each key result needs a name"),
+            Kind::Manual => {}
+            Kind::Paid | Kind::Rate => {
+                self.unit = if self.unit.is_empty() { "ARS".into() } else { self.unit.to_uppercase() };
+                if self.unit.len() != 3 || !self.unit.bytes().all(|b| b.is_ascii_uppercase()) {
+                    return invalid("the currency must be a three-letter code, like ARS or USD");
+                }
+                if self.kind == Kind::Paid {
+                    self.from = 0.0;
+                }
+                if self.target <= self.from {
+                    return invalid("the target must be more than the starting number");
+                }
+            }
+        }
+        if !self.target.is_finite() || !self.from.is_finite() || self.target == self.from {
+            return invalid("the target must be different from the starting number");
+        }
+        if self.id.is_empty() {
+            self.id = ulid::Ulid::generate().to_string();
+        }
+        Ok(())
+    }
+}
+
 impl Goal {
     /// Trims and checks what the user or an assistant wrote.
     fn check(&mut self) -> Result<()> {
         self.title = self.title.trim().to_string();
-        self.outcome = self.outcome.trim().to_string();
+        self.why = self.why.trim().to_string();
         self.client = self.client.trim().to_string();
         if self.title.is_empty() {
-            return invalid("the goal needs a title");
+            return invalid("the objective needs a title");
         }
         if self.client.is_empty() {
-            return invalid("the goal needs a client");
+            return invalid("the objective needs a client");
         }
         if period::parse_date(&self.due)? <= period::parse_date(&self.start)? {
-            return invalid("the date to reach it must be after the start");
+            return invalid("the cycle must end after it starts");
         }
-        if let Some(m) = &mut self.measure {
-            m.unit = m.unit.trim().to_string();
-            if matches!(m.kind, Kind::Paid | Kind::Rate) {
-                m.unit = if m.unit.is_empty() { "ARS".into() } else { m.unit.to_uppercase() };
-                if m.unit.len() != 3 || !m.unit.bytes().all(|b| b.is_ascii_uppercase()) {
-                    return invalid("the currency must be a three-letter code, like ARS or USD");
-                }
-            }
-            if m.kind != Kind::Manual {
-                m.from = 0.0;
-                if m.target <= 0.0 {
-                    return invalid("the target must be more than 0");
-                }
-            }
-            if !m.target.is_finite() || !m.from.is_finite() || m.target == m.from {
-                return invalid("the target must be different from the starting number");
-            }
+        if self.key_results.is_empty() {
+            return invalid("the objective needs at least one key result: a number that proves it was reached");
         }
-        self.milestones.retain_mut(|m| {
-            m.title = m.title.trim().to_string();
-            !m.title.is_empty()
+        if self.key_results.len() > MAX_KEY_RESULTS {
+            return invalid(format!("no more than {MAX_KEY_RESULTS} key results: keep the ones that matter most"));
+        }
+        self.key_results.iter_mut().try_for_each(KeyResult::check)?;
+        self.initiatives.retain_mut(|i| {
+            i.title = i.title.trim().to_string();
+            !i.title.is_empty()
         });
         Ok(())
     }
 
-    fn start_ms(&self, tz: &TimeZone) -> i64 {
-        period::parse_date(&self.start).and_then(|d| period::start_of_day(d, tz)).unwrap_or(0)
+    /// The days of the cycle, up to now.
+    fn range(&self, now_ms: i64, tz: &TimeZone) -> Range {
+        let day = |text: &str, plus: i64| {
+            period::parse_date(text).and_then(|d| period::add_days(d, plus)).and_then(|d| period::start_of_day(d, tz))
+        };
+        let start_ms = day(&self.start, 0).unwrap_or(0);
+        // Payments dated today count from midnight, so it ends now.
+        Range { start_ms, end_ms: day(&self.due, 1).unwrap_or(now_ms).min(now_ms).max(start_ms) }
     }
 
-    /// Whether it is on its way. `usage` is what the client took and paid
-    /// since the start.
+    fn current(&self, kr: &KeyResult, usage: Option<&ClientUsage>) -> f64 {
+        if let Some(value) = self.closing.as_ref().and_then(|c| c.values.get(&kr.id)) {
+            return *value;
+        }
+        let money = match kr.kind {
+            Kind::Manual => {
+                let reported = self.checkins.iter().rev().flat_map(|c| &c.updates);
+                return reported.filter(|u| u.key_result == kr.id).find_map(|u| u.value).unwrap_or(kr.from);
+            }
+            Kind::Paid => usage.map(|u| &u.paid),
+            Kind::Rate => usage.map(|u| &u.per_hour),
+        };
+        // Until something is paid, a rate stays where it was.
+        money.and_then(|list| list.iter().find(|m| m.currency == kr.unit)).map_or(kr.from, |m| m.amount)
+    }
+
+    /// Where it stands. `usage` is what the client took and paid during the
+    /// cycle.
     pub fn assess(&self, usage: Option<&ClientUsage>, today: Date) -> Assessment {
+        let closed_on = self.closing.as_ref().and_then(|c| period::parse_date(&c.date).ok());
+        let today = closed_on.unwrap_or(today);
         let start = period::parse_date(&self.start).unwrap_or(today);
         let due = period::parse_date(&self.due).unwrap_or(today);
         let elapsed = days_between(start, today).max(0);
-        let total = days_between(start, due).max(1);
-        let expected = (elapsed as f64 / total as f64).clamp(0.0, 1.0);
+        let time_gone = (elapsed as f64 / days_between(start, due).max(1) as f64).clamp(0.0, 1.0);
         let days_left = days_between(today, due);
+        let success = self.ambition.success();
 
-        let current = self.measure.as_ref().map(|m| match m.kind {
-            Kind::Manual => self.checkins.iter().rev().find_map(|c| c.value).unwrap_or(m.from),
-            Kind::Hours => usage.map_or(0.0, |u| (u.ms as f64 / 360_000.0).round() / 10.0),
-            Kind::Paid | Kind::Rate => usage
-                .map(|u| if m.kind == Kind::Paid { &u.paid } else { &u.per_hour })
-                .and_then(|list| list.iter().find(|money| money.currency == m.unit))
-                .map_or(0.0, |money| money.amount),
-        });
-        // The number is the result; the steps are only the way there, so
-        // they count when there is no number.
-        let progress = match (&self.measure, current) {
-            (Some(m), Some(now)) => Some((now - m.from) / (m.target - m.from)),
-            _ if !self.milestones.is_empty() => {
-                Some(self.milestones.iter().filter(|m| m.done_on.is_some()).count() as f64 / self.milestones.len() as f64)
+        let judge = |score: f64, expected: f64, held: bool| {
+            if today < start {
+                Status::NotStarted
+            } else if score >= success - 1e-9 {
+                // A rate can still fall before the cycle ends.
+                if held && days_left > 0 { Status::OnTrack } else { Status::Reached }
+            } else if days_left < 0 {
+                Status::Missed
+            } else if time_gone < 0.1 || score >= expected * 0.9 {
+                // Too soon to call in the first tenth of the cycle.
+                Status::OnTrack
+            } else if score >= expected * 0.5 {
+                Status::Behind
+            } else {
+                Status::AtRisk
             }
-            _ => None,
         };
 
         // A rate does not build up over time: it is there or it is not.
-        let is_rate = self.measure.as_ref().is_some_and(|m| m.kind == Kind::Rate);
-        let should_be = if is_rate && elapsed > 0 { 1.0 } else { expected };
-        let status = match progress {
-            None => Status::Unmeasured,
-            Some(p) if p >= 1.0 => if is_rate && days_left > 0 { Status::OnTrack } else { Status::Reached },
-            Some(_) if days_left < 0 => Status::Overdue,
-            // Too soon to call: the first tenth of the time.
-            Some(_) if expected < 0.1 => Status::OnTrack,
-            Some(p) if p >= should_be * 0.9 => Status::OnTrack,
-            Some(p) if p >= should_be * 0.5 => Status::Behind,
-            Some(_) => Status::AtRisk,
-        };
-        let projected = progress
-            .filter(|p| !is_rate && *p > 0.0 && *p < 1.0 && elapsed >= 3)
-            .map(|p| (elapsed as f64 / p).ceil() as i64)
-            .filter(|days| *days < 3650)
-            .and_then(|days| period::add_days(start, days).ok())
-            // Something not finished yet cannot have been finished before today.
-            .map(|date| date.max(today).to_string());
-        Assessment { status, progress: progress.map(|p| p.clamp(0.0, 1.0)), expected, current, days_left, projected }
+        let held = |kr: &KeyResult| kr.kind == Kind::Rate;
+        let expected = |kr: &KeyResult| success * if held(kr) && elapsed > 0 { 1.0 } else { time_gone };
+        let key_results: Vec<KeyResultView> = self
+            .key_results
+            .iter()
+            .map(|kr| {
+                let current = self.current(kr, usage);
+                let score = ((current - kr.from) / (kr.target - kr.from)).clamp(0.0, 1.0);
+                let reported = self.checkins.iter().rev().flat_map(|c| &c.updates);
+                KeyResultView {
+                    id: kr.id.clone(),
+                    current,
+                    score,
+                    status: judge(score, expected(kr), held(kr)),
+                    confidence: reported.filter(|u| u.key_result == kr.id).find_map(|u| u.confidence),
+                }
+            })
+            .collect();
+
+        let score = average(key_results.iter().map(|k| k.score));
+        let expected_score = average(self.key_results.iter().map(expected));
+        let projected_score = (elapsed >= 3).then(|| {
+            let end = |(kr, now): (&KeyResult, &KeyResultView)| if held(kr) { now.score } else { (now.score / time_gone).min(1.0) };
+            average(self.key_results.iter().zip(&key_results).map(end))
+        });
+
+        let active = self.state == State::Active;
+        let last_check_in = self.checkins.iter().rev().find_map(|c| period::parse_date(&c.date).ok()).unwrap_or(start).max(start);
+        let mut advice = Vec::new();
+        if active {
+            let mut add = |when: bool, what: Advice| {
+                if when {
+                    advice.push(what);
+                }
+            };
+            add(days_left < 0, Advice::GradeIt);
+            add(self.title.bytes().any(|b| b.is_ascii_digit()), Advice::NumberInObjective);
+            add(self.key_results.len() == 1, Advice::FewKeyResults);
+            add(self.ambition == Ambition::Aspirational && score >= 1.0 && time_gone < 0.75, Advice::TooEasy);
+            add(key_results.iter().any(|k| k.score < success && k.confidence.is_some_and(|c| c <= 3)), Advice::LowConfidence);
+        }
+        Assessment {
+            status: judge(score, expected_score, self.key_results.iter().all(held)),
+            score,
+            success,
+            expected_score,
+            projected_score,
+            time_gone,
+            days_left,
+            key_results,
+            check_in_due: active && days_left >= 0 && days_between(last_check_in, today) >= CHECK_IN_EVERY,
+            advice,
+        }
     }
 }
 
@@ -258,55 +434,79 @@ impl Book {
     }
 
     pub fn goal_mut(&mut self, id: &str) -> Result<&mut Goal> {
-        self.goals.iter_mut().find(|g| g.id == id).ok_or_else(|| Error::Config(format!("there is no goal with id \"{id}\"")))
+        self.goals.iter_mut().find(|g| g.id == id).ok_or_else(|| Error::Config(format!("there is no objective with id \"{id}\"")))
+    }
+
+    fn active_mut(&mut self, id: &str) -> Result<&mut Goal> {
+        let goal = self.goal_mut(id)?;
+        if goal.state != State::Active {
+            return invalid("the objective is closed: open it again to change it");
+        }
+        Ok(goal)
     }
 
     /// Adds a goal, or replaces what the user edits of an existing one: its
     /// check-ins and state have their own functions. Returns its id.
     pub fn put(&mut self, mut goal: Goal) -> Result<String> {
         goal.check()?;
+        goal.state = State::Active;
+        goal.closing = None;
         if goal.id.is_empty() {
             goal.id = ulid::Ulid::generate().to_string();
             goal.checkins.clear();
-            goal.state = State::Active;
             let id = goal.id.clone();
             self.goals.push(goal);
             return Ok(id);
         }
-        let current = self.goal_mut(&goal.id)?;
+        let current = self.active_mut(&goal.id)?;
         goal.checkins = std::mem::take(&mut current.checkins);
-        goal.state = current.state;
         let id = goal.id.clone();
         *current = goal;
         Ok(id)
     }
 
     pub fn check_in(&mut self, id: &str, mut entry: CheckIn) -> Result<()> {
-        let goal = self.goal_mut(id)?;
+        let goal = self.active_mut(id)?;
         entry.note = entry.note.trim().to_string();
         entry.next_step = entry.next_step.trim().to_string();
-        if entry.value.is_some() && goal.measure.as_ref().is_none_or(|m| m.kind != Kind::Manual) {
-            return invalid("this goal has no number to report: it is measured automatically or by its steps");
+        entry.updates.retain(|u| u.value.is_some() || u.confidence.is_some());
+        for update in &entry.updates {
+            let Some(kr) = goal.key_results.iter().find(|kr| kr.id == update.key_result) else {
+                return invalid(format!("the objective has no key result with id \"{}\"", update.key_result));
+            };
+            if update.value.is_some() && kr.kind != Kind::Manual {
+                return invalid("that key result is measured automatically: it takes no number");
+            }
+            if update.value.is_some_and(|v| !v.is_finite()) {
+                return invalid("the number is not valid");
+            }
+            if update.confidence.is_some_and(|c| !(1..=10).contains(&c)) {
+                return invalid("the confidence goes from 1 to 10");
+            }
         }
-        if entry.value.is_some_and(|v| !v.is_finite()) {
-            return invalid("the number is not valid");
-        }
-        if entry.note.is_empty() && entry.next_step.is_empty() && entry.value.is_none() {
+        if entry.note.is_empty() && entry.next_step.is_empty() && entry.updates.is_empty() {
             return invalid("the check-in is empty");
         }
         goal.checkins.push(entry);
         Ok(())
     }
 
-    pub fn set_milestone(&mut self, id: &str, index: usize, done_on: Option<String>) -> Result<()> {
-        let goal = self.goal_mut(id)?;
-        let Some(milestone) = goal.milestones.get_mut(index) else {
-            return invalid(format!("the goal has no step number {index}"));
+    pub fn set_initiative(&mut self, id: &str, index: usize, done_on: Option<String>) -> Result<()> {
+        let goal = self.active_mut(id)?;
+        let Some(initiative) = goal.initiatives.get_mut(index) else {
+            return invalid(format!("the objective has no initiative number {index}"));
         };
         // Marking twice keeps the day it was really finished.
-        if done_on.is_none() || milestone.done_on.is_none() {
-            milestone.done_on = done_on;
+        if done_on.is_none() || initiative.done_on.is_none() {
+            initiative.done_on = done_on;
         }
+        Ok(())
+    }
+
+    pub fn reopen(&mut self, id: &str) -> Result<()> {
+        let goal = self.goal_mut(id)?;
+        goal.state = State::Active;
+        goal.closing = None;
         Ok(())
     }
 
@@ -337,6 +537,41 @@ impl Book {
     }
 }
 
+/// Ends an objective: graded (`Done`) or dropped, keeping where its key
+/// results stood and what was learned.
+pub fn close(store: &Store, id: &str, state: State, learned: &str, now_ms: i64, tz: &TimeZone) -> Result<()> {
+    if state == State::Active {
+        return invalid("an objective is closed as done or dropped");
+    }
+    let view = overview(store, now_ms, tz)?;
+    let mut book = Book::load(store)?;
+    let goal = book.active_mut(id)?;
+    let standing = view.goals.iter().find(|g| g.goal.id == id).into_iter().flat_map(|g| &g.assessment.key_results);
+    goal.closing = Some(Closing {
+        date: view.today,
+        learned: learned.trim().to_string(),
+        values: standing.map(|k| (k.id.clone(), k.current)).collect(),
+    });
+    goal.state = state;
+    book.save(store)
+}
+
+/// First and last day of the quarter `today` is in, or of one `ahead`.
+pub fn quarter(today: Date, ahead: i32) -> Cycle {
+    let first = |index: i32| {
+        Date::new((index.div_euclid(4)) as i16, (index.rem_euclid(4) * 3 + 1) as i8, 1).unwrap_or(today)
+    };
+    let index = today.year() as i32 * 4 + (today.month() as i32 - 1) / 3 + ahead;
+    let end = period::add_days(first(index + 1), -1).unwrap_or(today);
+    Cycle { start: first(index).to_string(), due: end.to_string() }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Cycle {
+    pub start: String,
+    pub due: String,
+}
+
 /// Follows clients renamed in place in the editor, so their goals and
 /// repositories stay with them.
 pub fn follow_renames(store: &Store, before: &[Client], after: &[Client]) -> Result<()> {
@@ -360,7 +595,7 @@ pub fn follow_renames(store: &Store, before: &[Client], after: &[Client]) -> Res
     book.save(store)
 }
 
-/// Movement in the client's repositories since the goal started.
+/// Movement in the client's repositories during the cycle.
 #[derive(Debug, Clone, PartialEq, Default, Serialize)]
 pub struct Activity {
     pub commits: usize,
@@ -373,7 +608,7 @@ pub struct GoalView {
     #[serde(flatten)]
     pub goal: Goal,
     pub assessment: Assessment,
-    /// Hours for the client since the start of the goal.
+    /// Hours for the client during the cycle.
     pub ms: i64,
     /// Absent when the client has no repository linked.
     pub activity: Option<Activity>,
@@ -403,6 +638,8 @@ pub struct RepoView {
 pub struct Overview {
     pub today: String,
     pub baseline_days: i64,
+    /// The current quarter and the next one.
+    pub quarters: [Cycle; 2],
     pub goals: Vec<GoalView>,
     pub clients: Vec<ClientView>,
 }
@@ -413,22 +650,21 @@ pub fn overview(store: &Store, now_ms: i64, tz: &TimeZone) -> Result<Overview> {
     let clients = Settings::load(store)?.clients;
     let today = period::date_of(now_ms, tz);
     let baseline_start = now_ms - BASELINE_DAYS * DAY_MS;
-    let first_ms = book.goals.iter().map(|g| g.start_ms(tz)).fold(baseline_start, i64::min);
+    let baseline = Range { start_ms: baseline_start, end_ms: now_ms };
+    let ranges: Vec<Range> = book.goals.iter().map(|g| g.range(now_ms, tz)).collect();
+    let first_ms = ranges.iter().map(|r| r.start_ms).fold(baseline_start, i64::min);
     let events = store.events_between(Range { start_ms: first_ms, end_ms: now_ms })?;
-    // Payments dated today count from midnight, so the range ends now.
-    let mut reports: BTreeMap<i64, client::ClientReport> = BTreeMap::new();
-    for start_ms in book.goals.iter().map(|g| g.start_ms(tz)).chain([baseline_start]) {
-        reports
-            .entry(start_ms)
-            .or_insert_with(|| client::report(&events, Range { start_ms, end_ms: now_ms.max(start_ms) }, &clients, tz));
+    let mut reports: BTreeMap<(i64, i64), client::ClientReport> = BTreeMap::new();
+    for range in ranges.iter().chain([&baseline]) {
+        reports.entry((range.start_ms, range.end_ms)).or_insert_with(|| client::report(&events, *range, &clients, tz));
     }
-    let usage = |start_ms: i64, name: &str| reports[&start_ms].clients.iter().find(|c| c.name == name);
+    let usage = |range: &Range, name: &str| reports[&(range.start_ms, range.end_ms)].clients.iter().find(|c| c.name == name);
 
     // Each repository is read once, from its client's earliest goal.
     let mut errors: BTreeMap<&str, String> = BTreeMap::new();
     let mut commits: BTreeMap<&str, Vec<Commit>> = BTreeMap::new();
     for (name, paths) in &book.repos {
-        let since = book.goals.iter().filter(|g| g.client == *name).map(|g| g.start_ms(tz)).min().unwrap_or(baseline_start);
+        let since = book.goals.iter().filter(|g| g.client == *name).map(|g| g.range(now_ms, tz).start_ms).min().unwrap_or(baseline_start);
         let mut all = Vec::new();
         for path in paths {
             match repo::commits_since(path, since) {
@@ -445,11 +681,12 @@ pub fn overview(store: &Store, now_ms: i64, tz: &TimeZone) -> Result<Overview> {
     let goals = book
         .goals
         .iter()
-        .map(|goal| {
-            let start_ms = goal.start_ms(tz);
-            let used = usage(start_ms, &goal.client);
+        .zip(&ranges)
+        .map(|(goal, range)| {
+            let used = usage(range, &goal.client);
+            let in_cycle = |c: &&Commit| (range.start_ms..=range.end_ms).contains(&c.at_ms);
             let own: Option<Vec<Commit>> =
-                commits.get(goal.client.as_str()).map(|list| list.iter().filter(|c| c.at_ms >= start_ms).cloned().collect());
+                commits.get(goal.client.as_str()).map(|list| list.iter().filter(in_cycle).cloned().collect());
             GoalView {
                 assessment: goal.assess(used, today),
                 ms: used.map_or(0, |u| u.ms),
@@ -475,10 +712,11 @@ pub fn overview(store: &Store, now_ms: i64, tz: &TimeZone) -> Result<Overview> {
                 .flatten()
                 .map(|path| RepoView { path: path.clone(), name: repo::name(path), error: errors.get(path.as_str()).cloned() })
                 .collect(),
-            baseline: usage(baseline_start, &c.name).cloned(),
+            baseline: usage(&baseline, &c.name).cloned(),
         })
         .collect();
-    Ok(Overview { today: today.to_string(), baseline_days: BASELINE_DAYS, goals, clients })
+    let quarters = [quarter(today, 0), quarter(today, 1)];
+    Ok(Overview { today: today.to_string(), baseline_days: BASELINE_DAYS, quarters, goals, clients })
 }
 
 #[cfg(test)]
@@ -491,20 +729,33 @@ mod tests {
         period::parse_date(text).unwrap()
     }
 
+    fn kr(kind: Kind, from: f64, target: f64) -> KeyResult {
+        KeyResult { id: format!("{kind:?}"), title: "Result".into(), kind, unit: "USD".into(), from, target }
+    }
+
     /// Ten days long, so a day is a tenth.
-    fn goal(measure: Option<Measure>) -> Goal {
+    fn goal(ambition: Ambition, key_results: Vec<KeyResult>) -> Goal {
         Goal {
             client: "Acme".into(),
             title: "Launch".into(),
             start: "2026-11-01".into(),
             due: "2026-11-11".into(),
-            measure,
+            ambition,
+            key_results,
             ..Goal::default()
         }
     }
 
-    fn measure(kind: Kind, from: f64, target: f64) -> Option<Measure> {
-        Some(Measure { kind, unit: "USD".into(), from, target })
+    fn manual(from: f64, target: f64) -> Goal {
+        goal(Ambition::Committed, vec![kr(Kind::Manual, from, target)])
+    }
+
+    fn update(value: Option<f64>, confidence: Option<u8>) -> CheckIn {
+        CheckIn {
+            date: "2026-11-02".into(),
+            updates: vec![Update { key_result: "Manual".into(), value, confidence }],
+            ..CheckIn::default()
+        }
     }
 
     fn paid(amount: f64) -> ClientUsage {
@@ -513,78 +764,114 @@ mod tests {
     }
 
     #[test]
-    fn status_compares_progress_with_the_time_gone() {
-        let g = goal(measure(Kind::Paid, 0.0, 1000.0));
+    fn status_compares_the_score_with_the_time_gone() {
+        let g = goal(Ambition::Committed, vec![kr(Kind::Paid, 0.0, 1000.0)]);
         let at = |amount: f64, day: &str| g.assess(Some(&paid(amount)), date(day)).status;
+        assert_eq!(at(0.0, "2026-10-30"), Status::NotStarted);
         assert_eq!(at(0.0, "2026-11-01"), Status::OnTrack);
         assert_eq!(at(450.0, "2026-11-06"), Status::OnTrack);
         assert_eq!(at(300.0, "2026-11-06"), Status::Behind);
         assert_eq!(at(100.0, "2026-11-06"), Status::AtRisk);
         assert_eq!(at(1000.0, "2026-11-06"), Status::Reached);
-        assert_eq!(at(900.0, "2026-11-12"), Status::Overdue);
-        assert_eq!(g.assess(None, date("2026-11-06")).current, Some(0.0));
+        assert_eq!(at(900.0, "2026-11-12"), Status::Missed);
 
         let a = g.assess(Some(&paid(250.0)), date("2026-11-06"));
-        assert_eq!((a.progress, a.expected, a.days_left), (Some(0.25), 0.5, 5));
-        // A quarter in 5 days: 20 days in all.
-        assert_eq!(a.projected.as_deref(), Some("2026-11-21"));
+        assert_eq!((a.score, a.expected_score, a.time_gone, a.days_left), (0.25, 0.5, 0.5, 5));
+        assert_eq!(a.projected_score, Some(0.5));
         // Another currency is not added up.
         let mut other = paid(1000.0);
         other.paid[0].currency = "ARS".into();
-        assert_eq!(g.assess(Some(&other), date("2026-11-06")).current, Some(0.0));
+        assert_eq!(g.assess(Some(&other), date("2026-11-06")).score, 0.0);
     }
 
     #[test]
-    fn a_rate_is_held_not_accumulated() {
-        let g = goal(measure(Kind::Rate, 0.0, 50.0));
+    fn an_aspirational_objective_succeeds_at_seven_tenths() {
+        let g = goal(Ambition::Aspirational, vec![kr(Kind::Paid, 0.0, 1000.0)]);
+        let at = |amount: f64, day: &str| g.assess(Some(&paid(amount)), date(day));
+        assert_eq!(at(700.0, "2026-11-12").status, Status::Reached);
+        assert_eq!(at(690.0, "2026-11-12").status, Status::Missed);
+        // Half of the time asks for half of 0.7.
+        assert_eq!(at(350.0, "2026-11-06").status, Status::OnTrack);
+        assert!(at(1000.0, "2026-11-04").advice.contains(&Advice::TooEasy));
+        assert!(at(100.0, "2026-11-12").advice.contains(&Advice::GradeIt));
+    }
+
+    #[test]
+    fn the_objective_is_the_average_of_its_key_results() {
+        let mut book = Book::default();
+        let id = book.put(goal(Ambition::Committed, vec![kr(Kind::Paid, 0.0, 1000.0), kr(Kind::Manual, 8.0, 2.0)])).unwrap();
+        // The second one goes down from 8 to 2: 5 is halfway.
+        book.check_in(&id, update(Some(5.0), Some(3))).unwrap();
+        book.check_in(&id, CheckIn { note: "no number today".into(), ..CheckIn::default() }).unwrap();
+        let a = book.goals[0].assess(Some(&paid(1000.0)), date("2026-11-06"));
+        assert_eq!((a.score, a.key_results[0].score, a.key_results[1].score), (0.75, 1.0, 0.5));
+        assert_eq!((a.key_results[1].current, a.key_results[1].confidence), (5.0, Some(3)));
+        assert_eq!(a.advice, [Advice::LowConfidence]);
+    }
+
+    #[test]
+    fn a_rate_is_held_and_counts_from_where_it_was() {
+        let g = goal(Ambition::Committed, vec![kr(Kind::Rate, 30.0, 50.0)]);
         let a = g.assess(Some(&paid(500.0)), date("2026-11-04"));
-        assert_eq!((a.status, a.current, a.projected), (Status::OnTrack, Some(50.0), None));
-        // 60% of the rate is behind, however little time has gone.
-        assert_eq!(g.assess(Some(&paid(300.0)), date("2026-11-03")).status, Status::Behind);
+        assert_eq!((a.status, a.score, a.projected_score), (Status::OnTrack, 1.0, Some(1.0)));
+        // Earning what they already earned is no progress.
+        assert_eq!(g.assess(Some(&paid(300.0)), date("2026-11-04")).score, 0.0);
+        assert_eq!(g.assess(None, date("2026-11-04")).score, 0.0);
+        assert_eq!(g.assess(Some(&paid(420.0)), date("2026-11-03")).status, Status::Behind);
         assert_eq!(g.assess(Some(&paid(500.0)), date("2026-11-11")).status, Status::Reached);
     }
 
     #[test]
-    fn manual_numbers_come_from_checkins_and_may_go_down() {
+    fn a_check_in_is_due_every_week() {
         let mut book = Book::default();
-        let id = book.put(goal(measure(Kind::Manual, 8.0, 2.0))).unwrap();
-        assert_eq!(book.goals[0].assess(None, date("2026-11-06")).progress, Some(0.0));
-        book.check_in(&id, CheckIn { value: Some(5.0), ..CheckIn::default() }).unwrap();
-        book.check_in(&id, CheckIn { note: "no number today".into(), ..CheckIn::default() }).unwrap();
-        let a = book.goals[0].assess(None, date("2026-11-06"));
-        assert_eq!((a.progress, a.current, a.status), (Some(0.5), Some(5.0), Status::OnTrack));
+        let id = book.put(Goal { due: "2026-12-31".into(), ..manual(0.0, 10.0) }).unwrap();
+        let due = |book: &Book, day: &str| book.goals[0].assess(None, date(day)).check_in_due;
+        assert!(!due(&book, "2026-11-07") && due(&book, "2026-11-08"));
+        book.check_in(&id, update(Some(1.0), None)).unwrap();
+        assert!(!due(&book, "2026-11-08") && due(&book, "2026-11-09"));
+        assert!(!due(&book, "2027-01-01"));
     }
 
     #[test]
-    fn steps_count_only_without_a_number() {
-        let steps = vec![
-            Milestone { title: "a".into(), done_on: Some("2026-11-02".into()) },
-            Milestone { title: "b".into(), done_on: None },
-        ];
-        let mut g = Goal { milestones: steps, ..goal(None) };
-        assert_eq!(g.assess(None, date("2026-11-06")).progress, Some(0.5));
-        g.measure = measure(Kind::Paid, 0.0, 100.0);
-        assert_eq!(g.assess(None, date("2026-11-06")).progress, Some(0.0));
-        assert_eq!(goal(None).assess(None, date("2026-11-06")).status, Status::Unmeasured);
+    fn initiatives_do_not_score() {
+        let mut book = Book::default();
+        let initiatives = vec![Initiative { title: "a".into(), done_on: None }, Initiative { title: " ".into(), done_on: None }];
+        let id = book.put(Goal { initiatives, ..manual(0.0, 10.0) }).unwrap();
+        book.set_initiative(&id, 0, Some("2026-11-02".into())).unwrap();
+        book.set_initiative(&id, 0, Some("2026-11-05".into())).unwrap();
+        assert_eq!(book.goals[0].initiatives[0].done_on.as_deref(), Some("2026-11-02"));
+        assert_eq!(book.goals[0].assess(None, date("2026-11-06")).score, 0.0);
+        assert!(book.set_initiative(&id, 1, None).is_err());
     }
 
     #[test]
     fn editing_keeps_the_history() {
         let mut book = Book::default();
-        let id = book.put(goal(None)).unwrap();
-        book.check_in(&id, CheckIn { note: "started".into(), ..CheckIn::default() }).unwrap();
-        book.put(Goal { id: id.clone(), title: " Bigger ".into(), ..goal(None) }).unwrap();
-        assert_eq!(book.goals.len(), 1);
-        assert_eq!(book.goals[0].title, "Bigger");
-        assert_eq!(book.goals[0].checkins.len(), 1);
+        let id = book.put(manual(0.0, 10.0)).unwrap();
+        book.check_in(&id, update(Some(4.0), None)).unwrap();
+        book.put(Goal { id: id.clone(), title: " Bigger ".into(), ..manual(0.0, 20.0) }).unwrap();
+        assert_eq!((book.goals.len(), book.goals[0].title.as_str()), (1, "Bigger"));
+        assert_eq!(book.goals[0].assess(None, date("2026-11-06")).score, 0.2);
 
-        assert!(book.put(Goal { due: "2026-11-01".into(), ..goal(None) }).is_err());
-        assert!(book.put(Goal { title: " ".into(), ..goal(None) }).is_err());
-        assert!(book.put(goal(measure(Kind::Hours, 0.0, 0.0))).is_err());
-        assert!(book.put(Goal { id: "nope".into(), ..goal(None) }).is_err());
-        assert!(book.check_in(&id, CheckIn { value: Some(1.0), ..CheckIn::default() }).is_err());
+        assert!(book.put(Goal { due: "2026-11-01".into(), ..manual(0.0, 1.0) }).is_err());
+        assert!(book.put(Goal { title: " ".into(), ..manual(0.0, 1.0) }).is_err());
+        assert!(book.put(goal(Ambition::Committed, vec![])).is_err());
+        assert!(book.put(goal(Ambition::Committed, vec![kr(Kind::Manual, 0.0, 1.0); 6])).is_err());
+        assert!(book.put(goal(Ambition::Committed, vec![kr(Kind::Paid, 0.0, 0.0)])).is_err());
+        assert!(book.put(Goal { id: "nope".into(), ..manual(0.0, 1.0) }).is_err());
         assert!(book.check_in(&id, CheckIn::default()).is_err());
-        assert!(book.set_milestone(&id, 0, None).is_err());
+        assert!(book.check_in(&id, update(None, None)).is_err());
+        assert!(book.check_in(&id, update(None, Some(11))).is_err());
+        let other = vec![Update { key_result: "x".into(), value: Some(1.0), confidence: None }];
+        assert!(book.check_in(&id, CheckIn { updates: other, ..CheckIn::default() }).is_err());
+    }
+
+    #[test]
+    fn quarters_cross_the_year() {
+        let cycle = |start: &str, due: &str| Cycle { start: start.into(), due: due.into() };
+        assert_eq!(quarter(date("2026-12-24"), 0), cycle("2026-10-01", "2026-12-31"));
+        assert_eq!(quarter(date("2026-12-24"), 1), cycle("2027-01-01", "2027-03-31"));
+        assert_eq!(quarter(date("2026-04-01"), 0), cycle("2026-04-01", "2026-06-30"));
     }
 
     #[test]
@@ -617,13 +904,13 @@ mod tests {
         let mut settings = Settings { clients: vec![acme.clone()], ..Settings::default() };
         settings.save(&store).unwrap();
         let mut book = Book::default();
-        book.put(Goal { start: "2026-11-19".into(), due: "2026-11-29".into(), ..goal(measure(Kind::Paid, 0.0, 1000.0)) }).unwrap();
+        book.put(Goal { start: "2026-11-19".into(), due: "2026-11-29".into(), ..goal(Ambition::Committed, vec![kr(Kind::Paid, 0.0, 1000.0)]) }).unwrap();
         book.repos.insert("Acme".into(), vec!["/does/not/exist".into()]);
         book.save(&store).unwrap();
 
         let view = overview(&store, day + 12 * hour, &TimeZone::UTC).unwrap();
-        // Only what was paid since the goal started counts for it.
-        assert_eq!(view.goals[0].assessment.current, Some(100.0));
+        // Only what was paid during the cycle counts for it.
+        assert_eq!(view.goals[0].assessment.key_results[0].current, 100.0);
         assert_eq!(view.goals[0].ms, 2 * hour);
         assert_eq!(view.clients[0].baseline.as_ref().unwrap().paid[0].amount, 800.0);
         assert!(view.clients[0].repos[0].error.is_some());
@@ -636,5 +923,25 @@ mod tests {
         let book = Book::load(&store).unwrap();
         assert_eq!(book.goals[0].client, "Acme SA");
         assert!(book.repos.contains_key("Acme SA"));
+
+        // A grade does not change with what is recorded later.
+        let id = book.goals[0].id.clone();
+        let now = day + 12 * hour;
+        close(&store, &id, State::Done, " Charge first ", now, &TimeZone::UTC).unwrap();
+        assert!(close(&store, &id, State::Done, "", now, &TimeZone::UTC).is_err());
+        settings.clients[0].payments[0].amount = 900.0;
+        settings.save(&store).unwrap();
+        let closed = &overview(&store, now, &TimeZone::UTC).unwrap().goals[0];
+        assert_eq!((closed.assessment.score, closed.goal.closing.as_ref().unwrap().learned.as_str()), (0.1, "Charge first"));
+        let mut book = Book::load(&store).unwrap();
+        assert!(book.check_in(&id, CheckIn { note: "late".into(), ..CheckIn::default() }).is_err());
+        book.reopen(&id).unwrap();
+        book.save(&store).unwrap();
+        assert_eq!(overview(&store, now, &TimeZone::UTC).unwrap().goals[0].assessment.score, 0.9);
+
+        // Once the cycle ends, later payments are not part of it.
+        settings.clients[0].payments[0].date = "2026-11-30".into();
+        settings.save(&store).unwrap();
+        assert_eq!(overview(&store, day + 20 * 24 * hour, &TimeZone::UTC).unwrap().goals[0].assessment.score, 0.0);
     }
 }

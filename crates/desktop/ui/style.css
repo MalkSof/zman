@@ -353,14 +353,14 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
 .goal-line.muted { color: var(--muted); }
 .goal-name { min-width: 0; }
 .goal-name b { font-weight: 600; font-size: 14.5px; }
-.goal-name em { margin-left: 8px; font-style: normal; font-size: 12.5px; color: var(--muted); }
+.goal-name em { display: block; margin-top: 2px; font-style: normal; font-size: 12.5px; color: var(--muted); }
 .goal-pill { --tone: var(--ink-2); flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--tone) 12%, transparent); color: var(--ink); font-size: 12px; font-weight: 550; white-space: nowrap; }
 .goal-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--tone); }
-.goal-pill[data-status="on_track"], .goal-pill[data-status="reached"], .goal-pill[data-status="done"] { --tone: var(--good); }
+.goal-pill[data-status="on_track"], .goal-pill[data-status="reached"] { --tone: var(--good); }
 .goal-pill[data-status="behind"] { --tone: var(--warning); }
-.goal-pill[data-status="at_risk"], .goal-pill[data-status="overdue"] { --tone: var(--bad-text); }
-.goal-bar { position: relative; height: 8px; border-radius: 4px; background: var(--accent-track); }
-.goal-bar > div { height: 100%; border-radius: 4px; background: var(--accent); }
+.goal-pill[data-status="at_risk"], .goal-pill[data-status="missed"] { --tone: var(--bad-text); }
+.goal-bar { display: block; position: relative; height: 8px; border-radius: 4px; background: var(--accent-track); }
+.goal-bar > span { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
 .goal-bar > i { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--ink); }
 #goal-dialog { width: min(640px, calc(100vw - 32px)); }
 .goal-outcome { color: var(--ink-2); user-select: text; }
@@ -373,7 +373,29 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
 .step em { margin-left: auto; font-style: normal; font-size: 12px; color: var(--muted); white-space: nowrap; }
 .step.is-done span { color: var(--muted); text-decoration: line-through; }
 .checkin { margin-top: 12px; padding-left: 12px; border-left: 2px solid var(--border); user-select: text; }
-.checkin-value { width: 142px; }
+.checkin ul { margin: 4px 0 0; padding-left: 18px; font-size: 13px; color: var(--ink-2); }
+.checkin-form { display: grid; gap: 8px; margin-top: 10px; }
+.checkin-form > input, .checkin-kr > :is(input, select) { min-width: 0; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; user-select: text; }
+.checkin-form .add-row { margin-top: 0; }
+.checkin-kr { display: grid; grid-template-columns: minmax(0, 1fr) 120px 116px; align-items: center; gap: 10px; font-size: 13px; }
+.checkin-kr > em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.goal-score { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.goal-due { color: var(--accent); font-weight: 550; }
+.goals-many { margin-bottom: 12px; }
+.krs { display: grid; gap: 12px; }
+.conn .krs { margin-top: 10px; }
+.goal > .krs { padding: 6px 0 2px; }
+.kr { display: grid; gap: 5px; min-width: 0; }
+.kr .goal-bar { height: 6px; }
+.kr-name { color: var(--ink); }
+.goal-advice { margin-top: 12px; padding: 10px 14px; border-radius: 10px; background: var(--surface-2); color: var(--ink-2); font-size: 13px; }
+.conn .goal-learned { color: var(--ink); white-space: pre-wrap; user-select: text; }
+.kr-edit { min-width: 0; margin: 10px 0 0; padding: 4px 14px 14px; border: 1px solid var(--border); border-radius: 12px; }
+.kr-edit + .chip-btn { margin-top: 10px; }
+.kr-head { display: flex; align-items: end; gap: 8px; }
+.kr-head .field { flex: 1; min-width: 0; }
+.goal-form .field small { font-size: 12px; color: var(--muted); }
+.goal-form > .hint { margin-top: 6px; }
 .checkin-head { display: flex; align-items: baseline; gap: 8px; font-size: 13px; }
 .conn .checkin p { color: var(--ink-2); }
 #goal-content .rule b { white-space: nowrap; }

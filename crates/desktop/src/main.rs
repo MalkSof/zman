@@ -130,8 +130,9 @@ fn main() {
             goals::get_goals,
             goals::save_goal,
             goals::check_in_goal,
-            goals::set_goal_step,
-            goals::set_goal_state,
+            goals::set_initiative,
+            goals::close_goal,
+            goals::reopen_goal,
             goals::delete_goal,
             goals::link_repo,
             goals::unlink_repo

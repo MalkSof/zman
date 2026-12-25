@@ -1,4 +1,4 @@
-//! Commands of the Goals card and its dialog (see `zman_core::goal`).
+//! Commands of the OKR card and its dialog (see `zman_core::goal`).
 
 use jiff::tz::TimeZone;
 use serde_json::{Value, json};
@@ -60,21 +60,26 @@ pub fn save_goal(state: State<'_, AppState>, goal: Goal) -> Result<Value, String
 }
 
 #[tauri::command(async)]
-pub fn check_in_goal(state: State<'_, AppState>, id: String, note: String, value: Option<f64>) -> Result<Value, String> {
-    change(&state, |book| book.check_in(&id, CheckIn { date: today(), note, value, ..CheckIn::default() }))
+pub fn check_in_goal(state: State<'_, AppState>, id: String, entry: CheckIn) -> Result<Value, String> {
+    change(&state, |book| book.check_in(&id, CheckIn { date: today(), by_assistant: false, ..entry }))
 }
 
 #[tauri::command(async)]
-pub fn set_goal_step(state: State<'_, AppState>, id: String, index: usize, done: bool) -> Result<Value, String> {
-    change(&state, |book| book.set_milestone(&id, index, done.then(today)))
+pub fn set_initiative(state: State<'_, AppState>, id: String, index: usize, done: bool) -> Result<Value, String> {
+    change(&state, |book| book.set_initiative(&id, index, done.then(today)))
+}
+
+/// Grades it (`done`) or drops it, with what was learned.
+#[tauri::command(async)]
+pub fn close_goal(state: State<'_, AppState>, id: String, value: goal::State, learned: String) -> Result<Value, String> {
+    let store = open_store(&state)?;
+    goal::close(&store, &id, value, &learned, now_ms(), &TimeZone::system()).map_err(text)?;
+    goals_json(&store)
 }
 
 #[tauri::command(async)]
-pub fn set_goal_state(state: State<'_, AppState>, id: String, value: goal::State) -> Result<Value, String> {
-    change(&state, |book| {
-        book.goal_mut(&id)?.state = value;
-        Ok(())
-    })
+pub fn reopen_goal(state: State<'_, AppState>, id: String) -> Result<Value, String> {
+    change(&state, |book| book.reopen(&id))
 }
 
 #[tauri::command(async)]

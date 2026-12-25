@@ -53,57 +53,93 @@
     };
   };
   let pairing = null;
-  // Goals: dates move with the day the demo is opened on.
+  // OKRs: dates move with the day the demo is opened on.
   const day = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
-  const spanish = lang === "es";
+  const say = (es, en) => (lang === "es" ? es : en);
   const goalList = [
     {
-      id: "g1", client: "Acme", state: "active", start: day(-45), due: day(45),
-      title: spanish ? "Duplicar las ventas de la tienda" : "Double the store's sales",
-      outcome: spanish ? "La tienda vende sola y Acme renueva por un año" : "The store sells on its own and Acme renews for a year",
-      measure: { kind: "manual", unit: spanish ? "ventas por mes" : "sales per month", from: 100, target: 200 },
-      milestones: (spanish ? ["Checkout nuevo en producción", "Recuperar carritos abandonados", "Primera campaña"] : ["New checkout live", "Win back abandoned carts", "First campaign"])
+      id: "g1", client: "Acme", state: "active", closing: null, ambition: "aspirational", start: day(-45), due: day(45),
+      title: say("La tienda vende sola", "The store sells on its own"),
+      why: say("Si la tienda crece sin depender de promociones, Acme renueva por un año", "If the store grows without promotions, Acme renews for a year"),
+      key_results: [
+        { id: "k1", title: say("Pedidos por mes", "Orders per month"), kind: "manual", unit: "", from: 100, target: 300 },
+        { id: "k2", title: say("Carritos abandonados", "Abandoned carts"), kind: "manual", unit: "%", from: 78, target: 50 },
+        { id: "k3", title: say("Clientes que vuelven a comprar", "Customers who buy again"), kind: "manual", unit: "%", from: 10, target: 30 },
+      ],
+      initiatives: [say("Checkout nuevo en producción", "New checkout live"), say("Recuperar carritos abandonados", "Win back abandoned carts"), say("Primera campaña", "First campaign")]
         .map((title, i) => ({ title, done_on: i === 0 ? day(-20) : null })),
       checkins: [
-        { date: day(-20), by_assistant: false, note: spanish ? "Salió el checkout nuevo." : "The new checkout is live.", next_step: "", value: 118 },
-        { date: day(-3), by_assistant: true, value: 131,
-          note: spanish ? "El checkout subió las ventas, pero casi todos los commits de la semana son del panel interno: eso no trae pedidos." : "The checkout lifted sales, but most of this week's commits are on the internal panel: that brings no orders.",
-          next_step: spanish ? "Recuperar carritos abandonados" : "Win back abandoned carts" },
+        { date: day(-20), by_assistant: false, note: say("Salió el checkout nuevo.", "The new checkout is live."), next_step: "",
+          updates: [{ key_result: "k1", value: 130, confidence: 5 }, { key_result: "k2", value: 71, confidence: 6 }, { key_result: "k3", value: 10, confidence: 5 }] },
+        { date: day(-3), by_assistant: true,
+          note: say("El checkout subió los pedidos, pero casi todos los commits de la semana son del panel interno: eso no mueve ningún resultado clave.", "The checkout lifted orders, but most of this week's commits are on the internal panel: that moves no key result."),
+          next_step: say("Recuperar carritos abandonados", "Win back abandoned carts"),
+          updates: [{ key_result: "k1", value: 162, confidence: 6 }, { key_result: "k2", value: 66, confidence: 7 }, { key_result: "k3", value: 11, confidence: 3 }] },
       ],
     },
     {
-      id: "g2", client: "Estudio Norte", state: "active", start: day(-30), due: day(60), checkins: [], milestones: [],
-      title: spanish ? "Llegar a $60.000 por hora" : "Reach ARS 60,000 per hour", outcome: "",
-      measure: { kind: "rate", unit: "ARS", from: 0, target: 60000 },
+      id: "g2", client: "Estudio Norte", state: "active", closing: null, ambition: "committed", start: day(-30), due: day(60), checkins: [], initiatives: [],
+      title: say("Que cada hora con el estudio valga la pena", "Make every hour with the studio worth it"), why: "",
+      key_results: [
+        { id: "k4", title: "", kind: "rate", unit: "ARS", from: 20000, target: 60000 },
+        { id: "k5", title: say("Pedidos fuera de presupuesto", "Requests outside the budget"), kind: "manual", unit: say("por mes", "per month"), from: 9, target: 2 },
+      ],
     },
   ];
   const repos = { Acme: [{ path: "C:\\Proyectos\\acme-tienda", name: "acme-tienda", error: null }] };
   // The same rules as crates/core/src/goal.rs, short.
   const assessGoal = (g) => {
     const at = (d) => Date.parse(d) / 86400000;
-    const elapsed = Math.max(0, at(day(0)) - at(g.start));
-    const expected = Math.min(1, elapsed / Math.max(1, at(g.due) - at(g.start)));
-    const usage = clientsReply().month.clients.find((c) => c.name === g.client) || { ms: 0, paid: [], per_hour: [] };
-    const m = g.measure;
-    const inCurrency = (list) => (list.find((x) => x.currency === m.unit) || { amount: 0 }).amount;
-    const values = g.checkins.filter((c) => c.value !== null);
-    const current = !m ? null : m.kind === "manual" ? (values.length ? values[values.length - 1].value : m.from)
-      : m.kind === "hours" ? Math.round(usage.ms / H) : inCurrency(m.kind === "paid" ? usage.paid : usage.per_hour);
-    const progress = m ? (current - m.from) / (m.target - m.from) : g.milestones.length ? g.milestones.filter((x) => x.done_on).length / g.milestones.length : null;
-    const rate = m && m.kind === "rate";
-    const should = rate ? 1 : expected;
-    const days_left = Math.round(at(g.due) - at(day(0)));
-    const status = progress === null ? "unmeasured" : progress >= 1 ? (rate ? "on_track" : "reached") : days_left < 0 ? "overdue"
-      : expected < 0.1 || progress >= should * 0.9 ? "on_track" : progress >= should * 0.5 ? "behind" : "at_risk";
-    const projected = !rate && progress > 0 && progress < 1 && elapsed >= 3 ? day(Math.ceil(elapsed / progress) - elapsed) : null;
-    return { status, progress: progress === null ? null : Math.max(0, Math.min(1, progress)), expected, current, days_left, projected };
+    const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length;
+    const today = g.closing ? g.closing.date : day(0);
+    const elapsed = Math.max(0, at(today) - at(g.start));
+    const time_gone = Math.min(1, elapsed / Math.max(1, at(g.due) - at(g.start)));
+    const days_left = Math.round(at(g.due) - at(today));
+    const success = g.ambition === "committed" ? 1 : 0.7;
+    const usage = clientsReply().month.clients.find((c) => c.name === g.client) || { paid: [], per_hour: [] };
+    const updates = [...g.checkins].reverse().flatMap((c) => c.updates);
+    const judge = (score, expected, held) => at(today) < at(g.start) ? "not_started"
+      : score >= success - 1e-9 ? (held && days_left > 0 ? "on_track" : "reached") : days_left < 0 ? "missed"
+      : time_gone < 0.1 || score >= expected * 0.9 ? "on_track" : score >= expected * 0.5 ? "behind" : "at_risk";
+    const expected = g.key_results.map((kr) => success * (kr.kind === "rate" && elapsed > 0 ? 1 : time_gone));
+    const key_results = g.key_results.map((kr, i) => {
+      const last = (what) => (updates.find((u) => u.key_result === kr.id && u[what] !== null) || { [what]: null })[what];
+      const paid = (kr.kind === "paid" ? usage.paid : usage.per_hour).find((x) => x.currency === kr.unit);
+      const current = g.closing ? g.closing.values[kr.id] : (kr.kind === "manual" ? last("value") : paid && paid.amount) ?? kr.from;
+      const score = Math.max(0, Math.min(1, (current - kr.from) / (kr.target - kr.from)));
+      return { id: kr.id, current, score, status: judge(score, expected[i], kr.kind === "rate"), confidence: last("confidence") };
+    });
+    const score = mean(key_results.map((k) => k.score));
+    const projected = key_results.map((k, i) => (g.key_results[i].kind === "rate" ? k.score : Math.min(1, k.score / time_gone)));
+    const last = g.checkins.length ? g.checkins[g.checkins.length - 1].date : g.start;
+    const advice = [];
+    if (g.state === "active") {
+      if (days_left < 0) advice.push("grade_it");
+      if (/\d/.test(g.title)) advice.push("number_in_objective");
+      if (key_results.length === 1) advice.push("few_key_results");
+      if (success < 1 && score >= 1 && time_gone < 0.75) advice.push("too_easy");
+      if (key_results.some((k) => k.score < success && k.confidence && k.confidence <= 3)) advice.push("low_confidence");
+    }
+    return {
+      status: judge(score, mean(expected), g.key_results.every((kr) => kr.kind === "rate")), score, success,
+      expected_score: mean(expected), projected_score: elapsed >= 3 ? mean(projected) : null, time_gone, days_left, key_results,
+      check_in_due: g.state === "active" && days_left >= 0 && at(today) - at(last) >= 7, advice,
+    };
   };
+  // This quarter and the next one.
+  const quarters = () => [0, 1].map((ahead) => {
+    const now = new Date();
+    const first = Math.floor(now.getMonth() / 3) * 3 + ahead * 3;
+    const iso = (month, date) => new Date(Date.UTC(now.getFullYear(), month, date)).toISOString().slice(0, 10);
+    return { start: iso(first, 1), due: iso(first + 3, 0) };
+  });
   const goalsReply = () => ({
     today: day(0),
     baseline_days: 90,
+    quarters: quarters(),
     goals: goalList.map((g) => {
       const linked = (repos[g.client] || []).length > 0;
-      const subjects = spanish ? ["Panel: filtros por fecha", "Panel: exportar a Excel", "Checkout: pago en cuotas"] : ["Panel: date filters", "Panel: export to Excel", "Checkout: pay in installments"];
+      const subjects = lang === "es" ? ["Panel: filtros por fecha", "Panel: exportar a Excel", "Checkout: pago en cuotas"] : ["Panel: date filters", "Panel: export to Excel", "Checkout: pay in installments"];
       return {
         ...g,
         assessment: assessGoal(g),
@@ -117,14 +153,21 @@
   const goalCommands = {
     get_goals: () => goalsReply(),
     save_goal: ({ goal }) => {
+      goal.key_results.forEach((kr, i) => { kr.id = kr.id || "k" + Date.now() + i; });
       const old = goalList.find((g) => g.id === goal.id);
       const id = goal.id || "g" + Date.now();
-      if (old) Object.assign(old, goal); else goalList.push({ ...goal, id, checkins: [], state: "active" });
+      if (old) Object.assign(old, goal); else goalList.push({ ...goal, id, checkins: [], state: "active", closing: null });
       return { ...goalsReply(), saved_id: id };
     },
-    check_in_goal: ({ id, note, value }) => { goalList.find((g) => g.id === id).checkins.push({ date: day(0), by_assistant: false, note, next_step: "", value }); return goalsReply(); },
-    set_goal_step: ({ id, index, done }) => { goalList.find((g) => g.id === id).milestones[index].done_on = done ? day(0) : null; return goalsReply(); },
-    set_goal_state: ({ id, value }) => { goalList.find((g) => g.id === id).state = value; return goalsReply(); },
+    check_in_goal: ({ id, entry }) => { goalList.find((g) => g.id === id).checkins.push({ ...entry, date: day(0), by_assistant: false }); return goalsReply(); },
+    set_initiative: ({ id, index, done }) => { goalList.find((g) => g.id === id).initiatives[index].done_on = done ? day(0) : null; return goalsReply(); },
+    close_goal: ({ id, value, learned }) => {
+      const goal = goalList.find((g) => g.id === id);
+      const values = Object.fromEntries(assessGoal(goal).key_results.map((k) => [k.id, k.current]));
+      Object.assign(goal, { state: value, closing: { date: day(0), learned, values } });
+      return goalsReply();
+    },
+    reopen_goal: ({ id }) => { Object.assign(goalList.find((g) => g.id === id), { state: "active", closing: null }); return goalsReply(); },
     delete_goal: ({ id }) => { goalList.splice(goalList.findIndex((g) => g.id === id), 1); return goalsReply(); },
     link_repo: ({ client }) => {
       const name = client.toLowerCase().replaceAll(" ", "-");

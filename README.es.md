@@ -28,7 +28,7 @@ nombre de este repositorio, de los crates y de la herramienta de terminal.
 | **App de escritorio** (`zman-app`) | Registra en segundo plano, vive en la bandeja del sistema, inicia con el sistema, muestra el dashboard, bloquea los sitios que distraen y conecta asistentes de IA |
 | **CLI** (`zman`) | `today`, `week`, `apps`, `export`, `watch`, `status`, `sync` |
 | **Daemon** (`zman-daemon`) | Solo el tracker, para quien no quiera la app |
-| **Servidor MCP local** (`zman-mcp`, o `zman-app --mcp`) | Herramientas para Claude y otros asistentes en esta computadora: reportes, cobros y objetivos de tus clientes, y sesiones de foco si lo permitís |
+| **Servidor MCP local** (`zman-mcp`, o `zman-app --mcp`) | Herramientas para Claude y otros asistentes en esta computadora: reportes, cobros y OKR de tus clientes, y sesiones de foco si lo permitís |
 | **Extensión de navegador** (`extension/`) | Suma el sitio de la pestaña activa a tu registro, y bloquea los sitios que zman le indica |
 | **Servidor de sync** (`zman-server`) | Junta todos tus dispositivos; MCP remoto con inicio de sesión para ChatGPT y Claude en la web |
 | **App Android** (`android/`) | Suma el uso de apps de tu teléfono |
@@ -45,7 +45,7 @@ nombre de este repositorio, de los crates y de la herramienta de terminal.
   conectás un repositorio de git a un cliente, un asistente en esta
   computadora también puede leer las fechas y los títulos de sus commits,
   nunca el código.
-- Un asistente en esta computadora puede anotar cobros y objetivos de tus
+- Un asistente en esta computadora puede anotar cobros y OKR de tus
   clientes. Iniciar o terminar una sesión de foco, solo después de que lo
   actives.
 - Nada sale de tu computadora salvo que inicies sesión en un servidor de sync,
@@ -118,32 +118,40 @@ diálogo de Foco. Ahí *"bloqueame las distracciones por una hora"* funciona
 directo.
 
 Para los clientes, en tu propia computadora: `time_by_client`,
-`record_payment`, y las de [objetivos](#objetivos-por-cliente): `list_goals`,
-`goal_evidence`, `set_goal` y `review_goal`.
+`record_payment`, y las de [OKR](#okr-por-cliente): `list_okrs`, `okr_evidence`,
+`set_okr`, `check_in_okr` y `close_okr`.
 
-## Objetivos por cliente
+## OKR por cliente
 
-Poné un objetivo ambicioso para un cliente, con un número y una fecha, y mirá
-todos los días si estás llegando.
+Elegí un objetivo ambicioso para un cliente y los números que probarían que
+llegaste, y mirá todos los días si venís en ritmo.
 
-- **Se mide por resultados.** Lo que te paga el cliente, lo que ganás por
-  hora y las horas que le ponés se miden solos. Cualquier otro número
-  (ventas, usuarios) lo vas anotando. Sin número, el avance es la proporción
-  de pasos hechos.
-- **En ritmo o no.** La barra marca dónde deberías estar hoy, y la app dice
-  cuándo llegarías al ritmo actual.
-- **Apuntar alto.** Mientras escribís el objetivo, la app te muestra lo que
-  dio ese cliente en los últimos 90 días y te ofrece una meta muy por encima.
-- **Repositorios.** Conectá las carpetas de los repositorios de git del
-  cliente: el objetivo muestra los commits desde que empezó. Son evidencia de
-  movimiento; nunca cuentan como avance.
-- **Pedile a tu asistente** que te proponga un objetivo, o que lea los
-  commits y te diga con honestidad si el trabajo lleva ahí. La revisión queda
-  guardada en el objetivo.
+- **Objetivo y resultados clave.** El objetivo dice a dónde ir, en palabras.
+  De uno a cinco resultados clave lo dicen en números: lo que te paga el
+  cliente y lo que ganás por hora se miden solos; cualquier otro número
+  (ventas, usuarios) lo anotás en los check-ins.
+- **Puntaje de 0 a 1.** Cada resultado clave tiene el suyo y el del objetivo es
+  el promedio. Un objetivo *aspiracional* es un éxito desde 0,7; uno
+  *comprometido* tiene que llegar a 1.
+- **Ciclo trimestral, check-in semanal.** Los números, tu confianza del 1 al 10
+  y la prioridad de la semana que viene. La app dice en cuánto debería estar
+  hoy y en cuánto terminaría el ciclo a este ritmo, y los lunes te avisa qué
+  viene atrasado o espera su check-in.
+- **Apuntar alto.** Mientras escribís un resultado clave, la app te muestra lo
+  que dio ese cliente en los últimos 90 días y te ofrece una meta muy por
+  encima.
+- **Iniciativas y repositorios.** El trabajo que apostás a que mueva los
+  números, y los commits de los repositorios de git del cliente durante el
+  ciclo. Son evidencia de movimiento; nunca suman puntaje.
+- **Evaluarlo.** Al final del ciclo el puntaje queda fijo y anotás qué
+  aprendiste.
+- **Pedile a tu asistente** que te proponga un OKR, o que haga el check-in con
+  vos: lee los commits y te dice con honestidad si el trabajo mueve los
+  resultados clave.
 
-Los objetivos y los repositorios quedan en esta computadora: no se
-sincronizan, así que un asistente conectado por un servidor de sync no los
-ve. Para leer repositorios hace falta tener `git` instalado.
+Los OKR y los repositorios quedan en esta computadora: no se sincronizan, así
+que un asistente conectado por un servidor de sync no los ve. Para leer
+repositorios hace falta tener `git` instalado.
 
 ## Foco y bloqueo
 

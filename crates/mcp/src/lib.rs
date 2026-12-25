@@ -1,5 +1,5 @@
 //! A Model Context Protocol server over zman data. It reports; on the user's
-//! own computer it can also save payments and goals, and start and stop focus
+//! own computer it can also save payments and OKRs, and start and stop focus
 //! sessions when the user has allowed it.
 //!
 //! The protocol layer here is transport-agnostic: [`Server::handle`] takes
@@ -60,10 +60,11 @@ spent their time on their devices: totals per category, app and website, a produ
 from 0 to 100, and focus blocks. All data is aggregated; window titles are never exposed. \
 When time_by_client is offered, use it for questions about clients: hours per client, what each \
 paid and the real rate per hour; record_payment saves a payment the user tells you about. \
-When list_goals is offered, the user keeps ambitious goals for each client there: use it when they ask \
-how a client is going or what to work on, goal_evidence to judge one against the commits of its \
-repositories, set_goal to write one down with them and review_goal to save where it stands. Be candid: \
-activity is not progress. \
+When list_okrs is offered, the user keeps ambitious OKRs for each client there: use it when they ask \
+how a client is going or what to work on, okr_evidence to judge one against the commits of its \
+repositories, set_okr to write one with them, check_in_okr for the weekly check-in and close_okr to grade \
+it at the end of the cycle. Follow the method: few objectives, key results that are outcomes with a \
+number, 0.7 is a success for an aspirational one. Be candid: activity is not progress. \
 When start_focus is offered, use it to block distracting websites for a while if the user asks to focus. \
 Dates are YYYY-MM-DD in the user's time zone and ranges are inclusive.";
 
@@ -386,47 +387,65 @@ mod tests {
     }
 
     #[test]
-    fn goals_are_set_judged_and_reviewed() {
+    fn okrs_are_set_checked_in_and_graded() {
         let store = store();
         let acme = zman_core::Client { name: "Acme".into(), keywords: vec!["acme".into()], ..Default::default() };
         zman_core::Settings { clients: vec![acme], ..Default::default() }.save(&store).unwrap();
         let server = Server { goals: Some(&store), ..server(&store) };
-        let due = zman_core::period::add_days(zman_core::period::today(&TimeZone::UTC), 90).unwrap().to_string();
+        let today = zman_core::period::today(&TimeZone::UTC);
+        let due = zman_core::period::add_days(today, 90).unwrap().to_string();
+        let start = today.to_string();
+        let sales = json!({"kind": "manual", "title": "Orders", "unit": "sales", "from": 100, "target": 200});
 
-        let (message, failed) = call(&server, "set_goal", json!({"client": "Nobody", "title": "x", "due": due}));
+        let (message, failed) = call(&server, "set_okr", json!({"client": "Nobody", "objective": "x", "start": start, "due": due}));
         assert!(failed && message.as_str().unwrap().contains("Clients: Acme"));
-        assert!(call(&server, "set_goal", json!({"client": "acme", "title": "No date"})).1);
+        assert!(call(&server, "set_okr", json!({"client": "acme", "objective": "No dates", "key_results": [sales]})).1);
+        assert!(call(&server, "set_okr", json!({"client": "acme", "objective": "No key results", "start": start, "due": due})).1);
 
-        let (goal, failed) = call(&server, "set_goal", json!({
-            "client": "acme", "title": "Double the sales", "due": due,
-            "measure": {"kind": "manual", "unit": "sales", "from": 100, "target": 200},
-            "milestones": ["New checkout", "Campaign"],
+        let (okr, failed) = call(&server, "set_okr", json!({
+            "client": "acme", "objective": "The store sells on its own", "start": start, "due": due,
+            "key_results": [sales, {"kind": "paid", "unit": "usd", "target": 1000}],
+            "initiatives": ["New checkout", "Campaign"],
         }));
-        assert!(!failed, "{goal}");
-        assert_eq!(goal["client"], "Acme");
-        let id = goal["goal_id"].clone();
+        assert!(!failed, "{okr}");
+        assert_eq!((&okr["client"], &okr["ambition"], &okr["success_from"]), (&json!("Acme"), &json!("aspirational"), &json!(0.7)));
+        let (id, kr) = (okr["okr_id"].clone(), okr["key_results"][0]["id"].clone());
 
-        // A step that does not exist: nothing is saved, not even the note.
-        assert!(call(&server, "review_goal", json!({"goal_id": id, "note": "n", "milestones_done": [0, 7]})).1);
-        let (goal, failed) =
-            call(&server, "review_goal", json!({"goal_id": id, "note": "Checkout is live", "value": 150, "milestones_done": [0]}));
-        assert!(!failed, "{goal}");
-        assert_eq!(goal["progress_percent"], 50);
-        assert_eq!(goal["check_ins"].as_array().unwrap().len(), 1);
-        assert_eq!(goal["check_ins"][0]["by_assistant"], true);
+        // An initiative that does not exist: nothing is saved, not even the note.
+        assert!(call(&server, "check_in_okr", json!({"okr_id": id, "note": "n", "initiatives_done": [0, 7]})).1);
+        assert!(call(&server, "check_in_okr", json!({"okr_id": id, "note": "n", "key_results": [{"id": kr, "confidence": 300}]})).1);
+        let (okr, failed) = call(&server, "check_in_okr", json!({
+            "okr_id": id, "note": "Checkout is live", "initiatives_done": [0],
+            "key_results": [{"id": kr, "value": 150, "confidence": 6}],
+        }));
+        assert!(!failed, "{okr}");
+        // Half of one key result out of two.
+        assert_eq!((&okr["score"], &okr["key_results"][0]["score"]), (&json!(0.25), &json!(0.5)));
+        assert_eq!(okr["key_results"][0]["confidence"], 6);
+        assert_eq!(okr["check_ins"].as_array().unwrap().len(), 1);
+        assert_eq!(okr["check_ins"][0]["by_assistant"], true);
 
-        // Changing one field leaves the rest alone.
-        let (goal, _) = call(&server, "set_goal", json!({"goal_id": id, "milestones": ["New checkout", "Ads"]}));
-        assert_eq!(goal["title"], "Double the sales");
-        assert!(goal["milestones"][0]["done_on"].is_string() && goal["milestones"][1]["done_on"].is_null());
-        assert_eq!(goal["check_ins"].as_array().unwrap().len(), 1);
+        // Changing one field leaves the rest alone, and a key result sent
+        // with its id keeps its history.
+        let (okr, _) = call(&server, "set_okr", json!({
+            "okr_id": id, "initiatives": ["New checkout", "Ads"], "key_results": [{"id": kr, "kind": "manual", "target": 300}],
+        }));
+        assert_eq!(okr["objective"], "The store sells on its own");
+        assert!(okr["initiatives"][0]["done_on"].is_string() && okr["initiatives"][1]["done_on"].is_null());
+        assert_eq!((&okr["key_results"][0]["title"], &okr["score"]), (&json!("Orders"), &json!(0.25)));
 
-        let (list, _) = call(&server, "list_goals", json!({"client": "ACME"}));
-        assert_eq!(list["goals"].as_array().unwrap().len(), 1);
+        let (list, _) = call(&server, "list_okrs", json!({"client": "ACME"}));
+        assert_eq!(list["okrs"].as_array().unwrap().len(), 1);
         assert_eq!(list["clients"][0]["name"], "Acme");
-        // The remote server has no goals.
+
+        let (okr, failed) = call(&server, "close_okr", json!({"okr_id": id, "learned": "Start with the ads"}));
+        assert!(!failed, "{okr}");
+        assert_eq!((&okr["state"], &okr["learned"]), (&json!("done"), &json!("Start with the ads")));
+        assert!(call(&server, "check_in_okr", json!({"okr_id": id, "note": "late"})).1);
+        assert!(call(&server, "list_okrs", json!({})).0["okrs"].as_array().unwrap().is_empty());
+        // The remote server has no OKRs.
         let reply = self::server(&store)
-            .handle(&json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "list_goals"}}))
+            .handle(&json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "list_okrs"}}))
             .unwrap();
         assert_eq!(reply["error"]["code"], -32602);
     }

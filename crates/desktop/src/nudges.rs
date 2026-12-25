@@ -1,6 +1,6 @@
 //! Desktop notifications: a focus session that ended, the daily goal
 //! reached, a long stretch of distraction, and the weekly recap, with the
-//! goals of clients that are falling behind.
+//! OKRs that need something.
 
 use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
@@ -73,27 +73,29 @@ fn recap_note(last: &Summary, before: &Summary, lang: Lang) -> Option<Note> {
     Some((lang.pick("Your week in Tu Hora Vale", "Tu semana en Tu Hora Vale").to_string(), body))
 }
 
-/// Once a week, the goals that need attention. Quiet when all go well.
-fn goals_note(goals: &[GoalView], lang: Lang) -> Option<Note> {
-    let active = goals.iter().filter(|g| g.goal.state == State::Active).count();
-    let late: Vec<String> = goals
-        .iter()
-        .filter(|g| g.goal.state == State::Active)
-        .filter(|g| matches!(g.assessment.status, Status::Behind | Status::AtRisk | Status::Overdue))
-        .map(|g| format!("{} ({})", g.goal.title, g.goal.client))
-        .collect();
-    if late.is_empty() {
-        return None;
-    }
-    let names = late.iter().take(3).cloned().collect::<Vec<_>>().join(", ");
-    let count = late.len();
-    Some((
-        lang.pick("Goals that need a push", "Objetivos que necesitan un empujón").to_string(),
-        match lang {
-            Lang::En => format!("{count} of {active} are behind: {names}."),
-            Lang::Es => format!("{count} de {active} vienen atrasados: {names}."),
-        },
-    ))
+/// Once a week, on the first check of the week: the OKRs to grade, the ones
+/// falling behind and the ones waiting for their check-in.
+fn okr_note(goals: &[GoalView], lang: Lang) -> Option<Note> {
+    let names = |wanted: &dyn Fn(&GoalView) -> bool| {
+        let all: Vec<String> = goals
+            .iter()
+            .filter(|g| g.goal.state == State::Active && wanted(g))
+            .map(|g| format!("{} ({})", g.goal.title, g.goal.client))
+            .collect();
+        let more = if all.len() > 3 { ", …" } else { "" };
+        (!all.is_empty()).then(|| all.iter().take(3).cloned().collect::<Vec<_>>().join(", ") + more)
+    };
+    let ended = |g: &GoalView| g.assessment.days_left < 0;
+    let late = |g: &GoalView| !ended(g) && matches!(g.assessment.status, Status::Behind | Status::AtRisk);
+    let lines: Vec<String> = [
+        (names(&ended), "The cycle ended, grade it", "Terminó el ciclo, evaluá"),
+        (names(&late), "Falling behind", "Vienen atrasados"),
+        (names(&|g| g.assessment.check_in_due && !late(g)), "Time for the check-in", "Toca check-in"),
+    ]
+    .into_iter()
+    .filter_map(|(names, en, es)| names.map(|names| format!("{}: {names}.", lang.pick(en, es))))
+    .collect();
+    (!lines.is_empty()).then(|| (lang.pick("Your OKRs this week", "Tus OKR esta semana").to_string(), lines.join("\n")))
 }
 
 struct Checker {
@@ -152,7 +154,7 @@ impl Checker {
             let before = summary(period::days_range(period::add_days(monday, -14)?, 7, &tz)?, &categories)?;
             notes.extend(recap_note(&last, &before, lang));
             match goal::overview(&store, now, &tz) {
-                Ok(view) => notes.extend(goals_note(&view.goals, lang)),
+                Ok(view) => notes.extend(okr_note(&view.goals, lang)),
                 Err(e) => eprintln!("zman: {e}"),
             }
         }
@@ -228,24 +230,33 @@ mod tests {
     }
 
     #[test]
-    fn only_late_goals_are_announced() {
-        let today = period::parse_date("2026-11-11").unwrap();
-        let view = |title: &str, done: bool, state: State| {
+    fn okrs_that_need_something_are_announced() {
+        let view = |title: &str, value: f64, state: State, today: &str| {
+            let key_result = goal::KeyResult { id: "k".into(), target: 10.0, ..Default::default() };
+            let updates = vec![goal::Update { key_result: "k".into(), value: Some(value), confidence: None }];
             let goal = goal::Goal {
                 client: "Acme".into(),
                 title: title.into(),
                 start: "2026-11-01".into(),
                 due: "2026-11-21".into(),
-                milestones: vec![goal::Milestone { title: "a".into(), done_on: done.then(|| "2026-11-02".into()) }],
+                ambition: goal::Ambition::Committed,
+                key_results: vec![key_result],
+                checkins: vec![goal::CheckIn { date: "2026-11-10".into(), updates, ..Default::default() }],
                 state,
                 ..Default::default()
             };
-            GoalView { assessment: goal.assess(None, today), goal, ms: 0, activity: None, commits: Vec::new() }
+            let assessment = goal.assess(None, period::parse_date(today).unwrap());
+            GoalView { assessment, goal, ms: 0, activity: None, commits: Vec::new() }
         };
-        let fine = view("Fine", true, State::Active);
-        assert!(goals_note(&[fine.clone(), view("Left", false, State::Dropped)], Lang::Es).is_none());
-        let note = goals_note(&[fine, view("Lanzar", false, State::Active)], Lang::Es).unwrap();
-        assert_eq!(note.1, "1 de 2 vienen atrasados: Lanzar (Acme).");
+        let fine = view("Fine", 9.0, State::Active, "2026-11-11");
+        assert!(okr_note(&[fine.clone(), view("Left", 0.0, State::Dropped, "2026-11-11")], Lang::Es).is_none());
+        let late = view("Lanzar", 1.0, State::Active, "2026-11-11");
+        let ended = view("Vender", 1.0, State::Active, "2026-11-25");
+        let quiet = view("Crecer", 9.0, State::Active, "2026-11-18");
+        assert_eq!(
+            okr_note(&[fine, late, ended, quiet], Lang::Es).unwrap().1,
+            "Terminó el ciclo, evaluá: Vender (Acme).\nVienen atrasados: Lanzar (Acme).\nToca check-in: Crecer (Acme)."
+        );
     }
 
     #[test]

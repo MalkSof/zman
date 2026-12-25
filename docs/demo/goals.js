@@ -1,97 +1,150 @@
-// Goals per client: the card of the dashboard and its dialog. Loaded after
+// OKRs per client: the card of the dashboard and its dialog. Loaded after
 // app.js, whose helpers it uses ($, esc, t, TEXT, state, invoke...).
 
 Object.assign(TEXT.en, {
-  goalsTitle: "Client goals", goalNew: "New goal",
-  goalsEmpty: "Set an ambitious goal for a client, with a number and a date. Tu Hora Vale compares where you are with where you should be by today, and reads the commits of the project's repository to show what is moving.",
-  goalsNeedClient: "Goals belong to a client. Add your clients first.",
-  goalStatus: { reached: "Reached", on_track: "On track", behind: "Behind", at_risk: "At risk", overdue: "Overdue", unmeasured: "Not measured" },
-  goalState: { done: "Done", dropped: "Dropped" },
-  daysLeft: (n) => (n > 1 ? `${n} days left` : n === 1 ? "1 day left" : n === 0 ? "due today" : `${-n} ${n === -1 ? "day" : "days"} late`),
-  projected: (date) => `at this pace you get there on ${date}`,
-  noPace: "nothing has moved it yet",
-  timeGone: (p) => `${p}% of the time gone`,
-  stepsDone: (a, b) => `${a} of ${b} steps`,
+  goalsTitle: "Client OKRs", goalNew: "New OKR",
+  goalsEmpty: "Choose one ambitious objective for a client and the two or three numbers that would prove you got there. Every week you check in; Tu Hora Vale tells you whether you are on pace, and shows the commits of the project's repository next to the results.",
+  goalsNeedClient: "OKRs belong to a client. Add your clients first.",
+  goalsTooMany: (n) => `${n} open objectives. The method works with few: three to five at most, or none gets your focus.`,
+  goalStatus: { not_started: "Not started", reached: "Achieved", on_track: "On track", behind: "Behind", at_risk: "At risk", missed: "Not achieved" },
+  goalState: { done: "Graded", dropped: "Dropped" },
+  ambitions: { aspirational: "Aspirational", committed: "Committed" },
+  ambitionNotes: { aspirational: "A stretch: you do not know yet how to get there. 0.7 is already a success; if 1 is certain, aim higher.", committed: "A promise: it has to reach 1." },
+  quarter: (q, year) => `Q${q} ${year}`,
+  startsOn: (date) => `starts on ${date}`,
+  daysLeft: (n) => (n > 1 ? `${n} days left` : n === 1 ? "1 day left" : n === 0 ? "ends today" : "the cycle ended"),
+  projected: (score) => `at this pace it ends at ${score}`,
+  shouldBe: (score) => `today it should be at ${score}`,
+  successFrom: (score) => `success from ${score}`,
+  timeGone: (p) => `${p}% of the cycle gone`,
+  checkInDue: "Check-in due", gradeDue: "Time to grade it",
   commitsWeek: (n) => (n === 1 ? "1 commit this week" : `${n} commits this week`),
   lastCommit: (days) => (days <= 0 ? "last one today" : days === 1 ? "last one yesterday" : `last one ${days} days ago`),
-  noCommits: "no commits since it started", noRepo: "no repository linked",
+  commitsCycle: (n) => (n === 1 ? "1 commit in the cycle" : `${n} commits in the cycle`),
+  noCommits: "no commits in this cycle", noRepo: "no repository linked",
   closedGoals: (n) => `Closed (${n})`,
-  goalField: "What do you want to reach?", goalFieldHint: "Double the online sales",
-  goalOutcome: "What will be true when you get there?", goalOutcomeHint: "The store sells on its own and the client renews for a year",
-  goalStart: "Counted from", goalDue: "Reach it by",
-  goalMeasure: "How is it measured?",
-  measureKinds: { paid: "Money this client pays me", rate: "What I earn per hour with this client", hours: "Hours worked for this client", manual: "Another number (sales, users…)", none: "Only by steps" },
-  currency: "Currency", unit: "What is counted", unitHint: "sales per month", from: "Today it is", target: "Target",
-  baselineBuild: (now, days, pace) => `Last ${days} days: ${now}. At that pace you would reach ${pace} by the date.`,
+  goalField: "Objective: where do you want to go?", goalFieldHint: "The store sells on its own",
+  goalFieldNote: "In words, inspiring and without numbers. The numbers go below.",
+  goalWhy: "Why does it matter now?", goalWhyHint: "If the store grows, the client renews for a year",
+  goalCycle: "Cycle", customCycle: "Other dates", goalStart: "From", goalDue: "To", ambition: "Kind of objective",
+  krTitle: "Key results", krNote: "Two to five numbers that prove you got there. Results, not tasks: if you can do it and nothing changes, it is an initiative.",
+  krAdd: "Add a key result", krName: "What is achieved?", krNameHint: "Orders per month", krKind: "How is it measured?",
+  krKinds: { manual: "A number I report (sales, users…)", paid: "Money this client pays me", rate: "What I earn per hour with this client" },
+  krAuto: { paid: "Paid by the client", rate: "Earned per hour" },
+  currency: "Currency", unit: "Unit", unitHint: "orders", from: "Today", target: "Target",
+  targetLow: "The target must be more than where it is today",
+  baselineBuild: (now, days, pace) => `Last ${days} days: ${now}. At that pace the cycle ends at ${pace}.`,
   baselineRate: (now, days) => `Last ${days} days: ${now} per hour.`,
   baselineNone: (days) => `Nothing recorded for this client in the last ${days} days.`,
   aimHigh: (value) => `Aim high: ${value}`,
-  goalSteps: "Steps, one per line", goalStepsHint: "New checkout live\nFirst campaign\n100 orders",
-  goalSave: "Save goal", goalEdit: "Edit", cancel: "Cancel",
-  stepsTitle: "Steps", checkinsTitle: "How it is going",
-  checkinHint: "What moved, what did not?", checkinValue: "Number today", checkinSave: "Save",
-  byAssistant: "assistant", nextStep: "Next step",
+  goalSteps: "Initiatives, one per line", goalStepsNote: "The work you bet on to move those numbers. It does not add to the score.", goalStepsHint: "New checkout\nWin back abandoned carts\nFirst campaign",
+  goalSave: "Save OKR", goalEdit: "Edit", cancel: "Cancel",
+  stepsTitle: "Initiatives", checkinsTitle: "Weekly check-in",
+  confidence: "Confidence", confidenceHint: "How sure are you of reaching it, from 1 to 10?",
+  checkinHint: "What moved the numbers and what did not?", nextHint: "Priority for the next week", checkinValue: "Today", checkinSave: "Save check-in",
+  byAssistant: "assistant", nextStep: "Priority",
+  advice: {
+    number_in_objective: "The objective has a number in it. Move it to a key result and leave the objective in words.",
+    few_key_results: "It has a single key result. Add another that keeps the first one honest, for example quality next to quantity.",
+    too_easy: "You got to 1 well before the end: the target was low. Raise it.",
+    low_confidence: "There is a key result with little confidence. Change the plan or talk to the client now, not at the end of the cycle.",
+    grade_it: "The cycle ended. Grade it and write down what you learned before setting the next one.",
+  },
   reposTitle: (client) => `Repositories of ${client}`,
-  reposNote: "Only the dates and titles of commits are read, on this computer. If you connect an AI assistant, it can read them too, to tell you whether the work leads to the goal.",
+  reposNote: "Only the dates and titles of commits are read, on this computer. They are evidence of work and never add to the score. If you connect an AI assistant, it can read them too, to tell you whether the work moves the key results.",
   repoLink: "Link a folder…", askTitle: "Ask your assistant",
-  askText: (title, client) => `Review my goal "${title}" (${client}) in Tu Hora Vale: read its evidence and the commits, tell me honestly whether we are getting to what I am after and what would move it most, and save the review.`,
-  markDone: "Mark as reached", drop: "Drop it", reopen: "Open again", del: "Delete", delSure: "Delete for good?",
+  askText: (title, client) => `Let's do the check-in of my OKR "${title}" (${client}) in Tu Hora Vale: read the evidence and the commits, ask me for the numbers and the confidence you are missing, tell me honestly whether the work is moving the key results and what the priority is for next week, and save it.`,
+  gradeOpen: "Grade and close", gradeTitle: "Grade the cycle", gradeScore: (score, success) => `It ends at ${score}; success was from ${success}. The score is frozen.`,
+  learned: "What did you learn? What will you do differently in the next cycle?", learnedTitle: "What you learned",
+  gradeSave: (score) => `Close with ${score}`, drop: "Drop it", reopen: "Open again", del: "Delete", delSure: "Delete for good?",
 });
 Object.assign(TEXT.es, {
-  goalsTitle: "Objetivos por cliente", goalNew: "Nuevo objetivo",
-  goalsEmpty: "Poné un objetivo ambicioso para un cliente, con un número y una fecha. Tu Hora Vale compara dónde estás con dónde deberías estar hoy, y lee los commits del repositorio del proyecto para mostrarte qué se está moviendo.",
-  goalsNeedClient: "Los objetivos son de un cliente. Primero agregá tus clientes.",
-  goalStatus: { reached: "Cumplido", on_track: "En ritmo", behind: "Atrasado", at_risk: "En riesgo", overdue: "Vencido", unmeasured: "Sin medir" },
-  goalState: { done: "Cumplido", dropped: "Abandonado" },
-  daysLeft: (n) => (n > 1 ? `faltan ${n} días` : n === 1 ? "falta 1 día" : n === 0 ? "vence hoy" : `venció hace ${-n} ${n === -1 ? "día" : "días"}`),
-  projected: (date) => `a este ritmo llegás el ${date}`,
-  noPace: "todavía nada lo movió",
-  timeGone: (p) => `pasó el ${p}% del tiempo`,
-  stepsDone: (a, b) => `${a} de ${b} pasos`,
+  goalsTitle: "OKR por cliente", goalNew: "Nuevo OKR",
+  goalsEmpty: "Elegí un objetivo ambicioso para un cliente y los dos o tres números que probarían que llegaste. Todas las semanas hacés un check-in; Tu Hora Vale te dice si venís en ritmo y te muestra los commits del repositorio del proyecto al lado de los resultados.",
+  goalsNeedClient: "Los OKR son de un cliente. Primero agregá tus clientes.",
+  goalsTooMany: (n) => `Tenés ${n} objetivos abiertos. El método funciona con pocos: de tres a cinco como mucho, o ninguno tiene tu foco.`,
+  goalStatus: { not_started: "Sin empezar", reached: "Logrado", on_track: "En ritmo", behind: "Atrasado", at_risk: "En riesgo", missed: "No logrado" },
+  goalState: { done: "Evaluado", dropped: "Abandonado" },
+  ambitions: { aspirational: "Aspiracional", committed: "Comprometido" },
+  ambitionNotes: { aspirational: "Un salto: todavía no sabés cómo llegar. Con 0,7 ya es un éxito; si el 1 es seguro, apuntá más alto.", committed: "Una promesa: tiene que llegar a 1." },
+  quarter: (q, year) => `T${q} ${year}`,
+  startsOn: (date) => `empieza el ${date}`,
+  daysLeft: (n) => (n > 1 ? `faltan ${n} días` : n === 1 ? "falta 1 día" : n === 0 ? "termina hoy" : "terminó el ciclo"),
+  projected: (score) => `a este ritmo termina en ${score}`,
+  shouldBe: (score) => `hoy debería estar en ${score}`,
+  successFrom: (score) => `éxito desde ${score}`,
+  timeGone: (p) => `pasó el ${p}% del ciclo`,
+  checkInDue: "Toca check-in", gradeDue: "Toca evaluarlo",
   commitsWeek: (n) => (n === 1 ? "1 commit esta semana" : `${n} commits esta semana`),
   lastCommit: (days) => (days <= 0 ? "el último hoy" : days === 1 ? "el último ayer" : `el último hace ${days} días`),
-  noCommits: "sin commits desde que empezó", noRepo: "sin repositorio conectado",
+  commitsCycle: (n) => (n === 1 ? "1 commit en el ciclo" : `${n} commits en el ciclo`),
+  noCommits: "sin commits en este ciclo", noRepo: "sin repositorio conectado",
   closedGoals: (n) => `Cerrados (${n})`,
-  goalField: "¿Qué querés lograr?", goalFieldHint: "Duplicar las ventas online",
-  goalOutcome: "¿Qué va a ser verdad cuando llegues?", goalOutcomeHint: "La tienda vende sola y el cliente renueva por un año",
-  goalStart: "Se cuenta desde", goalDue: "Lograrlo para el",
-  goalMeasure: "¿Cómo se mide?",
-  measureKinds: { paid: "Lo que me paga este cliente", rate: "Lo que gano por hora con este cliente", hours: "Horas trabajadas para este cliente", manual: "Otro número (ventas, usuarios…)", none: "Solo por pasos" },
-  currency: "Moneda", unit: "Qué se cuenta", unitHint: "ventas por mes", from: "Hoy está en", target: "Meta",
-  baselineBuild: (now, days, pace) => `Últimos ${days} días: ${now}. A ese ritmo llegarías a ${pace} para esa fecha.`,
+  goalField: "Objetivo: ¿a dónde querés llegar?", goalFieldHint: "La tienda vende sola",
+  goalFieldNote: "En palabras, que entusiasme y sin números. Los números van abajo.",
+  goalWhy: "¿Por qué importa ahora?", goalWhyHint: "Si la tienda crece, el cliente renueva por un año",
+  goalCycle: "Ciclo", customCycle: "Otras fechas", goalStart: "Desde", goalDue: "Hasta", ambition: "Tipo de objetivo",
+  krTitle: "Resultados clave", krNote: "De dos a cinco números que prueban que llegaste. Resultados, no tareas: si lo podés hacer y no cambia nada, es una iniciativa.",
+  krAdd: "Agregar un resultado clave", krName: "¿Qué se logra?", krNameHint: "Pedidos por mes", krKind: "¿Cómo se mide?",
+  krKinds: { manual: "Un número que anoto yo (ventas, usuarios…)", paid: "Lo que me paga este cliente", rate: "Lo que gano por hora con este cliente" },
+  krAuto: { paid: "Cobrado al cliente", rate: "Ganado por hora" },
+  currency: "Moneda", unit: "Unidad", unitHint: "pedidos", from: "Hoy", target: "Meta",
+  targetLow: "La meta tiene que ser mayor que lo de hoy",
+  baselineBuild: (now, days, pace) => `Últimos ${days} días: ${now}. A ese ritmo el ciclo termina en ${pace}.`,
   baselineRate: (now, days) => `Últimos ${days} días: ${now} por hora.`,
   baselineNone: (days) => `No hay nada registrado de este cliente en los últimos ${days} días.`,
   aimHigh: (value) => `Apuntar alto: ${value}`,
-  goalSteps: "Pasos, uno por línea", goalStepsHint: "Checkout nuevo en producción\nPrimera campaña\n100 pedidos",
-  goalSave: "Guardar objetivo", goalEdit: "Editar", cancel: "Cancelar",
-  stepsTitle: "Pasos", checkinsTitle: "Cómo viene",
-  checkinHint: "¿Qué avanzó y qué no?", checkinValue: "Número de hoy", checkinSave: "Anotar",
-  byAssistant: "asistente", nextStep: "Próximo paso",
+  goalSteps: "Iniciativas, una por línea", goalStepsNote: "El trabajo que apostás a que mueva esos números. No suma puntaje.", goalStepsHint: "Checkout nuevo\nRecuperar carritos abandonados\nPrimera campaña",
+  goalSave: "Guardar OKR", goalEdit: "Editar", cancel: "Cancelar",
+  stepsTitle: "Iniciativas", checkinsTitle: "Check-in semanal",
+  confidence: "Confianza", confidenceHint: "¿Qué tan seguro es que se logre, del 1 al 10?",
+  checkinHint: "¿Qué movió los números y qué no?", nextHint: "Prioridad para la semana que viene", checkinValue: "Hoy", checkinSave: "Guardar check-in",
+  byAssistant: "asistente", nextStep: "Prioridad",
+  advice: {
+    number_in_objective: "El objetivo tiene un número adentro. Pasalo a un resultado clave y dejá el objetivo en palabras.",
+    few_key_results: "Tiene un solo resultado clave. Sumá otro que lo equilibre, por ejemplo calidad al lado de cantidad.",
+    too_easy: "Llegaste a 1 mucho antes del final: la meta era baja. Subila.",
+    low_confidence: "Hay un resultado clave con poca confianza. Cambiá el plan o hablalo con el cliente ahora, no al final del ciclo.",
+    grade_it: "Terminó el ciclo. Evaluálo y anotá qué aprendiste antes de armar el próximo.",
+  },
   reposTitle: (client) => `Repositorios de ${client}`,
-  reposNote: "Solo se leen las fechas y los títulos de los commits, en esta computadora. Si conectás un asistente de IA, también los puede leer, para decirte si el trabajo lleva al objetivo.",
+  reposNote: "Solo se leen las fechas y los títulos de los commits, en esta computadora. Son evidencia de trabajo y nunca suman puntaje. Si conectás un asistente de IA, también los puede leer, para decirte si el trabajo mueve los resultados clave.",
   repoLink: "Conectar una carpeta…", askTitle: "Preguntale a tu asistente",
-  askText: (title, client) => `Revisá mi objetivo "${title}" (${client}) en Tu Hora Vale: leé la evidencia y los commits, decime con honestidad si estamos llegando a lo que busco y qué lo movería más, y guardá la revisión.`,
-  markDone: "Marcar como cumplido", drop: "Abandonar", reopen: "Reabrir", del: "Borrar", delSure: "¿Borrar para siempre?",
+  askText: (title, client) => `Hagamos el check-in de mi OKR "${title}" (${client}) en Tu Hora Vale: leé la evidencia y los commits, pedime los números y la confianza que te falten, decime con honestidad si el trabajo está moviendo los resultados clave y cuál es la prioridad de la semana que viene, y guardalo.`,
+  gradeOpen: "Evaluar y cerrar", gradeTitle: "Evaluar el ciclo", gradeScore: (score, success) => `Termina en ${score}; el éxito era desde ${success}. El puntaje queda fijo.`,
+  learned: "¿Qué aprendiste? ¿Qué vas a hacer distinto en el próximo ciclo?", learnedTitle: "Lo que aprendiste",
+  gradeSave: (score) => `Cerrar con ${score}`, drop: "Abandonar", reopen: "Reabrir", del: "Borrar", delSure: "¿Borrar para siempre?",
 });
 
 const goalDialog = $("goal-dialog");
-// What the dialog shows: `id` of a goal (null for a new one) and whether
-// its form is open.
-const goalView = { id: null, editing: false };
+// What the dialog shows: `id` of an OKR (null for a new one), the `draft`
+// its form is editing, if open, and whether it is being graded.
+const goalView = { id: null, draft: null, grading: false };
+const MAX_KEY_RESULTS = 5;
 const DAY = 86400000;
 const GOALS_EVERY = 5 * 60000; // reading repositories is not for every refresh
 let goalsLoadedAt = 0;
 let goalsLang = "";
 
 const number = (n) => new Intl.NumberFormat(state.data.lang, { maximumFractionDigits: 1 }).format(n);
+// Down, never up: 0.699 is not the 0.70 of a success.
+const score = (n) => new Intl.NumberFormat(state.data.lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Math.floor(n * 100 + 1e-6) / 100);
 const niceDate = (day) => new Date(`${day}T12:00:00`).toLocaleDateString(state.data.lang, { day: "numeric", month: "short", year: "numeric" });
-const addDays = (day, n) => new Date(new Date(`${day}T12:00:00Z`).getTime() + n * DAY).toISOString().slice(0, 10);
+const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / DAY);
 const findGoal = () => state.goals && state.goals.goals.find((g) => g.id === goalView.id);
+const krName = (kr) => kr.title || t.krAuto[kr.kind] || "";
 
-function amount(measure, value) {
-  if (measure.kind === "paid" || measure.kind === "rate") return money([{ currency: measure.unit, amount: value }]);
-  if (measure.kind === "hours") return `${number(value)} h`;
-  return `${number(value)}${measure.unit ? ` ${measure.unit}` : ""}`;
+function amount(kr, value) {
+  if (kr.kind === "paid" || kr.kind === "rate") return money([{ currency: kr.unit, amount: value }]);
+  return `${number(value)}${kr.unit ? ` ${kr.unit}` : ""}`;
+}
+
+// "Q1 2027" for a whole quarter, its dates for anything else.
+function cycleName({ start, due }) {
+  const [year, month, day] = start.split("-").map(Number);
+  const end = new Date(Date.UTC(year, month + 2, 0)).toISOString().slice(0, 10);
+  if (day === 1 && month % 3 === 1 && due === end) return t.quarter((month + 2) / 3, year);
+  return `${niceDate(start)} – ${niceDate(due)}`;
 }
 
 async function loadGoals(force) {
@@ -107,33 +160,22 @@ async function loadGoals(force) {
 }
 
 function pill(goal) {
-  const closed = goal.state !== "active";
-  const text = closed ? t.goalState[goal.state] : t.goalStatus[goal.assessment.status];
-  return `<span class="goal-pill" data-status="${closed ? goal.state : goal.assessment.status}">${esc(text)}</span>`;
+  const dropped = goal.state === "dropped";
+  const status = dropped ? "dropped" : goal.assessment.status;
+  return `<span class="goal-pill" data-status="${status}">${esc(dropped ? t.goalState.dropped : t.goalStatus[status])}</span>`;
 }
 
-// The bar, with a mark where progress should be by today.
-function goalBar(goal) {
-  const a = goal.assessment;
-  if (a.progress === null) return "";
-  const mark = goal.state === "active" && !(goal.measure && goal.measure.kind === "rate") && a.expected > 0 && a.expected < 1
-    ? `<i style="left:${(a.expected * 100).toFixed(1)}%" title="${esc(t.timeGone(Math.round(a.expected * 100)))}"></i>` : "";
-  return `<div class="goal-bar" data-status="${a.status}"><div style="width:${(a.progress * 100).toFixed(1)}%"></div>${mark}</div>`;
-}
-
-function goalNumbers(goal) {
-  const a = goal.assessment;
-  // "131 / 200 sales": the unit of a manual number is said once.
-  if (goal.measure) return `<b>${esc(goal.measure.kind === "manual" ? number(a.current) : amount(goal.measure, a.current))}</b> / ${esc(amount(goal.measure, goal.measure.target))}`;
-  if (goal.milestones.length) return `<b>${esc(t.stepsDone(goal.milestones.filter((m) => m.done_on).length, goal.milestones.length))}</b>`;
-  return "";
+// A bar from 0 to 1, with a mark where it should be by today.
+function scoreBar(value, status, mark) {
+  const line = mark > 0 && mark < 1 ? `<i style="left:${(mark * 100).toFixed(1)}%" title="${esc(t.shouldBe(score(mark)))}"></i>` : "";
+  return `<span class="goal-bar" data-status="${status}"><span style="width:${(value * 100).toFixed(1)}%"></span>${line}</span>`;
 }
 
 function goalPace(goal) {
   const a = goal.assessment;
+  if (a.status === "not_started") return t.startsOn(niceDate(goal.start));
   const parts = [t.daysLeft(a.days_left)];
-  if (a.projected && a.status !== "overdue") parts.push(t.projected(niceDate(a.projected)));
-  else if (a.progress === 0 && a.expected >= 0.1) parts.push(t.noPace);
+  if (a.days_left >= 0 && a.projected_score !== null) parts.push(t.projected(score(a.projected_score)));
   return parts.join(" · ");
 }
 
@@ -141,34 +183,55 @@ function goalMovement(goal) {
   const r = goal.activity;
   if (!r) return t.noRepo;
   if (!r.commits) return t.noCommits;
+  if (goal.assessment.days_left < 0) return t.commitsCycle(r.commits);
   const midnight = new Date().setHours(0, 0, 0, 0);
   return `${t.commitsWeek(r.commits_last_7_days)}, ${t.lastCommit(Math.ceil((midnight - r.last_commit_ms) / DAY))}`;
 }
 
+function krLine(kr, now, mark) {
+  const value = kr.kind === "manual" ? number(now.current) : amount(kr, now.current);
+  return `<span class="kr">
+    <span class="goal-line"><span class="kr-name">${esc(krName(kr))}</span><span>${esc(value)} / ${esc(amount(kr, kr.target))}</span></span>
+    ${scoreBar(now.score, now.status, mark)}
+    <span class="goal-line muted"><b>${score(now.score)}</b>${now.confidence ? `<span title="${esc(t.confidenceHint)}">${esc(t.confidence)} ${now.confidence}/10</span>` : ""}</span>
+  </span>`;
+}
+
+function krLines(goal) {
+  const a = goal.assessment;
+  const live = goal.state === "active" && a.days_left >= 0;
+  return goal.key_results
+    .map((kr, i) => krLine(kr, a.key_results[i], live && kr.kind !== "rate" ? a.success * a.time_gone : 0))
+    .join("");
+}
+
 function goalRow(goal) {
+  const a = goal.assessment;
   const active = goal.state === "active";
+  const due = active && (a.advice.includes("grade_it") ? t.gradeDue : a.check_in_due ? t.checkInDue : "");
   return `<button class="goal" data-goal="${esc(goal.id)}">
-    <span class="goal-top"><span class="goal-name"><b>${esc(goal.title)}</b><em>${esc(goal.client)}</em></span>${pill(goal)}</span>
-    ${active ? `${goalBar(goal)}
-    <span class="goal-line"><span>${goalNumbers(goal)}</span><span>${esc(goalPace(goal))}</span></span>
-    <span class="goal-line muted"><span>${esc(goalMovement(goal))}</span></span>` : ""}
+    <span class="goal-top"><span class="goal-name"><b>${esc(goal.title)}</b><em>${esc(goal.client)} · ${esc(cycleName(goal))}</em></span><span class="goal-score">${score(a.score)}</span></span>
+    <span class="goal-line"><span>${active ? esc(goalPace(goal)) : esc(t.goalState[goal.state])}</span>${pill(goal)}</span>
+    ${active ? `<span class="krs">${krLines(goal)}</span>
+    <span class="goal-line muted"><span>${esc(goalMovement(goal))}</span>${due ? `<span class="goal-due">${esc(due)}</span>` : ""}</span>` : ""}
   </button>`;
 }
 
 function renderGoals(reply) {
   state.goals = reply;
   const active = reply.goals.filter((g) => g.state === "active");
-  const closed = reply.goals.filter((g) => g.state !== "active");
-  // What needs attention first, then what is due sooner.
-  const order = ["overdue", "at_risk", "behind", "unmeasured", "on_track", "reached"];
+  const closed = reply.goals.filter((g) => g.state !== "active").sort((a, b) => b.due.localeCompare(a.due));
+  // What needs attention first, then what ends sooner.
+  const order = ["missed", "at_risk", "behind", "on_track", "reached", "not_started"];
   active.sort((a, b) => order.indexOf(a.assessment.status) - order.indexOf(b.assessment.status) || a.due.localeCompare(b.due));
   $("goal-new").hidden = !reply.goals.length;
   const open = $("goals-body").querySelector("details")?.open;
   $("goals-body").innerHTML = reply.goals.length
-    ? `<div class="goals">${active.map(goalRow).join("")}</div>
+    ? `${active.length > 5 ? `<p class="hint goals-many">${esc(t.goalsTooMany(active.length))}</p>` : ""}
+       <div class="goals">${active.map(goalRow).join("")}</div>
        ${closed.length ? `<details class="manual"${open ? " open" : ""}><summary>${esc(t.closedGoals(closed.length))}</summary><div class="goals">${closed.map(goalRow).join("")}</div></details>` : ""}`
     : `<div class="clients-empty"><p class="hint">${esc(t.goalsEmpty)}</p><button class="primary-btn" data-new-goal>${esc(t.goalNew)}</button></div>`;
-  if (goalDialog.open && !goalView.editing) renderGoalDialog();
+  if (goalDialog.open && !goalView.draft) renderGoalDialog();
 }
 
 // ---------- Dialog ----------
@@ -176,23 +239,49 @@ function renderGoals(reply) {
 function renderGoalDialog() {
   const goal = findGoal();
   if (!goal && goalView.id) return goalDialog.close();
-  $("goal-heading").textContent = goal && !goalView.editing ? goal.title : goal ? t.goalEdit : t.goalNew;
-  $("goal-sub").textContent = goal && !goalView.editing ? goal.client : "";
-  $("goal-content").innerHTML = goalView.editing ? goalForm(goal) : goalDetail(goal);
-  if (goalView.editing) syncMeasure();
+  const { draft } = goalView;
+  $("goal-heading").textContent = !draft ? goal.title : goal ? t.goalEdit : t.goalNew;
+  $("goal-sub").textContent = !draft ? `${goal.client} · ${cycleName(goal)} · ${t.ambitions[goal.ambition]}` : "";
+  $("goal-content").innerHTML = draft ? goalForm(draft) : goalDetail(goal);
+  if (draft) syncForm();
+}
+
+function checkInForm(goal) {
+  const rows = goal.key_results
+    .map((kr, i) => {
+      const now = goal.assessment.key_results[i];
+      const options = Array.from({ length: 10 }, (_, n) => n + 1);
+      return `<div class="checkin-kr" data-id="${esc(kr.id)}"><span>${esc(krName(kr))}</span>
+        ${kr.kind === "manual" ? `<input name="value" type="number" step="any" aria-label="${esc(t.checkinValue)}" placeholder="${esc(number(now.current))}">` : `<em>${esc(amount(kr, now.current))}</em>`}
+        <select name="confidence" title="${esc(t.confidenceHint)}" aria-label="${esc(t.confidence)}"><option value="">${esc(t.confidence)}</option>${options.map((n) => `<option value="${n}" ${n === now.confidence ? "selected" : ""}>${n}/10</option>`).join("")}</select></div>`;
+    })
+    .join("");
+  return `<form id="checkin-form" class="checkin-form">${rows}
+    <input name="note" placeholder="${esc(t.checkinHint)}">
+    <div class="add-row"><input name="next" class="grow" placeholder="${esc(t.nextHint)}"><button class="ghost-btn">${esc(t.checkinSave)}</button></div></form>`;
+}
+
+function checkInEntry(goal, entry) {
+  const updates = entry.updates
+    .map((u) => {
+      const kr = goal.key_results.find((k) => k.id === u.key_result);
+      // A key result may have been removed since.
+      if (!kr) return "";
+      const parts = [u.value !== null ? amount(kr, u.value) : "", u.confidence ? `${t.confidence.toLowerCase()} ${u.confidence}/10` : ""].filter(Boolean);
+      return `<li>${esc(krName(kr))}: ${esc(parts.join(", "))}</li>`;
+    })
+    .join("");
+  return `<div class="checkin"><div class="checkin-head"><b>${esc(niceDate(entry.date))}</b>${entry.by_assistant ? `<em class="tag">${esc(t.byAssistant)}</em>` : ""}</div>
+    ${updates ? `<ul>${updates}</ul>` : ""}${entry.note ? `<p>${esc(entry.note)}</p>` : ""}${entry.next_step ? `<p><b>${esc(t.nextStep)}:</b> ${esc(entry.next_step)}</p>` : ""}</div>`;
 }
 
 function goalDetail(goal) {
-  const manual = goal.measure && goal.measure.kind === "manual";
+  const a = goal.assessment;
   const client = state.goals.clients.find((c) => c.name === goal.client);
   const active = goal.state === "active";
-  const steps = goal.milestones
-    .map((m, i) => `<label class="step${m.done_on ? " is-done" : ""}"><input type="checkbox" data-step="${i}" ${m.done_on ? "checked" : ""}><span>${esc(m.title)}</span>${m.done_on ? `<em>${esc(niceDate(m.done_on))}</em>` : ""}</label>`)
-    .join("");
-  const checkins = [...goal.checkins]
-    .reverse()
-    .map((c) => `<div class="checkin"><div class="checkin-head"><b>${esc(niceDate(c.date))}</b>${c.value !== null && goal.measure ? `<span>${esc(amount(goal.measure, c.value))}</span>` : ""}${c.by_assistant ? `<em class="tag">${esc(t.byAssistant)}</em>` : ""}</div>
-      ${c.note ? `<p>${esc(c.note)}</p>` : ""}${c.next_step ? `<p><b>${esc(t.nextStep)}:</b> ${esc(c.next_step)}</p>` : ""}</div>`)
+  const grading = active && goalView.grading;
+  const steps = goal.initiatives
+    .map((m, i) => `<label class="step${m.done_on ? " is-done" : ""}"><input type="checkbox" data-step="${i}" ${m.done_on ? "checked" : ""} ${active ? "" : "disabled"}><span>${esc(m.title)}</span>${m.done_on ? `<em>${esc(niceDate(m.done_on))}</em>` : ""}</label>`)
     .join("");
   const repos = client
     ? client.repos
@@ -202,20 +291,23 @@ function goalDetail(goal) {
   const commits = goal.recent_commits
     .map((c) => `<li><em>${esc(new Date(c.at_ms).toLocaleDateString(state.data.lang, { day: "numeric", month: "short" }))}</em>${esc(c.subject)}</li>`)
     .join("");
+  const pace = a.status === "not_started" || a.days_left < 0 ? [goalPace(goal), t.successFrom(score(a.success))]
+    : [t.timeGone(Math.round(a.time_gone * 100)), t.shouldBe(score(a.expected_score)), goalPace(goal), t.successFrom(score(a.success))];
+  const learned = goal.closing && goal.closing.learned;
   return `
-    ${goal.outcome ? `<p class="goal-outcome">${esc(goal.outcome)}</p>` : ""}
+    ${goal.why ? `<p class="goal-outcome">${esc(goal.why)}</p>` : ""}
     <div class="goal-summary">
-      <div class="goal-line"><span class="goal-big">${goalNumbers(goal)}</span>${pill(goal)}</div>
-      ${goalBar(goal)}
-      ${active ? `<p class="hint">${esc([t.timeGone(Math.round(goal.assessment.expected * 100)), goalPace(goal)].join(" · "))}</p>` : ""}
+      <div class="goal-line"><span class="goal-big"><b>${score(a.score)}</b> / 1</span>${pill(goal)}</div>
+      ${scoreBar(a.score, a.status, active && a.days_left >= 0 ? a.expected_score : 0)}
+      <p class="hint">${esc(active ? pace.join(" · ") : `${t.goalState[goal.state]} · ${niceDate(goal.closing ? goal.closing.date : goal.due)} · ${t.successFrom(score(a.success))}`)}</p>
     </div>
+    ${a.advice.map((code) => `<p class="goal-advice">${esc(t.advice[code])}</p>`).join("")}
+    ${learned ? `<section class="conn"><h3>${esc(t.learnedTitle)}</h3><p class="goal-learned">${esc(learned)}</p></section>` : ""}
+    <section class="conn"><h3>${esc(t.krTitle)}</h3><div class="krs">${krLines(goal)}</div></section>
     ${steps ? `<section class="conn"><h3>${esc(t.stepsTitle)}</h3><div class="steps-list">${steps}</div></section>` : ""}
     <section class="conn"><h3>${esc(t.checkinsTitle)}</h3>
-      ${active ? `<form class="add-row" id="checkin-form">
-        ${manual ? `<input name="value" type="number" step="any" class="checkin-value" placeholder="${esc(t.checkinValue)}">` : ""}
-        <input name="note" class="grow" placeholder="${esc(t.checkinHint)}"${manual ? "" : " required"}>
-        <button class="ghost-btn">${esc(t.checkinSave)}</button></form>` : ""}
-      ${checkins}
+      ${active ? checkInForm(goal) : ""}
+      ${[...goal.checkins].reverse().map((entry) => checkInEntry(goal, entry)).join("")}
     </section>
     <section class="conn">
       <div class="conn-head"><h3>${esc(t.reposTitle(goal.client))}</h3>${client ? `<button class="ghost-btn" data-link-repo>${esc(t.repoLink)}</button>` : ""}</div>
@@ -226,40 +318,102 @@ function goalDetail(goal) {
     </section>
     ${active ? `<section class="conn"><h3>${esc(t.askTitle)}</h3>
       <div class="copy-row"><code id="goal-ask">${esc(t.askText(goal.title, goal.client))}</code><button class="ghost-btn" data-copy-ask>${esc(t.copy)}</button></div></section>` : ""}
+    ${grading ? `<form id="grade-form" class="conn client-edit goal-form"><h3>${esc(t.gradeTitle)}</h3>
+      <p>${esc(t.gradeScore(score(a.score), score(a.success)))}</p>
+      <label class="field"><span>${esc(t.learned)}</span><textarea name="learned" rows="3"></textarea></label>
+      <div class="form-actions"><button class="primary-btn" value="done">${esc(t.gradeSave(score(a.score)))}</button><button class="ghost-btn" value="dropped">${esc(t.drop)}</button><button type="button" class="ghost-btn" data-grade="">${esc(t.cancel)}</button></div></form>` : `
     <div class="form-actions goal-actions">
       ${active
-        ? `<button class="primary-btn" data-edit>${esc(t.goalEdit)}</button><button class="ghost-btn" data-state="done">${esc(t.markDone)}</button><button class="ghost-btn" data-state="dropped">${esc(t.drop)}</button>`
-        : `<button class="primary-btn" data-state="active">${esc(t.reopen)}</button>`}
+        ? `<button class="primary-btn" data-edit>${esc(t.goalEdit)}</button><button class="ghost-btn" data-grade="1">${esc(t.gradeOpen)}</button>`
+        : `<button class="primary-btn" data-reopen>${esc(t.reopen)}</button>`}
       <button class="ghost-btn goal-delete" data-delete>${esc(t.del)}</button>
-    </div>`;
+    </div>`}`;
 }
 
-function goalForm(goal) {
-  const g = goal || { client: "", title: "", outcome: "", start: state.goals.today, due: addDays(state.goals.today, 90), measure: { kind: "paid", unit: "ARS", from: 0, target: "" }, milestones: [] };
-  const kind = g.measure ? g.measure.kind : "none";
-  // A goal may belong to a client that was deleted since: keep it listed.
-  const names = [...new Set([...state.goals.clients.map((c) => c.name), g.client].filter(Boolean))];
-  const currencies = [...new Set(["ARS", "USD", "EUR", ...(kind === "paid" || kind === "rate" ? [g.measure.unit] : [])])];
-  const field = (label, html) => `<label class="field"><span>${esc(label)}</span>${html}</label>`;
+const field = (label, html, note) => `<label class="field"><span>${esc(label)}</span>${html}${note ? `<small>${esc(note)}</small>` : ""}</label>`;
+const options = (pairs, chosen) => pairs.map(([value, label]) => `<option value="${esc(value)}" ${value === chosen ? "selected" : ""}>${esc(label)}</option>`).join("");
+const newKeyResult = () => ({ id: "", title: "", kind: "manual", unit: "", from: 0, target: "" });
+
+function newDraft() {
+  const [current, next] = state.goals.quarters;
+  // With a month left there is no quarter to work on: plan the next one.
+  const cycle = daysBetween(state.goals.today, current.due) >= 30 ? current : next;
+  return { id: "", client: "", title: "", why: "", ambition: "aspirational", ...cycle, initiatives: [], key_results: [{ ...newKeyResult(), kind: "paid", unit: "ARS" }, newKeyResult()] };
+}
+
+function krForm(kr, index, total) {
+  const auto = kr.kind !== "manual";
+  const currencies = [...new Set(["ARS", "USD", "EUR", ...(auto ? [kr.unit] : [])])].map((c) => [c, c]);
+  return `<fieldset class="kr-edit" data-kr="${esc(kr.id)}">
+    <div class="kr-head">${field(t.krKind, `<select name="kind">${options(Object.entries(t.krKinds), kr.kind)}</select>`)}
+      ${total > 1 ? `<button type="button" class="icon-btn" data-remove-kr="${index}" title="${esc(t.remove)}">${removeIcon}</button>` : ""}</div>
+    <div data-for="manual">${field(t.krName, `<input name="title" maxlength="120" value="${esc(kr.title)}" placeholder="${esc(t.krNameHint)}">`)}</div>
+    <div class="measure-fields">
+      <span data-for="paid rate">${field(t.currency, `<select name="currency">${options(currencies, auto ? kr.unit : "ARS")}</select>`)}</span>
+      <span data-for="manual">${field(t.unit, `<input name="unit" value="${esc(auto ? "" : kr.unit)}" placeholder="${esc(t.unitHint)}">`)}</span>
+      <span data-for="manual rate">${field(t.from, `<input name="from" type="number" step="any" value="${esc(String(kr.from))}">`)}</span>
+      <span>${field(t.target, `<input name="target" type="number" step="any" required value="${esc(String(kr.target))}">`)}</span>
+    </div>
+    <div class="baseline"></div>
+  </fieldset>`;
+}
+
+function goalForm(g) {
+  // An OKR may belong to a client that was deleted since: keep it listed.
+  const names = [...new Set([...state.goals.clients.map((c) => c.name), g.client].filter(Boolean))].map((n) => [n, n]);
+  const key = (c) => `${c.start} ${c.due}`;
+  const cycles = state.goals.quarters.map((q) => [key(q), cycleName(q)]);
+  const known = !g.custom && cycles.some(([value]) => value === key(g));
   return `<form id="goal-form" class="client-edit goal-form">
-    ${field(t.clientCol, `<select name="client">${names.map((n) => `<option ${n === g.client ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>`)}
-    ${field(t.goalField, `<input name="title" class="name" required maxlength="120" value="${esc(g.title)}" placeholder="${esc(t.goalFieldHint)}">`)}
-    ${field(t.goalOutcome, `<input name="outcome" value="${esc(g.outcome)}" placeholder="${esc(t.goalOutcomeHint)}">`)}
+    ${field(t.clientCol, `<select name="client">${options(names, g.client)}</select>`)}
+    ${field(t.goalField, `<input name="objective" class="name" required maxlength="120" value="${esc(g.title)}" placeholder="${esc(t.goalFieldHint)}">`, t.goalFieldNote)}
+    ${field(t.goalWhy, `<input name="why" value="${esc(g.why)}" placeholder="${esc(t.goalWhyHint)}">`)}
     <div class="field-pair">
+      ${field(t.goalCycle, `<select name="cycle">${options([...cycles, ["", t.customCycle]], known ? key(g) : "")}</select>`)}
+      ${field(t.ambition, `<select name="ambition">${options(Object.entries(t.ambitions), g.ambition)}</select>`)}
+    </div>
+    <div class="field-pair" id="cycle-dates">
       ${field(t.goalStart, `<input type="date" name="start" required value="${g.start}">`)}
       ${field(t.goalDue, `<input type="date" name="due" required value="${g.due}">`)}
     </div>
-    ${field(t.goalMeasure, `<select name="kind">${Object.entries(t.measureKinds).map(([k, label]) => `<option value="${k}" ${k === kind ? "selected" : ""}>${esc(label)}</option>`).join("")}</select>`)}
-    <div class="measure-fields">
-      <span data-for="paid rate">${field(t.currency, `<select name="currency">${currencies.map((c) => `<option ${g.measure && c === g.measure.unit ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>`)}</span>
-      <span data-for="manual">${field(t.unit, `<input name="unit" value="${esc(kind === "manual" ? g.measure.unit : "")}" placeholder="${esc(t.unitHint)}">`)}</span>
-      <span data-for="manual">${field(t.from, `<input name="from" type="number" step="any" value="${kind === "manual" ? g.measure.from : 0}">`)}</span>
-      <span data-for="paid rate hours manual">${field(t.target, `<input name="target" type="number" step="any" value="${g.measure ? g.measure.target : ""}">`)}</span>
-    </div>
-    <div class="baseline" id="goal-baseline"></div>
-    ${field(t.goalSteps, `<textarea name="steps" rows="4" placeholder="${esc(t.goalStepsHint)}">${esc(g.milestones.map((m) => m.title).join("\n"))}</textarea>`)}
+    <p class="hint" id="ambition-note"></p>
+    <h3 class="sub">${esc(t.krTitle)}</h3><p class="hint">${esc(t.krNote)}</p>
+    ${g.key_results.map((kr, i) => krForm(kr, i, g.key_results.length)).join("")}
+    ${g.key_results.length < MAX_KEY_RESULTS ? `<button type="button" class="chip-btn" data-add-kr>${esc(t.krAdd)}</button>` : ""}
+    ${field(t.goalSteps, `<textarea name="steps" rows="3" placeholder="${esc(t.goalStepsHint)}">${esc(g.initiatives.map((m) => m.title).join("\n"))}</textarea>`, t.goalStepsNote)}
     <div class="form-actions"><button class="primary-btn">${esc(t.goalSave)}</button><button type="button" class="ghost-btn" data-cancel>${esc(t.cancel)}</button></div>
   </form>`;
+}
+
+const krBoxes = () => [...$("goal-form").querySelectorAll("[data-kr]")];
+const input = (box, name) => box.querySelector(`[name="${name}"]`);
+
+// What the form says now, as an OKR.
+function readForm() {
+  const form = $("goal-form").elements;
+  const done = new Map(goalView.draft.initiatives.map((m) => [m.title, m.done_on]));
+  return {
+    id: goalView.id || "",
+    client: form.client.value,
+    title: form.objective.value,
+    why: form.why.value,
+    ambition: form.ambition.value,
+    start: form.start.value,
+    due: form.due.value,
+    custom: !form.cycle.value,
+    key_results: krBoxes().map((box) => {
+      const kind = input(box, "kind").value;
+      return {
+        id: box.dataset.kr,
+        title: input(box, "title").value,
+        kind,
+        unit: input(box, kind === "manual" ? "unit" : "currency").value,
+        from: kind === "paid" ? 0 : Number(input(box, "from").value),
+        target: input(box, "target").value,
+      };
+    }),
+    initiatives: form.steps.value.split("\n").map((s) => s.trim()).filter(Boolean).map((title) => ({ title, done_on: done.get(title) || null })),
+  };
 }
 
 // Two significant digits: a target is a round number.
@@ -268,33 +422,38 @@ function round(n) {
   return Math.ceil(n / unit) * unit;
 }
 
-// Shows the fields of the chosen measure, and what the client gave lately
-// next to a target well above it.
-function syncMeasure() {
-  const form = $("goal-form");
-  const kind = form.elements.kind.value;
-  for (const box of form.querySelectorAll("[data-for]")) box.hidden = !box.dataset.for.split(" ").includes(kind);
-  form.elements.target.required = kind !== "none";
-  form.elements.due.min = form.elements.start.value ? addDays(form.elements.start.value, 1) : "";
-
-  const box = $("goal-baseline");
-  box.innerHTML = "";
-  if (kind === "none" || kind === "manual") return;
-  const client = state.goals.clients.find((c) => c.name === form.elements.client.value);
-  const measure = { kind, unit: form.elements.currency.value };
-  const base = client && client.baseline;
-  const inCurrency = (list) => (list.find((m) => m.currency === measure.unit) || { amount: 0 }).amount;
-  const now = !base ? 0 : kind === "hours" ? base.ms / 3600000 : inCurrency(kind === "paid" ? base.paid : base.per_hour);
+// Shows the fields each choice needs, and what the client gave lately next
+// to a target well above it.
+function syncForm() {
+  const form = $("goal-form").elements;
+  $("cycle-dates").hidden = Boolean(form.cycle.value);
+  if (form.cycle.value) [form.start.value, form.due.value] = form.cycle.value.split(" ");
+  $("ambition-note").textContent = t.ambitionNotes[form.ambition.value];
+  const client = state.goals.clients.find((c) => c.name === form.client.value);
   const days = state.goals.baseline_days;
-  if (now <= 0) {
-    box.innerHTML = `<p class="hint">${esc(t.baselineNone(days))}</p>`;
-    return;
+  const length = Math.max(1, daysBetween(form.start.value, form.due.value) || days);
+  for (const box of krBoxes()) {
+    const kind = input(box, "kind").value;
+    for (const part of box.querySelectorAll("[data-for]")) part.hidden = !part.dataset.for.split(" ").includes(kind);
+    input(box, "title").required = kind === "manual";
+    const hint = box.querySelector(".baseline");
+    hint.innerHTML = "";
+    if (kind === "manual") continue;
+    const kr = { kind, unit: input(box, "currency").value };
+    const list = client && client.baseline ? client.baseline[kind === "paid" ? "paid" : "per_hour"] : [];
+    const now = (list.find((m) => m.currency === kr.unit) || { amount: 0 }).amount;
+    const from = input(box, "from");
+    // A rate starts from what the client pays today, unless they wrote it.
+    if (kind === "rate" && !box.dataset.kr && !from.dataset.typed) from.value = Math.round(now);
+    if (now <= 0) {
+      hint.innerHTML = `<p class="hint">${esc(t.baselineNone(days))}</p>`;
+      continue;
+    }
+    const pace = kind === "rate" ? now : (now / days) * length;
+    const high = round(pace * (kind === "rate" ? 1.5 : 2));
+    const text = kind === "rate" ? t.baselineRate(amount(kr, now), days) : t.baselineBuild(amount(kr, now), days, amount(kr, Math.round(pace)));
+    hint.innerHTML = `<p class="hint">${esc(text)}</p><button type="button" class="chip-btn" data-aim="${high}">${esc(t.aimHigh(amount(kr, high)))}</button>`;
   }
-  const length = Math.max(1, (new Date(form.elements.due.value) - new Date(form.elements.start.value)) / DAY || days);
-  const pace = kind === "rate" ? now : (now / days) * length;
-  const high = round(pace * (kind === "rate" ? 1.5 : 2));
-  const text = kind === "rate" ? t.baselineRate(amount(measure, now), days) : t.baselineBuild(amount(measure, now), days, amount(measure, Math.round(pace)));
-  box.innerHTML = `<p class="hint">${esc(text)}</p><button type="button" class="chip-btn" data-aim="${high}">${esc(t.aimHigh(amount(measure, high)))}</button>`;
 }
 
 async function goalCommand(command, args) {
@@ -305,8 +464,9 @@ async function goalCommand(command, args) {
     goalsLoadedAt = Date.now();
     if (reply.saved_id) {
       goalView.id = reply.saved_id;
-      goalView.editing = false;
+      goalView.draft = null;
     }
+    if (command === "close_goal") goalView.grading = false;
     renderGoals(reply);
   } catch (problem) {
     error.textContent = String(problem);
@@ -321,7 +481,8 @@ function openGoal(id) {
     return openClients(true);
   }
   goalView.id = id;
-  goalView.editing = !id;
+  goalView.draft = id ? null : newDraft();
+  goalView.grading = false;
   $("goal-error").hidden = true;
   renderGoalDialog();
   goalDialog.showModal();
@@ -331,6 +492,13 @@ function openGoal(id) {
 async function newGoal() {
   await loadGoals(true);
   if (state.goals) openGoal(null);
+}
+
+// Redraws the form with a key result more or less.
+function editKeyResults(change) {
+  goalView.draft = readForm();
+  change(goalView.draft.key_results);
+  renderGoalDialog();
 }
 
 $("goal-new").addEventListener("click", newGoal);
@@ -345,31 +513,43 @@ clientsDialog.addEventListener("close", () => loadGoals(true));
 goalDialog.addEventListener("click", async (event) => {
   if (event.target === goalDialog) {
     // A click outside does not throw away what is being written.
-    if (!goalView.editing) goalDialog.close();
+    if (!goalView.draft && !goalView.grading) goalDialog.close();
     return;
   }
   const button = event.target.closest("button");
   if (!button) return;
   const goal = findGoal();
   const id = goalView.id;
-  if ("aim" in button.dataset) $("goal-form").elements.target.value = button.dataset.aim;
-  else if ("cancel" in button.dataset) {
+  const data = button.dataset;
+  if ("aim" in data) {
+    const target = input(button.closest("[data-kr]"), "target");
+    target.value = data.aim;
+    target.setCustomValidity("");
+  } else if ("addKr" in data) {
+    editKeyResults((list) => list.push(newKeyResult()));
+    input(krBoxes().at(-1), "kind").focus();
+  } else if ("removeKr" in data) editKeyResults((list) => list.splice(Number(data.removeKr), 1));
+  else if ("cancel" in data) {
     if (!goal) return goalDialog.close();
-    goalView.editing = false;
+    goalView.draft = null;
     renderGoalDialog();
-  } else if ("edit" in button.dataset) {
-    goalView.editing = true;
+  } else if ("edit" in data) {
+    goalView.draft = structuredClone(goal);
     renderGoalDialog();
-  } else if ("state" in button.dataset) goalCommand("set_goal_state", { id, value: button.dataset.state });
-  else if ("linkRepo" in button.dataset) {
+  } else if ("grade" in data) {
+    goalView.grading = Boolean(data.grade);
+    renderGoalDialog();
+    if (goalView.grading) $("grade-form").elements.learned.focus();
+  } else if ("reopen" in data) goalCommand("reopen_goal", { id });
+  else if ("linkRepo" in data) {
     button.disabled = true;
     await goalCommand("link_repo", { client: goal.client });
     button.disabled = false;
-  } else if ("unlink" in button.dataset) goalCommand("unlink_repo", { client: goal.client, path: button.dataset.unlink });
-  else if ("copyAsk" in button.dataset) {
+  } else if ("unlink" in data) goalCommand("unlink_repo", { client: goal.client, path: data.unlink });
+  else if ("copyAsk" in data) {
     await navigator.clipboard.writeText($("goal-ask").textContent);
     button.textContent = t.copied;
-  } else if ("delete" in button.dataset) {
+  } else if ("delete" in data) {
     if (!button.classList.contains("is-sure")) {
       button.classList.add("is-sure");
       button.textContent = t.delSure;
@@ -378,40 +558,44 @@ goalDialog.addEventListener("click", async (event) => {
     goalCommand("delete_goal", { id });
   }
 });
+goalDialog.addEventListener("input", (event) => {
+  const box = event.target.closest("[data-kr]");
+  if (!box) return;
+  if (event.target.name === "from") event.target.dataset.typed = "1";
+  input(box, "target").setCustomValidity("");
+});
 goalDialog.addEventListener("change", (event) => {
-  if (event.target.dataset.step !== undefined) {
-    return goalCommand("set_goal_step", { id: goalView.id, index: Number(event.target.dataset.step), done: event.target.checked });
-  }
+  const { name, dataset, checked } = event.target;
+  if (dataset.step !== undefined) return goalCommand("set_initiative", { id: goalView.id, index: Number(dataset.step), done: checked });
   // Only for the fields it depends on: redrawing on any other would take the
   // "Aim high" button away from under a click.
-  if (goalView.editing && ["client", "start", "due", "kind", "currency"].includes(event.target.name)) syncMeasure();
+  if (goalView.draft && ["client", "cycle", "ambition", "start", "due", "kind", "currency"].includes(name)) syncForm();
 });
 goalDialog.addEventListener("submit", (event) => {
   event.preventDefault();
-  const form = event.target.elements;
-  if (event.target.id === "checkin-form") {
-    const value = form.value && form.value.value !== "" ? Number(form.value.value) : null;
-    if (value === null && !form.note.value.trim()) return;
-    return goalCommand("check_in_goal", { id: goalView.id, note: form.note.value, value });
+  const form = event.target;
+  const id = goalView.id;
+  if (form.id === "checkin-form") {
+    const updates = [...form.querySelectorAll("[data-id]")].map((row) => {
+      const value = input(row, "value");
+      return {
+        key_result: row.dataset.id,
+        value: value && value.value !== "" ? Number(value.value) : null,
+        confidence: Number(input(row, "confidence").value) || null,
+      };
+    });
+    const entry = { note: form.elements.note.value, next_step: form.elements.next.value, updates };
+    if (!entry.note.trim() && !entry.next_step.trim() && updates.every((u) => u.value === null && u.confidence === null)) return;
+    return goalCommand("check_in_goal", { id, entry });
   }
-  const old = findGoal();
-  const kind = form.kind.value;
-  const done = new Map(old ? old.milestones.map((m) => [m.title, m.done_on]) : []);
-  goalCommand("save_goal", {
-    goal: {
-      id: goalView.id || "",
-      client: form.client.value,
-      title: form.title.value,
-      outcome: form.outcome.value,
-      start: form.start.value,
-      due: form.due.value,
-      measure: kind === "none" ? null : {
-        kind,
-        unit: kind === "manual" ? form.unit.value : kind === "hours" ? "" : form.currency.value,
-        from: kind === "manual" ? Number(form.from.value) : 0,
-        target: Number(form.target.value),
-      },
-      milestones: form.steps.value.split("\n").map((s) => s.trim()).filter(Boolean).map((title) => ({ title, done_on: done.get(title) || null })),
-    },
+  if (form.id === "grade-form") {
+    return goalCommand("close_goal", { id, value: event.submitter?.value || "done", learned: form.elements.learned.value });
+  }
+  const { custom, ...goal } = readForm();
+  goal.key_results.forEach((kr, i) => {
+    kr.target = Number(kr.target);
+    const wrong = kr.kind === "manual" ? kr.target === kr.from : kr.target <= kr.from;
+    if (wrong) input(krBoxes()[i], "target").setCustomValidity(t.targetLow);
   });
+  if (form.reportValidity()) goalCommand("save_goal", { goal });
 });

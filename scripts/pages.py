@@ -93,7 +93,7 @@ def privacy(repo, cloud, updated):
 
       <h2>Si la conectás con un asistente de IA</h2>
       <p>Cuando conectás Claude o ChatGPT, el asistente recibe totales: tiempo por categoría, por app, por sitio y por cliente. No recibe títulos de ventana ni nada de lo que escribiste.</p>
-      <p>Si usás los objetivos por cliente, un asistente conectado en tu computadora también lee tus objetivos y lo que anotaste en ellos. Y si conectás un repositorio de git a un cliente, lee las fechas y los títulos de sus commits, nunca el código. Los objetivos y los repositorios no se sincronizan con nuestros servidores.</p>
+      <p>Si usás los OKR por cliente, un asistente conectado en tu computadora también lee tus objetivos, sus resultados clave y lo que anotaste en los check-ins. Y si conectás un repositorio de git a un cliente, lee las fechas y los títulos de sus commits, nunca el código. Los OKR y los repositorios no se sincronizan con nuestros servidores.</p>
       <p>Lo que el asistente hace con esos datos depende de la empresa que lo ofrece y de su propia política.</p>
 
       <h2>El plan Freelancer</h2>
