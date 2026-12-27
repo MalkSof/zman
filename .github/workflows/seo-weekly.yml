@@ -1,0 +1,50 @@
+# Publishes the weekly SEO work. The scheduled task pushes a claude/ branch;
+# if it changed only texts of the site (scripts/seo_gate.py) and the site
+# builds, it goes to main and the built site to the branch `published`,
+# from where the server takes it. Anything else stays in its branch.
+name: Weekly SEO
+
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["seo/log.md"]
+
+permissions:
+  contents: write
+
+concurrency: weekly-seo
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # The gate that runs is the one in main, not the one in the branch.
+      - name: Only texts of the site
+        run: |
+          git show origin/main:scripts/seo_gate.py > "$RUNNER_TEMP/seo_gate.py"
+          python3 "$RUNNER_TEMP/seo_gate.py" "$(git merge-base origin/main HEAD)" HEAD
+
+      - name: Join it to main and build
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          work=$(git rev-parse HEAD)
+          git checkout -B main origin/main
+          git merge --no-edit "$work"
+          SITE=tuhoravale python3 scripts/build_site.py
+          test -s dist/tuhoravale/index.html -a -s dist/tuhoravale/sitemap.xml
+
+      - name: Publish
+        run: |
+          git push origin main
+          cd dist/tuhoravale
+          git init -q -b published
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Site"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" push -qf "https://github.com/$GITHUB_REPOSITORY" published
+        env:
+          TOKEN: ${{ github.token }}

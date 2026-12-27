@@ -49,7 +49,7 @@ INSTALLER_SHA256 = "3dbce5a7ac3dced0846474721b7dea3085672179f976ea5bef50b50bb3c6
 # The day the landing page and the install page last changed, and the day
 # the privacy and terms pages did.
 UPDATED = "2026-12-24"
-LEGAL_UPDATED = "2026-12-24"
+LEGAL_UPDATED = "2026-12-27"
 # The day the page that explains the app and the rate calculator last changed.
 GUIDES_UPDATED = "2026-12-21"
 # What scripts/indexnow.py shows the search engines that take part in

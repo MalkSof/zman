@@ -49,7 +49,7 @@ nombre de este repositorio, de los crates y de la herramienta de terminal.
   clientes. Iniciar o terminar una sesión de foco, solo después de que lo
   actives.
 - Nada sale de tu computadora salvo que inicies sesión en un servidor de sync,
-  y aun así podés dejar los títulos de ventana solo en tu equipo.
+  y aun así podés dejar los títulos de ventana y los OKR solo en tu equipo.
 
 ## Inicio rápido
 
@@ -149,9 +149,21 @@ llegaste, y mirá todos los días si venís en ritmo.
   vos: lee los commits y te dice con honestidad si el trabajo mueve los
   resultados clave.
 
-Los OKR y los repositorios quedan en esta computadora: no se sincronizan, así
-que un asistente conectado por un servidor de sync no los ve. Para leer
-repositorios hace falta tener `git` instalado.
+**Metas del año**, al lado de los OKR, es una guía de cuatro pasos: revisar el
+año que pasó, sentir qué te molesta, visualizar tu vida en un año y planificar
+para atrás hasta esta semana. El hito de tres meses se puede convertir en un
+OKR. Los asistentes no lo reciben.
+
+Cada semana se registra solo en qué puntaje está cada OKR, así ves cómo se
+mueve aunque te saltees un check-in.
+
+Si conectás la app con [Tu Hora Vale](https://app.tuhoravale.com), tus OKR
+también están en el panel web y las dos copias quedan iguales: cambialos desde
+donde estés. Las carpetas de los repositorios y los títulos de los commits nunca
+salen de esta computadora; al panel solo le llega cuántos commits hubo. Con
+`okrs = false` en `[sync]` los OKR también quedan acá. Un asistente conectado
+por un servidor de sync no los ve. Para leer repositorios hace falta tener `git`
+instalado.
 
 ## Foco y bloqueo
 
@@ -226,6 +238,7 @@ full_urls = true           # false guarda solo el sitio, no la ruta de la págin
 
 [sync]
 titles = true              # false deja los títulos de ventana en este equipo
+okrs = true                # false deja los OKR en este equipo
 
 # Categorías, en orden de prioridad: gana la primera regla que coincide.
 # Dentro de una regla, tienen que coincidir todos los tipos de patrón dados.

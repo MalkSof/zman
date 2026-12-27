@@ -61,11 +61,14 @@ pub struct Sync {
     /// Send window titles. When false they stay on this device and the
     /// server only learns apps, sites and durations.
     pub titles: bool,
+    /// Keep the OKRs equal here and in the web panel. Folders and commit
+    /// subjects never leave this device, only how many commits there were.
+    pub okrs: bool,
 }
 
 impl Default for Sync {
     fn default() -> Self {
-        Sync { titles: true }
+        Sync { titles: true, okrs: true }
     }
 }
 

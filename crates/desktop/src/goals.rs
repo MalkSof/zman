@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Manager, State};
 use tauri_plugin_dialog::DialogExt;
 use zman_core::goal::{self, Book, CheckIn, Goal};
-use zman_core::{Lang, Store, now_ms, period, repo};
+use zman_core::{Config, Lang, Store, now_ms, period, repo};
 
 use crate::{AppState, open_store};
 
@@ -35,7 +35,20 @@ fn change(state: &AppState, edit: impl FnOnce(&mut Book) -> zman_core::Result<()
     let mut book = Book::load(&store).map_err(text)?;
     edit(&mut book).map_err(text)?;
     book.save(&store).map_err(text)?;
+    share(state);
     goals_json(&store)
+}
+
+/// Tells the web panel in the background; offline, the next sync does.
+fn share(state: &AppState) {
+    let paths = state.paths.clone();
+    std::thread::spawn(move || {
+        let config = Config::load(&paths.config_file).unwrap_or_default();
+        let sent = Store::open(&paths.db_file).map_err(|e| e.to_string()).and_then(|store| zman_daemon::sync::okrs(&store, &config));
+        if let Err(problem) = sent {
+            eprintln!("zman: the OKRs will be sent later: {problem}");
+        }
+    });
 }
 
 fn today() -> String {
@@ -59,6 +72,12 @@ pub fn save_goal(state: State<'_, AppState>, goal: Goal) -> Result<Value, String
     Ok(reply)
 }
 
+/// Saves the plan of a year ("2027").
+#[tauri::command(async)]
+pub fn save_year(state: State<'_, AppState>, year: String, plan: goal::Year) -> Result<Value, String> {
+    change(&state, |book| book.put_year(&year, plan))
+}
+
 #[tauri::command(async)]
 pub fn check_in_goal(state: State<'_, AppState>, id: String, entry: CheckIn) -> Result<Value, String> {
     change(&state, |book| book.check_in(&id, CheckIn { date: today(), by_assistant: false, ..entry }))
@@ -74,6 +93,7 @@ pub fn set_initiative(state: State<'_, AppState>, id: String, index: usize, done
 pub fn close_goal(state: State<'_, AppState>, id: String, value: goal::State, learned: String) -> Result<Value, String> {
     let store = open_store(&state)?;
     goal::close(&store, &id, value, &learned, now_ms(), &TimeZone::system()).map_err(text)?;
+    share(&state);
     goals_json(&store)
 }
 
@@ -85,7 +105,7 @@ pub fn reopen_goal(state: State<'_, AppState>, id: String) -> Result<Value, Stri
 #[tauri::command(async)]
 pub fn delete_goal(state: State<'_, AppState>, id: String) -> Result<Value, String> {
     change(&state, |book| {
-        book.goals.retain(|g| g.id != id);
+        book.delete(&id);
         Ok(())
     })
 }

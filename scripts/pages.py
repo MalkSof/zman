@@ -93,7 +93,7 @@ def privacy(repo, cloud, updated):
 
       <h2>Si la conectás con un asistente de IA</h2>
       <p>Cuando conectás Claude o ChatGPT, el asistente recibe totales: tiempo por categoría, por app, por sitio y por cliente. No recibe títulos de ventana ni nada de lo que escribiste.</p>
-      <p>Si usás los OKR por cliente, un asistente conectado en tu computadora también lee tus objetivos, sus resultados clave y lo que anotaste en los check-ins. Y si conectás un repositorio de git a un cliente, lee las fechas y los títulos de sus commits, nunca el código. Los OKR y los repositorios no se sincronizan con nuestros servidores.</p>
+      <p>Si usás los OKR por cliente, un asistente conectado en tu computadora también lee tus objetivos, sus resultados clave y lo que anotaste en los check-ins. Y si conectás un repositorio de git a un cliente, lee las fechas y los títulos de sus commits, nunca el código. Un asistente conectado por internet no ve tus OKR ni tus repositorios.</p>
       <p>Lo que el asistente hace con esos datos depende de la empresa que lo ofrece y de su propia política.</p>
 
       <h2>El plan Freelancer</h2>
@@ -102,6 +102,7 @@ def privacy(repo, cloud, updated):
         <li><b>Tu cuenta:</b> tu email. Si entrás con Google, también el identificador de tu cuenta de Google; no le pedimos a Google nada más. Si elegís una contraseña, guardamos solo su hash, nunca la contraseña.</li>
         <li><b>Tus registros:</b> nombre de la app, título de la ventana, sitio, duración y desde qué computadora. Si preferís que los títulos de ventana no salgan de tu computadora, agregá <code>titles = false</code> en la sección <code>[sync]</code> del archivo de configuración.</li>
         <li><b>Tus clientes y cobros:</b> los clientes que cargaste, sus reglas y lo que anotaste que te pagaron.</li>
+        <li><b>Tus OKR:</b> los objetivos por cliente, sus resultados clave, tus check-ins, el puntaje de cada semana y cuántos commits hubo. También tu plan del año (Metas), si lo completás: solo lo ves vos, y ningún asistente ni quien lidere tu equipo lo recibe. Las carpetas de tus repositorios y los títulos de los commits no salen de tu computadora. Si preferís que los OKR y el plan tampoco salgan, agregá <code>okrs = false</code> en la sección <code>[sync]</code> del archivo de configuración.</li>
         <li><b>Tus ajustes:</b> tus categorías y tu zona horaria.</li>
         <li><b>Tu suscripción:</b> el identificador que nos da Mercado Pago. El pago lo procesa Mercado Pago; nosotros no vemos ni guardamos los datos de tu tarjeta.</li>
       </ul>

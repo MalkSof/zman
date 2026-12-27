@@ -129,6 +129,7 @@ fn main() {
             save_clients,
             goals::get_goals,
             goals::save_goal,
+            goals::save_year,
             goals::check_in_goal,
             goals::set_initiative,
             goals::close_goal,

@@ -1,5 +1,6 @@
 // OKRs per client: the card of the dashboard and its dialog. Loaded after
-// app.js, whose helpers it uses ($, esc, t, TEXT, state, invoke...).
+// app.js, whose helpers it uses ($, esc, t, TEXT, state, invoke...). The web
+// panel loads this same file with its own helpers and `state.web` set.
 
 Object.assign(TEXT.en, {
   goalsTitle: "Client OKRs", goalNew: "New OKR",
@@ -50,8 +51,10 @@ Object.assign(TEXT.en, {
     low_confidence: "There is a key result with little confidence. Change the plan or talk to the client now, not at the end of the cycle.",
     grade_it: "The cycle ended. Grade it and write down what you learned before setting the next one.",
   },
+  weeksTitle: "Week by week", weeksNote: "Recorded on its own, without you doing anything.", weekScore: (date, score) => `Week of ${date}: ${score}`,
+  webReposNote: "Your computer counts the commits of the linked repository and sends only how many there were. Link the folder in the desktop app.",
   reposTitle: (client) => `Repositories of ${client}`,
-  reposNote: "Only the dates and titles of commits are read, on this computer. They are evidence of work and never add to the score. If you connect an AI assistant, it can read them too, to tell you whether the work moves the key results.",
+  reposNote: "The dates and titles of commits are read on this computer; the web panel only gets how many there were. They are evidence of work and never add to the score. If you connect an AI assistant, it can read them too, to tell you whether the work moves the key results.",
   repoLink: "Link a folder…", askTitle: "Ask your assistant",
   askText: (title, client) => `Let's do the check-in of my OKR "${title}" (${client}) in Tu Hora Vale: read the evidence and the commits, ask me for the numbers and the confidence you are missing, tell me honestly whether the work is moving the key results and what the priority is for next week, and save it.`,
   gradeOpen: "Grade and close", gradeTitle: "Grade the cycle", gradeScore: (score, success) => `It ends at ${score}; success was from ${success}. The score is frozen.`,
@@ -107,8 +110,10 @@ Object.assign(TEXT.es, {
     low_confidence: "Hay un resultado clave con poca confianza. Cambiá el plan o hablalo con el cliente ahora, no al final del ciclo.",
     grade_it: "Terminó el ciclo. Evaluálo y anotá qué aprendiste antes de armar el próximo.",
   },
+  weeksTitle: "Semana a semana", weeksNote: "Se registra solo, sin que hagas nada.", weekScore: (date, score) => `Semana del ${date}: ${score}`,
+  webReposNote: "Tu computadora cuenta los commits del repositorio conectado y manda solo cuántos hubo. La carpeta se conecta en la app de escritorio.",
   reposTitle: (client) => `Repositorios de ${client}`,
-  reposNote: "Solo se leen las fechas y los títulos de los commits, en esta computadora. Son evidencia de trabajo y nunca suman puntaje. Si conectás un asistente de IA, también los puede leer, para decirte si el trabajo mueve los resultados clave.",
+  reposNote: "Las fechas y los títulos de los commits se leen en esta computadora; al panel web solo va cuántos hubo. Son evidencia de trabajo y nunca suman puntaje. Si conectás un asistente de IA, también los puede leer, para decirte si el trabajo mueve los resultados clave.",
   repoLink: "Conectar una carpeta…", askTitle: "Preguntale a tu asistente",
   askText: (title, client) => `Hagamos el check-in de mi OKR "${title}" (${client}) en Tu Hora Vale: leé la evidencia y los commits, pedime los números y la confianza que te falten, decime con honestidad si el trabajo está moviendo los resultados clave y cuál es la prioridad de la semana que viene, y guardalo.`,
   gradeOpen: "Evaluar y cerrar", gradeTitle: "Evaluar el ciclo", gradeScore: (score, success) => `Termina en ${score}; el éxito era desde ${success}. El puntaje queda fijo.`,
@@ -219,6 +224,7 @@ function goalRow(goal) {
 
 function renderGoals(reply) {
   state.goals = reply;
+  renderYearCard();
   const active = reply.goals.filter((g) => g.state === "active");
   const closed = reply.goals.filter((g) => g.state !== "active").sort((a, b) => b.due.localeCompare(a.due));
   // What needs attention first, then what ends sooner.
@@ -275,6 +281,18 @@ function checkInEntry(goal, entry) {
     ${updates ? `<ul>${updates}</ul>` : ""}${entry.note ? `<p>${esc(entry.note)}</p>` : ""}${entry.next_step ? `<p><b>${esc(t.nextStep)}:</b> ${esc(entry.next_step)}</p>` : ""}</div>`;
 }
 
+// One bar per week, against the score it needs to succeed.
+function weekBars(goal) {
+  if (!goal.history?.length) return "";
+  const bars = goal.history
+    .map((w) => `<span title="${esc(t.weekScore(niceDate(w.week), score(w.score)))}"><i style="height:${Math.max(3, w.score * 100).toFixed(1)}%"></i></span>`)
+    .join("");
+  const [last] = goal.history.slice(-1);
+  return `<section class="conn"><h3>${esc(t.weeksTitle)}</h3><p>${esc(t.weeksNote)}</p>
+    <div class="weeks" role="img" aria-label="${esc(goal.history.map((w) => t.weekScore(niceDate(w.week), score(w.score))).join(". "))}">${bars}<b style="bottom:${goal.assessment.success * 100}%"></b></div>
+    <p>${esc(t.weekScore(niceDate(last.week), score(last.score)))}</p></section>`;
+}
+
 function goalDetail(goal) {
   const a = goal.assessment;
   const client = state.goals.clients.find((c) => c.name === goal.client);
@@ -304,19 +322,20 @@ function goalDetail(goal) {
     ${a.advice.map((code) => `<p class="goal-advice">${esc(t.advice[code])}</p>`).join("")}
     ${learned ? `<section class="conn"><h3>${esc(t.learnedTitle)}</h3><p class="goal-learned">${esc(learned)}</p></section>` : ""}
     <section class="conn"><h3>${esc(t.krTitle)}</h3><div class="krs">${krLines(goal)}</div></section>
+    ${weekBars(goal)}
     ${steps ? `<section class="conn"><h3>${esc(t.stepsTitle)}</h3><div class="steps-list">${steps}</div></section>` : ""}
     <section class="conn"><h3>${esc(t.checkinsTitle)}</h3>
       ${active ? checkInForm(goal) : ""}
       ${[...goal.checkins].reverse().map((entry) => checkInEntry(goal, entry)).join("")}
     </section>
     <section class="conn">
-      <div class="conn-head"><h3>${esc(t.reposTitle(goal.client))}</h3>${client ? `<button class="ghost-btn" data-link-repo>${esc(t.repoLink)}</button>` : ""}</div>
-      <p>${esc(t.reposNote)}</p>
+      <div class="conn-head"><h3>${esc(t.reposTitle(goal.client))}</h3>${client && !state.web ? `<button class="ghost-btn" data-link-repo>${esc(t.repoLink)}</button>` : ""}</div>
+      <p>${esc(state.web ? t.webReposNote : t.reposNote)}</p>
       <div class="rule-list">${repos}</div>
       ${goal.activity ? `<p class="goal-moves">${esc(goalMovement(goal))}</p>` : ""}
       ${commits ? `<ul class="commits">${commits}</ul>` : ""}
     </section>
-    ${active ? `<section class="conn"><h3>${esc(t.askTitle)}</h3>
+    ${active && !state.web ? `<section class="conn"><h3>${esc(t.askTitle)}</h3>
       <div class="copy-row"><code id="goal-ask">${esc(t.askText(goal.title, goal.client))}</code><button class="ghost-btn" data-copy-ask>${esc(t.copy)}</button></div></section>` : ""}
     ${grading ? `<form id="grade-form" class="conn client-edit goal-form"><h3>${esc(t.gradeTitle)}</h3>
       <p>${esc(t.gradeScore(score(a.score), score(a.success)))}</p>
@@ -489,9 +508,13 @@ function openGoal(id) {
 }
 
 // The list of clients may have just changed: ask for it again.
-async function newGoal() {
+async function newGoal(from = {}) {
   await loadGoals(true);
-  if (state.goals) openGoal(null);
+  if (!state.goals) return;
+  openGoal(null);
+  if (!goalView.draft) return;
+  Object.assign(goalView.draft, from);
+  renderGoalDialog();
 }
 
 // Redraws the form with a key result more or less.
@@ -501,7 +524,7 @@ function editKeyResults(change) {
   renderGoalDialog();
 }
 
-$("goal-new").addEventListener("click", newGoal);
+$("goal-new").addEventListener("click", () => newGoal());
 $("goals-body").addEventListener("click", (event) => {
   if (event.target.closest("[data-new-goal]")) return newGoal();
   const row = event.target.closest("[data-goal]");

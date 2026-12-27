@@ -97,6 +97,7 @@ MOCK = """// Demo data, used when the dashboard runs in a browser instead of ins
       ],
       initiatives: [say("Checkout nuevo en producción", "New checkout live"), say("Recuperar carritos abandonados", "Win back abandoned carts"), say("Primera campaña", "First campaign")]
         .map((title, i) => ({ title, done_on: i === 0 ? day(-20) : null })),
+      history: [0.04, 0.09, 0.16, 0.19, 0.22, 0.27].map((score, i) => ({ week: day(-7 * (6 - i)), date: day(-7 * (6 - i)), score })),
       checkins: [
         { date: day(-20), by_assistant: false, note: say("Salió el checkout nuevo.", "The new checkout is live."), next_step: "",
           updates: [{ key_result: "k1", value: 130, confidence: 5 }, { key_result: "k2", value: 71, confidence: 6 }, { key_result: "k3", value: 10, confidence: 5 }] },
@@ -116,6 +117,7 @@ MOCK = """// Demo data, used when the dashboard runs in a browser instead of ins
     },
   ];
   const repos = { Acme: [{ path: "C:\\\\Proyectos\\\\acme-tienda", name: "acme-tienda", error: null }] };
+  const years = {};
   // The same rules as crates/core/src/goal.rs, short.
   const assessGoal = (g) => {
     const at = (d) => Date.parse(d) / 86400000;
@@ -166,6 +168,7 @@ MOCK = """// Demo data, used when the dashboard runs in a browser instead of ins
     today: day(0),
     baseline_days: 90,
     quarters: quarters(),
+    years,
     goals: goalList.map((g) => {
       const linked = (repos[g.client] || []).length > 0;
       const subjects = lang === "es" ? ["Panel: filtros por fecha", "Panel: exportar a Excel", "Checkout: pago en cuotas"] : ["Panel: date filters", "Panel: export to Excel", "Checkout: pay in installments"];
@@ -181,6 +184,7 @@ MOCK = """// Demo data, used when the dashboard runs in a browser instead of ins
   });
   const goalCommands = {
     get_goals: () => goalsReply(),
+    save_year: ({ year, plan }) => { years[year] = { ...plan, updated_ms: Date.now() }; return goalsReply(); },
     save_goal: ({ goal }) => {
       goal.key_results.forEach((kr, i) => { kr.id = kr.id || "k" + Date.now() + i; });
       const old = goalList.find((g) => g.id === goal.id);
@@ -263,14 +267,14 @@ os.makedirs(OUT, exist_ok=True)
 for folder in (UI, OUT):
     with io.open(os.path.join(folder, "mock.js"), "w", encoding="utf-8", newline="\n") as f:
         f.write(mock)
-for name in ("style.css", "app.js", "goals.js"):
+for name in ("style.css", "app.js", "goals.js", "year.js"):
     shutil.copyfile(os.path.join(UI, name), os.path.join(OUT, name))
 # The demo is part of the home page; search engines should not list it alone.
 page = io.open(os.path.join(UI, "index.html"), encoding="utf-8").read()
 page = page.replace("<title>", '<meta name="robots" content="noindex">\n  <title>', 1)
 # Browsers keep these files for a while: their address changes when they do.
-stamp = hashlib.sha256(b"".join(open(os.path.join(UI, name), "rb").read() for name in ("style.css", "mock.js", "app.js", "goals.js"))).hexdigest()[:8]
-for name in ("style.css", "mock.js", "app.js", "goals.js"):
+stamp = hashlib.sha256(b"".join(open(os.path.join(UI, name), "rb").read() for name in ("style.css", "mock.js", "app.js", "goals.js", "year.js"))).hexdigest()[:8]
+for name in ("style.css", "mock.js", "app.js", "goals.js", "year.js"):
     page = page.replace('"%s"' % name, '"%s?v=%s"' % (name, stamp), 1)
 with io.open(os.path.join(OUT, "index.html"), "w", encoding="utf-8", newline="\n") as f:
     f.write(page)

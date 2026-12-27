@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use jiff::tz::TimeZone;
 use serde_json::{Value, json};
-use zman_core::{Config, Event, Store, now_ms};
+use zman_core::{Config, Event, Store, goal, now_ms};
 
 const BATCH: u32 = 500;
 const KEY_SERVER: &str = "sync_server";
@@ -225,6 +225,8 @@ fn outgoing(mut event: Event, config: &Config) -> Event {
 /// this device is not signed in.
 pub fn run(store: &Store, config: &Config) -> Result<Option<usize>, String> {
     let Some(account) = status(store)?.account else {
+        // Each week is recorded with or without an account.
+        goal::track(store, now_ms(), &TimeZone::system()).map_err(text)?;
         return Ok(None);
     };
     let token = Some(account.token.as_str());
@@ -267,7 +269,30 @@ pub fn run(store: &Store, config: &Config) -> Result<Option<usize>, String> {
         }
     }
     store.meta_set(KEY_LAST_SYNC, &now_ms().to_string()).map_err(text)?;
+    if config.sync.okrs {
+        sync_okrs(store, &account)?;
+    }
     Ok(Some(sent))
+}
+
+/// Sends a change to the OKRs without waiting for the next sync.
+pub fn okrs(store: &Store, config: &Config) -> Result<(), String> {
+    match status(store)?.account {
+        Some(account) if config.sync.okrs => sync_okrs(store, &account),
+        _ => Ok(()),
+    }
+}
+
+/// Joins the OKRs here with the ones in the web panel. The plain sync
+/// server has none, which is not an error.
+fn sync_okrs(store: &Store, account: &Account) -> Result<(), String> {
+    let shared = goal::track(store, now_ms(), &TimeZone::system()).map_err(text)?;
+    let reply = call("POST", &format!("{}/api/okrs", account.server), Some(&account.token), &json!(shared));
+    match reply {
+        Ok(reply) => goal::receive(store, serde_json::from_value(reply).map_err(text)?).map_err(text),
+        Err(problem) if problem.ends_with("(HTTP 404)") || problem.ends_with("(HTTP 405)") => Ok(()),
+        Err(problem) => Err(problem),
+    }
 }
 
 #[cfg(test)]

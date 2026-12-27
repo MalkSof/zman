@@ -26,6 +26,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::client::{self, Client, ClientUsage};
 use crate::error::{Error, Result};
+use crate::event::Event;
 use crate::period::{self, Range};
 use crate::repo::{self, Commit};
 use crate::settings::Settings;
@@ -46,6 +47,75 @@ pub struct Book {
     pub goals: Vec<Goal>,
     /// Folders of each client's git repositories, on this computer.
     pub repos: BTreeMap<String, Vec<String>>,
+    /// Goals deleted, with when: another copy must not bring them back.
+    pub deleted: BTreeMap<String, i64>,
+    /// The plan for each year ("2027"), where the goals come from.
+    pub years: BTreeMap<String, Year>,
+}
+
+/// The plan for a year, in four steps: what was good about the last one,
+/// what hurts today, the life wanted a year from now, and the way back from
+/// there to this week. It is personal: assistants are not given it.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Year {
+    pub thanks: Vec<Thanks>,
+    /// What bothers them, and its root cause.
+    pub frustrations: Vec<Pair>,
+    /// Whom they envy in a good way, and what of theirs they want.
+    pub envies: Vec<Pair>,
+    /// The life a year from now, in the present tense.
+    pub vision: String,
+    pub half: String,
+    pub quarter: String,
+    pub habits: String,
+    pub week: String,
+    /// Day the goal of the week was set.
+    pub week_set: String,
+    pub week_done: bool,
+    pub updated_ms: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Thanks {
+    /// `YYYY-MM`.
+    pub month: String,
+    pub text: String,
+    /// `experience`, `person` or `thing`.
+    pub kind: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Pair {
+    pub what: String,
+    pub why: String,
+}
+
+impl Year {
+    fn check(&mut self) -> Result<()> {
+        self.thanks.retain(|t| !t.text.trim().is_empty());
+        for list in [&mut self.frustrations, &mut self.envies] {
+            list.retain(|p| !p.what.trim().is_empty() || !p.why.trim().is_empty());
+        }
+        if self.thanks.len() + self.frustrations.len() + self.envies.len() > 300 || serde_json::to_string(self)?.len() > 100_000 {
+            return invalid("the plan of the year is too long");
+        }
+        Ok(())
+    }
+}
+
+/// What two copies of the goals tell each other: this computer and the web
+/// panel. Folders and commit subjects are not in it.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Shared {
+    pub goals: Vec<Goal>,
+    pub deleted: BTreeMap<String, i64>,
+    pub years: BTreeMap<String, Year>,
+    /// Counts of commits by goal id: only the computer has repositories.
+    pub activity: BTreeMap<String, Activity>,
 }
 
 /// An objective with its key results.
@@ -70,6 +140,21 @@ pub struct Goal {
     pub state: State,
     /// Present once it is closed.
     pub closing: Option<Closing>,
+    /// Where it stood each week, recorded without anyone asking. Oldest first.
+    pub history: Vec<Snapshot>,
+    /// Last change made by a person or an assistant: the newest copy wins.
+    pub updated_ms: i64,
+}
+
+/// The standing of a goal in one week.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Snapshot {
+    /// Monday of the week.
+    pub week: String,
+    /// The last day of that week it was looked at.
+    pub date: String,
+    pub score: f64,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -306,6 +391,40 @@ impl Goal {
         Ok(())
     }
 
+    fn touch(&mut self) {
+        // Always after the version it was made from, whatever the clock says.
+        self.updated_ms = crate::now_ms().max(self.updated_ms + 1);
+    }
+
+    /// Joins another copy of this goal. The newest one wins, except for
+    /// what is only ever added: no check-in or week is lost.
+    fn join(&mut self, other: Goal) {
+        let key = |g: &Goal| (g.updated_ms, serde_json::to_string(g).unwrap_or_default());
+        let (mut new, old) = if key(&other) > key(self) { (other, self.clone()) } else { (self.clone(), other) };
+        for entry in old.checkins {
+            if !new.checkins.contains(&entry) {
+                new.checkins.push(entry);
+            }
+        }
+        new.checkins.sort_by(|a, b| a.date.cmp(&b.date));
+        for week in old.history {
+            new.record(week);
+        }
+        *self = new;
+    }
+
+    /// Keeps the latest look at each week.
+    fn record(&mut self, seen: Snapshot) {
+        match self.history.iter_mut().find(|s| s.week == seen.week) {
+            Some(have) if have.date <= seen.date => *have = seen,
+            Some(_) => {}
+            None => {
+                self.history.push(seen);
+                self.history.sort_by(|a, b| a.week.cmp(&b.week));
+            }
+        }
+    }
+
     /// The days of the cycle, up to now.
     fn range(&self, now_ms: i64, tz: &TimeZone) -> Range {
         let day = |text: &str, plus: i64| {
@@ -433,6 +552,13 @@ impl Book {
         store.meta_set(KEY, &serde_json::to_string(self)?)
     }
 
+    /// The stretch of events needed to say where every goal stands.
+    pub fn events_range(&self, now_ms: i64, tz: &TimeZone) -> Range {
+        let baseline_start = now_ms - BASELINE_DAYS * DAY_MS;
+        let start_ms = self.goals.iter().map(|g| g.range(now_ms, tz).start_ms).fold(baseline_start, i64::min);
+        Range { start_ms, end_ms: now_ms }
+    }
+
     pub fn goal_mut(&mut self, id: &str) -> Result<&mut Goal> {
         self.goals.iter_mut().find(|g| g.id == id).ok_or_else(|| Error::Config(format!("there is no objective with id \"{id}\"")))
     }
@@ -454,12 +580,17 @@ impl Book {
         if goal.id.is_empty() {
             goal.id = ulid::Ulid::generate().to_string();
             goal.checkins.clear();
+            goal.history.clear();
+            goal.touch();
             let id = goal.id.clone();
             self.goals.push(goal);
             return Ok(id);
         }
         let current = self.active_mut(&goal.id)?;
         goal.checkins = std::mem::take(&mut current.checkins);
+        goal.history = std::mem::take(&mut current.history);
+        goal.updated_ms = current.updated_ms;
+        goal.touch();
         let id = goal.id.clone();
         *current = goal;
         Ok(id)
@@ -488,6 +619,7 @@ impl Book {
             return invalid("the check-in is empty");
         }
         goal.checkins.push(entry);
+        goal.touch();
         Ok(())
     }
 
@@ -500,6 +632,7 @@ impl Book {
         if done_on.is_none() || initiative.done_on.is_none() {
             initiative.done_on = done_on;
         }
+        goal.touch();
         Ok(())
     }
 
@@ -507,6 +640,89 @@ impl Book {
         let goal = self.goal_mut(id)?;
         goal.state = State::Active;
         goal.closing = None;
+        goal.touch();
+        Ok(())
+    }
+
+    pub fn delete(&mut self, id: &str) {
+        if let Some(goal) = self.goals.iter().find(|g| g.id == id) {
+            self.deleted.insert(id.to_string(), crate::now_ms().max(goal.updated_ms + 1));
+        }
+        self.goals.retain(|g| g.id != id);
+    }
+
+    /// Saves the plan of a year, `YYYY`.
+    pub fn put_year(&mut self, year: &str, mut plan: Year) -> Result<()> {
+        if year.len() != 4 || !year.bytes().all(|b| b.is_ascii_digit()) {
+            return invalid("the year is not valid");
+        }
+        plan.check()?;
+        plan.updated_ms = crate::now_ms().max(self.years.get(year).map_or(0, |y| y.updated_ms + 1));
+        self.years.insert(year.to_string(), plan);
+        Ok(())
+    }
+
+    /// Joins another copy of the plans: the newest of each year wins.
+    pub fn merge_years(&mut self, years: BTreeMap<String, Year>) {
+        let key = |y: &Year| (y.updated_ms, serde_json::to_string(y).unwrap_or_default());
+        for (year, plan) in years {
+            if self.years.get(&year).is_none_or(|have| key(&plan) > key(have)) {
+                self.years.insert(year, plan);
+            }
+        }
+    }
+
+    /// Joins another copy of the goals. The order in which copies meet does
+    /// not matter: they all end up equal.
+    pub fn merge(&mut self, goals: Vec<Goal>, deleted: BTreeMap<String, i64>) {
+        for (id, at) in deleted {
+            let have = self.deleted.entry(id).or_insert(at);
+            *have = at.max(*have);
+        }
+        for goal in goals.into_iter().filter(|g| !g.id.is_empty()) {
+            match self.goals.iter_mut().find(|g| g.id == goal.id) {
+                Some(have) => have.join(goal),
+                None => self.goals.push(goal),
+            }
+        }
+        // An id is never used again, so what was deleted stays deleted.
+        let deleted = &self.deleted;
+        self.goals.retain(|g| !deleted.contains_key(&g.id));
+        // Ids carry when they were made.
+        self.goals.sort_by(|a, b| a.id.cmp(&b.id));
+    }
+
+    /// Ends an objective: graded (`Done`) or dropped, keeping where its key
+    /// results stood and what was learned.
+    pub fn close(&mut self, view: &Overview, id: &str, state: State, learned: &str) -> Result<()> {
+        if state == State::Active {
+            return invalid("an objective is closed as done or dropped");
+        }
+        let goal = self.active_mut(id)?;
+        let standing = view.goals.iter().find(|g| g.goal.id == id).into_iter().flat_map(|g| &g.assessment.key_results);
+        goal.closing = Some(Closing {
+            date: view.today.clone(),
+            learned: learned.trim().to_string(),
+            values: standing.map(|k| (k.id.clone(), k.current)).collect(),
+        });
+        goal.state = state;
+        goal.touch();
+        Ok(())
+    }
+
+    /// Records where each open goal stands this week.
+    fn snapshot(&mut self, view: &Overview) -> Result<()> {
+        let today = period::parse_date(&view.today)?;
+        let monday = period::add_days(today, -(today.weekday().to_monday_zero_offset() as i64))?;
+        for seen in &view.goals {
+            let a = &seen.assessment;
+            if seen.goal.state != State::Active || a.status == Status::NotStarted || a.days_left < 0 {
+                continue;
+            }
+            if let Some(goal) = self.goals.iter_mut().find(|g| g.id == seen.goal.id) {
+                goal.record(Snapshot { week: monday.to_string(), date: view.today.clone(), score: a.score });
+            }
+        }
         Ok(())
     }
 
@@ -530,6 +746,7 @@ impl Book {
     pub fn rename_client(&mut self, from: &str, to: &str) {
         for goal in self.goals.iter_mut().filter(|g| g.client == from) {
             goal.client = to.to_string();
+            goal.touch();
         }
         if let Some(moved) = self.repos.remove(from) {
             self.repos.entry(to.to_string()).or_default().extend(moved);
@@ -537,23 +754,42 @@ impl Book {
     }
 }
 
-/// Ends an objective: graded (`Done`) or dropped, keeping where its key
-/// results stood and what was learned.
+/// See [`Book::close`].
 pub fn close(store: &Store, id: &str, state: State, learned: &str, now_ms: i64, tz: &TimeZone) -> Result<()> {
-    if state == State::Active {
-        return invalid("an objective is closed as done or dropped");
-    }
     let view = overview(store, now_ms, tz)?;
     let mut book = Book::load(store)?;
-    let goal = book.active_mut(id)?;
-    let standing = view.goals.iter().find(|g| g.goal.id == id).into_iter().flat_map(|g| &g.assessment.key_results);
-    goal.closing = Some(Closing {
-        date: view.today,
-        learned: learned.trim().to_string(),
-        values: standing.map(|k| (k.id.clone(), k.current)).collect(),
-    });
-    goal.state = state;
+    book.close(&view, id, state, learned)?;
     book.save(store)
+}
+
+/// Records this week's standing of every open goal, and returns what the
+/// web panel needs to know of this computer.
+pub fn track(store: &Store, now_ms: i64, tz: &TimeZone) -> Result<Shared> {
+    if Book::load(store)? == Book::default() {
+        return Ok(Shared::default());
+    }
+    let view = overview(store, now_ms, tz)?;
+    // Loaded again: reading the repositories takes a moment.
+    let mut book = Book::load(store)?;
+    let before = book.clone();
+    book.snapshot(&view)?;
+    if book != before {
+        book.save(store)?;
+    }
+    let activity = view.goals.into_iter().filter_map(|g| Some((g.goal.id, g.activity?))).collect();
+    Ok(Shared { goals: book.goals, deleted: book.deleted, years: book.years, activity })
+}
+
+/// Takes in what the web panel answered.
+pub fn receive(store: &Store, shared: Shared) -> Result<()> {
+    let mut book = Book::load(store)?;
+    let before = book.clone();
+    book.merge(shared.goals, shared.deleted);
+    book.merge_years(shared.years);
+    if book != before {
+        book.save(store)?;
+    }
+    Ok(())
 }
 
 /// First and last day of the quarter `today` is in, or of one `ahead`.
@@ -596,7 +832,8 @@ pub fn follow_renames(store: &Store, before: &[Client], after: &[Client]) -> Res
 }
 
 /// Movement in the client's repositories during the cycle.
-#[derive(Debug, Clone, PartialEq, Default, Serialize)]
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Activity {
     pub commits: usize,
     pub commits_last_7_days: usize,
@@ -642,21 +879,27 @@ pub struct Overview {
     pub quarters: [Cycle; 2],
     pub goals: Vec<GoalView>,
     pub clients: Vec<ClientView>,
+    pub years: BTreeMap<String, Year>,
 }
 
 /// Every goal with where it stands today.
 pub fn overview(store: &Store, now_ms: i64, tz: &TimeZone) -> Result<Overview> {
     let book = Book::load(store)?;
     let clients = Settings::load(store)?.clients;
+    let events = store.events_between(book.events_range(now_ms, tz))?;
+    Ok(assess_all(&book, &clients, &events, now_ms, tz))
+}
+
+/// Same, from the book, the clients and the events of
+/// [`Book::events_range`], wherever they are kept.
+pub fn assess_all(book: &Book, clients: &[Client], events: &[Event], now_ms: i64, tz: &TimeZone) -> Overview {
     let today = period::date_of(now_ms, tz);
     let baseline_start = now_ms - BASELINE_DAYS * DAY_MS;
     let baseline = Range { start_ms: baseline_start, end_ms: now_ms };
     let ranges: Vec<Range> = book.goals.iter().map(|g| g.range(now_ms, tz)).collect();
-    let first_ms = ranges.iter().map(|r| r.start_ms).fold(baseline_start, i64::min);
-    let events = store.events_between(Range { start_ms: first_ms, end_ms: now_ms })?;
     let mut reports: BTreeMap<(i64, i64), client::ClientReport> = BTreeMap::new();
     for range in ranges.iter().chain([&baseline]) {
-        reports.entry((range.start_ms, range.end_ms)).or_insert_with(|| client::report(&events, *range, &clients, tz));
+        reports.entry((range.start_ms, range.end_ms)).or_insert_with(|| client::report(events, *range, clients, tz));
     }
     let usage = |range: &Range, name: &str| reports[&(range.start_ms, range.end_ms)].clients.iter().find(|c| c.name == name);
 
@@ -716,14 +959,13 @@ pub fn overview(store: &Store, now_ms: i64, tz: &TimeZone) -> Result<Overview> {
         })
         .collect();
     let quarters = [quarter(today, 0), quarter(today, 1)];
-    Ok(Overview { today: today.to_string(), baseline_days: BASELINE_DAYS, quarters, goals, clients })
+    Overview { today: today.to_string(), baseline_days: BASELINE_DAYS, quarters, goals, clients, years: book.years.clone() }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::client::{Money, Payment};
-    use crate::event::Event;
 
     fn date(text: &str) -> Date {
         period::parse_date(text).unwrap()
@@ -864,6 +1106,72 @@ mod tests {
         assert!(book.check_in(&id, update(None, Some(11))).is_err());
         let other = vec![Update { key_result: "x".into(), value: Some(1.0), confidence: None }];
         assert!(book.check_in(&id, CheckIn { updates: other, ..CheckIn::default() }).is_err());
+    }
+
+    #[test]
+    fn copies_of_the_goals_end_up_equal() {
+        let mut computer = Book::default();
+        let a = computer.put(manual(0.0, 10.0)).unwrap();
+        let b = computer.put(manual(0.0, 10.0)).unwrap();
+        let mut web = Book::default();
+        web.merge(computer.goals.clone(), computer.deleted.clone());
+        assert_eq!(web.goals.len(), 2);
+
+        // Each side checks in without knowing of the other, one is edited
+        // on the web and the other deleted on the computer.
+        computer.check_in(&a, update(Some(3.0), None)).unwrap();
+        web.check_in(&a, CheckIn { date: "2026-11-03".into(), ..update(Some(5.0), None) }).unwrap();
+        web.put(Goal { id: a.clone(), title: "Bigger".into(), ..manual(0.0, 10.0) }).unwrap();
+        computer.delete(&b);
+        web.check_in(&b, update(Some(1.0), None)).unwrap();
+
+        let old = computer.clone();
+        computer.merge(web.goals.clone(), web.deleted.clone());
+        web.merge(old.goals, old.deleted);
+        assert_eq!((&computer.goals, &computer.deleted), (&web.goals, &web.deleted));
+        assert_eq!((web.goals.len(), web.goals[0].title.as_str(), web.goals[0].checkins.len()), (1, "Bigger", 2));
+        assert_eq!(web.goals[0].assess(None, date("2026-11-06")).score, 0.5);
+        let again = web.clone();
+        web.merge(computer.goals, computer.deleted);
+        assert_eq!(web, again);
+    }
+
+    #[test]
+    fn the_newest_plan_of_a_year_wins() {
+        let plan = |vision: &str| Year { vision: vision.into(), thanks: vec![Thanks::default()], ..Year::default() };
+        let mut computer = Book::default();
+        computer.put_year("2027", plan("a house")).unwrap();
+        assert!(computer.years["2027"].thanks.is_empty());
+        assert!(computer.put_year("next", plan("")).is_err());
+        assert!(computer.put_year("2027", plan(&"x".repeat(200_000))).is_err());
+        let mut web = Book::default();
+        web.merge_years(computer.years.clone());
+        web.put_year("2027", plan("a house by the sea")).unwrap();
+        web.merge_years(computer.years.clone());
+        computer.merge_years(web.years.clone());
+        assert_eq!((computer.years["2027"].vision.as_str(), &computer.years), ("a house by the sea", &web.years));
+    }
+
+    #[test]
+    fn each_week_is_recorded_on_its_own() {
+        let store = Store::open_in_memory().unwrap();
+        assert_eq!(track(&store, 0, &TimeZone::UTC).unwrap(), Shared::default());
+        let mut book = Book::default();
+        let id = book.put(Goal { due: "2026-12-31".into(), ..manual(0.0, 10.0) }).unwrap();
+        book.check_in(&id, update(Some(2.0), None)).unwrap();
+        book.save(&store).unwrap();
+        // Friday 20, Sunday 22 and Monday 23 of November 2026.
+        let friday = 1_795_132_800_000;
+        track(&store, friday, &TimeZone::UTC).unwrap();
+        let stamp = Book::load(&store).unwrap().goals[0].updated_ms;
+        book.check_in(&id, update(Some(4.0), None)).unwrap();
+        book.save(&store).unwrap();
+        track(&store, friday + 2 * DAY_MS, &TimeZone::UTC).unwrap();
+        let shared = track(&store, friday + 3 * DAY_MS, &TimeZone::UTC).unwrap();
+        let weeks: Vec<_> = shared.goals[0].history.iter().map(|s| (s.week.as_str(), s.date.as_str(), s.score)).collect();
+        assert_eq!(weeks, [("2026-11-16", "2026-11-22", 0.4), ("2026-11-23", "2026-11-23", 0.4)]);
+        // Looking is not changing: it does not win over an edit made elsewhere.
+        assert!(stamp > 0 && stamp <= shared.goals[0].updated_ms);
     }
 
     #[test]

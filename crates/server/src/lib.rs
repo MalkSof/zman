@@ -98,6 +98,13 @@ pub fn app(state: AppState) -> Router {
         .with_state(state)
 }
 
+/// The OKR screen of the desktop app, for servers that show it on the web.
+pub mod okr_ui {
+    pub const JS: &str = include_str!("../../desktop/ui/goals.js");
+    pub const YEAR_JS: &str = include_str!("../../desktop/ui/year.js");
+    pub const CSS: &str = include_str!("../../desktop/ui/style.css");
+}
+
 async fn index() -> Html<&'static str> {
     Html(
         "<!doctype html><meta charset=utf-8><title>zman</title>\

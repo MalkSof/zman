@@ -68,6 +68,7 @@
       ],
       initiatives: [say("Checkout nuevo en producción", "New checkout live"), say("Recuperar carritos abandonados", "Win back abandoned carts"), say("Primera campaña", "First campaign")]
         .map((title, i) => ({ title, done_on: i === 0 ? day(-20) : null })),
+      history: [0.04, 0.09, 0.16, 0.19, 0.22, 0.27].map((score, i) => ({ week: day(-7 * (6 - i)), date: day(-7 * (6 - i)), score })),
       checkins: [
         { date: day(-20), by_assistant: false, note: say("Salió el checkout nuevo.", "The new checkout is live."), next_step: "",
           updates: [{ key_result: "k1", value: 130, confidence: 5 }, { key_result: "k2", value: 71, confidence: 6 }, { key_result: "k3", value: 10, confidence: 5 }] },
@@ -87,6 +88,7 @@
     },
   ];
   const repos = { Acme: [{ path: "C:\\Proyectos\\acme-tienda", name: "acme-tienda", error: null }] };
+  const years = {};
   // The same rules as crates/core/src/goal.rs, short.
   const assessGoal = (g) => {
     const at = (d) => Date.parse(d) / 86400000;
@@ -137,6 +139,7 @@
     today: day(0),
     baseline_days: 90,
     quarters: quarters(),
+    years,
     goals: goalList.map((g) => {
       const linked = (repos[g.client] || []).length > 0;
       const subjects = lang === "es" ? ["Panel: filtros por fecha", "Panel: exportar a Excel", "Checkout: pago en cuotas"] : ["Panel: date filters", "Panel: export to Excel", "Checkout: pay in installments"];
@@ -152,6 +155,7 @@
   });
   const goalCommands = {
     get_goals: () => goalsReply(),
+    save_year: ({ year, plan }) => { years[year] = { ...plan, updated_ms: Date.now() }; return goalsReply(); },
     save_goal: ({ goal }) => {
       goal.key_results.forEach((kr, i) => { kr.id = kr.id || "k" + Date.now() + i; });
       const old = goalList.find((g) => g.id === goal.id);

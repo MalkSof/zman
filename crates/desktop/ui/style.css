@@ -417,3 +417,33 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
 .baseline { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; margin-top: 10px; }
 .baseline:empty { display: none; }
 .goal-form .form-actions { margin-top: 18px; }
+.weeks { position: relative; display: flex; align-items: flex-end; gap: 4px; height: 72px; margin: 10px 0 6px; border-bottom: 1px solid var(--axis); }
+.weeks > span { flex: 1; max-width: 28px; height: 100%; display: flex; align-items: flex-end; }
+.weeks i { display: block; width: 100%; border-radius: 3px 3px 0 0; background: var(--accent); }
+.weeks b { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--muted); }
+
+/* Plan of the year */
+#year-dialog { width: min(680px, calc(100vw - 32px)); }
+.year-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; padding: 12px 16px; border-radius: 12px; background: var(--surface-2); font-size: 13px; color: var(--ink-2); }
+.year-card > div { display: grid; gap: 2px; min-width: 0; }
+.year-card b { color: var(--ink); font-size: 14.5px; font-weight: 600; }
+.year-card .step { padding: 2px 0; }
+.year-card .ghost-btn { flex: none; background: var(--surface); }
+.year-steps { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 16px; }
+.year-steps button { flex: 1; border: 0; border-bottom: 2px solid var(--border); background: none; padding: 8px 6px; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+.year-steps button[aria-current] { border-color: var(--accent); color: var(--ink); font-weight: 600; }
+.year-form > h3 { margin: 18px 0 0; font-size: 14px; }
+.year-form > .chip-btn { margin-top: 10px; }
+.year-form .form-actions { align-items: center; }
+.year-thanks, .year-pair { display: grid; gap: 8px; margin-top: 8px; align-items: center; }
+.year-thanks { grid-template-columns: 84px minmax(0, 1fr) 124px 30px; font-size: 13px; color: var(--ink-2); }
+.year-pair { grid-template-columns: 1fr 1fr; }
+.year-form :is(.year-thanks, .year-pair) input { min-width: 0; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: var(--ink); font: inherit; font-size: 13px; user-select: text; cursor: text; }
+.year-recall { display: grid; gap: 4px; font-size: 13px; color: var(--ink-2); }
+@media (max-width: 560px) {
+  .year-thanks { grid-template-columns: minmax(0, 1fr) 110px 30px; }
+  .year-thanks > span:not(:empty) { grid-column: 1 / -1; }
+  .year-thanks > span:empty { display: none; }
+  .year-pair { grid-template-columns: 1fr; }
+  .year-card { align-items: flex-start; flex-direction: column; }
+}
