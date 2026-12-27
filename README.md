@@ -44,7 +44,8 @@ of this repository, of the crates and of the command line tool.
   client). Window titles are never exposed through MCP. If you link a git
   repository to a client, an assistant on this computer can also read the
   dates and titles of its commits, never the code.
-- An assistant on this computer can save payments and OKRs of your clients.
+- An assistant on this computer can save payments, OKRs and your goals for the
+  year.
   It can start or end a focus session only after you turn that on.
 - Nothing leaves your computer unless you sign in to a sync server, and you
   can keep window titles and OKRs local even then.
@@ -115,7 +116,7 @@ distractions for an hour"* just works.
 
 For clients, on your own computer: `time_by_client`, `record_payment`, and
 the ones for [OKRs](#okrs-per-client): `list_okrs`, `okr_evidence`, `set_okr`,
-`check_in_okr` and `close_okr`.
+`check_in_okr`, `close_okr`, `get_year_plan` and `set_year_plan`.
 
 ## OKRs per client
 
@@ -147,7 +148,7 @@ you got there, and see every day whether you are on pace.
 **Goals for the year**, next to the OKRs, is a guided exercise in four steps:
 review the last year, sense what hurts, visualize a year from now, and plan
 backwards to this week. The three-month milestone can become an OKR.
-Assistants are not given it.
+An assistant can take you through it (`get_year_plan`, `set_year_plan`).
 
 Where each OKR stands is recorded every week on its own, so you can see it move
 even if you skip a check-in.
@@ -156,7 +157,8 @@ If you connect the app to [Tu Hora Vale](https://app.tuhoravale.com), your OKRs
 are also in the web panel and both copies stay equal: change them wherever you
 are. Repository folders and commit titles never leave this computer; the panel
 only gets how many commits there were. `okrs = false` under `[sync]` keeps the
-OKRs here too. An assistant connected through a sync server does not see them.
+OKRs here too. An assistant connected through the web sees OKRs and goals only
+if you turn that on in the panel, and never the commit titles.
 Reading repositories needs `git` installed.
 
 ## Focus and blocking

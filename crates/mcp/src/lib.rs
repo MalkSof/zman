@@ -13,6 +13,8 @@
 mod goals;
 mod tools;
 
+pub use goals::GoalBook;
+
 use jiff::tz::TimeZone;
 use serde_json::{Value, json};
 use zman_core::{Categories, Event, Range};
@@ -65,6 +67,8 @@ how a client is going or what to work on, okr_evidence to judge one against the 
 repositories, set_okr to write one with them, check_in_okr for the weekly check-in and close_okr to grade \
 it at the end of the cycle. Follow the method: few objectives, key results that are outcomes with a \
 number, 0.7 is a success for an aspirational one. Be candid: activity is not progress. \
+When get_year_plan is offered, the user plans the year there (\"Metas\"): when they want to set goals for \
+the year, or review them, read it and guide them through its four steps with set_year_plan. \
 When start_focus is offered, use it to block distracting websites for a while if the user asks to focus. \
 Dates are YYYY-MM-DD in the user's time zone and ranges are inclusive.";
 
@@ -145,8 +149,9 @@ pub struct Server<'a> {
     pub focus: Option<&'a dyn FocusControl>,
     /// Present only on the user's own computer, where clients and payments live.
     pub clients: Option<&'a dyn ClientBook>,
-    /// Present only on the user's own computer, where goals and repositories live.
-    pub goals: Option<&'a zman_core::Store>,
+    /// Present on the user's own computer, and on servers that keep a copy
+    /// of the goals when the user allowed it.
+    pub goals: Option<&'a dyn GoalBook>,
     pub categories: Categories,
     /// Time zone used when a tool call does not name one.
     pub default_tz: TimeZone,
@@ -384,6 +389,29 @@ mod tests {
             .handle(&json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "start_focus"}}))
             .unwrap();
         assert_eq!(reply["error"]["code"], -32602);
+    }
+
+    #[test]
+    fn the_year_is_planned_step_by_step() {
+        let store = store();
+        let server = Server { goals: Some(&store), ..server(&store) };
+        let (empty, _) = call(&server, "get_year_plan", json!({"year": "2027"}));
+        assert_eq!(empty["missing"].as_array().unwrap().len(), 8);
+        let moment = json!({"month": "2026-03", "text": " Trip with friends ", "kind": "person"});
+        for _ in 0..2 {
+            let (plan, failed) = call(&server, "set_year_plan", json!({"year": "2027", "thanks": [moment], "envies": [{"who": "Ana", "what_they_want": "Free Fridays"}]}));
+            assert!(!failed, "{plan}");
+            // Said twice, written once.
+            assert_eq!((plan["thanks"].as_array().unwrap().len(), plan["envies"].as_array().unwrap().len()), (1, 1));
+        }
+        let (plan, _) = call(&server, "set_year_plan", json!({"year": "2027", "vision": "I work four days", "week": "Send a proposal", "envies": [], "replace": true}));
+        assert_eq!((&plan["thanks"][0]["text"], &plan["vision"], &plan["week_done"]), (&json!("Trip with friends"), &json!("I work four days"), &json!(false)));
+        assert!(plan["envies"].as_array().unwrap().is_empty());
+        assert_eq!(call(&server, "set_year_plan", json!({"year": "2027", "week_done": true})).0["week_done"], true);
+        for wrong in [json!({"month": "2025-03", "text": "x"}), json!({"month": "2026-13", "text": "x"}), json!({"month": "2026-03", "text": "x", "kind": "pet"})] {
+            assert!(call(&server, "set_year_plan", json!({"year": "2027", "thanks": [wrong]})).1);
+        }
+        assert!(call(&server, "set_year_plan", json!({"year": "soon", "vision": "x"})).1);
     }
 
     #[test]

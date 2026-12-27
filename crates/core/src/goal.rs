@@ -55,7 +55,7 @@ pub struct Book {
 
 /// The plan for a year, in four steps: what was good about the last one,
 /// what hurts today, the life wanted a year from now, and the way back from
-/// there to this week. It is personal: assistants are not given it.
+/// there to this week.
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Year {
@@ -116,6 +116,9 @@ pub struct Shared {
     pub years: BTreeMap<String, Year>,
     /// Counts of commits by goal id: only the computer has repositories.
     pub activity: BTreeMap<String, Activity>,
+    /// Kept by the web panel alone: whether the assistants connected through
+    /// it may read and write all this.
+    pub assistants: bool,
 }
 
 /// An objective with its key results.
@@ -777,7 +780,7 @@ pub fn track(store: &Store, now_ms: i64, tz: &TimeZone) -> Result<Shared> {
         book.save(store)?;
     }
     let activity = view.goals.into_iter().filter_map(|g| Some((g.goal.id, g.activity?))).collect();
-    Ok(Shared { goals: book.goals, deleted: book.deleted, years: book.years, activity })
+    Ok(Shared { goals: book.goals, deleted: book.deleted, years: book.years, activity, assistants: false })
 }
 
 /// Takes in what the web panel answered.
@@ -790,6 +793,11 @@ pub fn receive(store: &Store, shared: Shared) -> Result<()> {
         book.save(store)?;
     }
     Ok(())
+}
+
+/// The year being planned: from November on, the next one.
+pub fn plan_year(today: Date) -> String {
+    (today.year() + i16::from(today.month() >= 11)).to_string()
 }
 
 /// First and last day of the quarter `today` is in, or of one `ahead`.

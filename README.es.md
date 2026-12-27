@@ -45,8 +45,8 @@ nombre de este repositorio, de los crates y de la herramienta de terminal.
   conectás un repositorio de git a un cliente, un asistente en esta
   computadora también puede leer las fechas y los títulos de sus commits,
   nunca el código.
-- Un asistente en esta computadora puede anotar cobros y OKR de tus
-  clientes. Iniciar o terminar una sesión de foco, solo después de que lo
+- Un asistente en esta computadora puede anotar cobros, OKR y tus
+  metas del año. Iniciar o terminar una sesión de foco, solo después de que lo
   actives.
 - Nada sale de tu computadora salvo que inicies sesión en un servidor de sync,
   y aun así podés dejar los títulos de ventana y los OKR solo en tu equipo.
@@ -119,7 +119,7 @@ directo.
 
 Para los clientes, en tu propia computadora: `time_by_client`,
 `record_payment`, y las de [OKR](#okr-por-cliente): `list_okrs`, `okr_evidence`,
-`set_okr`, `check_in_okr` y `close_okr`.
+`set_okr`, `check_in_okr`, `close_okr`, `get_year_plan` y `set_year_plan`.
 
 ## OKR por cliente
 
@@ -152,7 +152,8 @@ llegaste, y mirá todos los días si venís en ritmo.
 **Metas del año**, al lado de los OKR, es una guía de cuatro pasos: revisar el
 año que pasó, sentir qué te molesta, visualizar tu vida en un año y planificar
 para atrás hasta esta semana. El hito de tres meses se puede convertir en un
-OKR. Los asistentes no lo reciben.
+OKR. Un asistente te puede llevar paso a paso (`get_year_plan`,
+`set_year_plan`).
 
 Cada semana se registra solo en qué puntaje está cada OKR, así ves cómo se
 mueve aunque te saltees un check-in.
@@ -162,7 +163,8 @@ también están en el panel web y las dos copias quedan iguales: cambialos desde
 donde estés. Las carpetas de los repositorios y los títulos de los commits nunca
 salen de esta computadora; al panel solo le llega cuántos commits hubo. Con
 `okrs = false` en `[sync]` los OKR también quedan acá. Un asistente conectado
-por un servidor de sync no los ve. Para leer repositorios hace falta tener `git`
+por la web ve los OKR y las metas solo si lo activás en el panel, y nunca los
+títulos de los commits. Para leer repositorios hace falta tener `git`
 instalado.
 
 ## Foco y bloqueo

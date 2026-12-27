@@ -335,7 +335,7 @@ function goalDetail(goal) {
       ${goal.activity ? `<p class="goal-moves">${esc(goalMovement(goal))}</p>` : ""}
       ${commits ? `<ul class="commits">${commits}</ul>` : ""}
     </section>
-    ${active && !state.web ? `<section class="conn"><h3>${esc(t.askTitle)}</h3>
+    ${active ? `<section class="conn"><h3>${esc(t.askTitle)}</h3>
       <div class="copy-row"><code id="goal-ask">${esc(t.askText(goal.title, goal.client))}</code><button class="ghost-btn" data-copy-ask>${esc(t.copy)}</button></div></section>` : ""}
     ${grading ? `<form id="grade-form" class="conn client-edit goal-form"><h3>${esc(t.gradeTitle)}</h3>
       <p>${esc(t.gradeScore(score(a.score), score(a.success)))}</p>

@@ -194,7 +194,7 @@ fn login_form(es: bool, params: &AuthorizeParams, client: &OauthClient, error: O
     let (title, lead, email, password, button, note) = if es {
         (
             "Conectar con zman",
-            format!("<b>{}</b> quiere leer tus resúmenes de tiempo (totales por categoría, app y sitio). No puede ver títulos de ventanas ni modificar nada.", escape(&client.name)),
+            format!("<b>{}</b> quiere leer tus resúmenes de tiempo (totales por categoría, app y sitio). No puede ver títulos de ventanas. Tus OKR y tus metas los puede leer y anotar solo si lo permitís en tu panel.", escape(&client.name)),
             "Email",
             "Contraseña",
             "Iniciar sesión y permitir",
@@ -203,7 +203,7 @@ fn login_form(es: bool, params: &AuthorizeParams, client: &OauthClient, error: O
     } else {
         (
             "Connect to zman",
-            format!("<b>{}</b> wants to read your time summaries (totals per category, app and site). It cannot see window titles or change anything.", escape(&client.name)),
+            format!("<b>{}</b> wants to read your time summaries (totals per category, app and site). It cannot see window titles. It can read and write your OKRs and goals only if you allow it in your panel.", escape(&client.name)),
             "Email",
             "Password",
             "Sign in and allow",

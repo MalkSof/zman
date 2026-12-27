@@ -18,6 +18,7 @@ Object.assign(TEXT.en, {
   yearKeep: "To keep", yearFix: "To solve", yearWant: "To reach",
   yearPlan: "Now backwards: from that day to this week.", yearHalf: (m) => `Halfway, in ${m}: what has already happened?`, yearQuarter: (m) => `In three months, in ${m}: what is the first milestone?`,
   yearHabits: "What habits keep it going?", yearThisWeek: "One concrete thing for this week", yearToOkr: "Turn the three-month milestone into an OKR", yearSaved: "Saved",
+  yearAsk: "Or do it talking with your assistant: copy this to Claude or ChatGPT, connected to Tu Hora Vale", yearAskText: (y) => `Let's do my ${y} goals in Tu Hora Vale: read what I have, take me through the four steps one question at a time, and save it as I answer.`,
 });
 Object.assign(TEXT.es, {
   yearTitle: (y) => `Metas ${y}`, yearLead: "Cuatro pasos, media hora. Todo se guarda solo.",
@@ -36,6 +37,7 @@ Object.assign(TEXT.es, {
   yearKeep: "Para conservar", yearFix: "Para resolver", yearWant: "Para alcanzar",
   yearPlan: "Ahora para atrás: desde ese día hasta esta semana.", yearHalf: (m) => `A mitad de camino, en ${m}: ¿qué ya pasó?`, yearQuarter: (m) => `En tres meses, en ${m}: ¿cuál es el primer hito?`,
   yearHabits: "¿Qué hábitos lo sostienen?", yearThisWeek: "Una cosa concreta para esta semana", yearToOkr: "Convertir el hito de tres meses en un OKR", yearSaved: "Guardado",
+  yearAsk: "O hacelo charlando con tu asistente: copiale esto a Claude o ChatGPT, conectado a Tu Hora Vale", yearAskText: (y) => `Hagamos mis Metas ${y} en Tu Hora Vale: leé lo que ya tengo, llevame por los cuatro pasos de a una pregunta por vez y guardalo a medida que te contesto.`,
 });
 
 const yearDialog = document.createElement("dialog");
@@ -116,7 +118,8 @@ function renderYear() {
     <form class="client-edit goal-form year-form">${yearSteps[step](plan, year)}
     <p class="conn-error" id="year-error" hidden></p>
     <div class="form-actions">${step < 3 ? `<button class="primary-btn">${esc(t.yearNext)}</button>` : `<button class="primary-btn">${esc(t.yearDone)}</button>`}
-      ${step ? `<button type="button" class="ghost-btn" data-year-step="${step - 1}">${esc(t.yearBack)}</button>` : ""}<span class="hint" id="year-saved" role="status"></span></div></form>`;
+      ${step ? `<button type="button" class="ghost-btn" data-year-step="${step - 1}">${esc(t.yearBack)}</button>` : ""}<span class="hint" id="year-saved" role="status"></span></div></form>
+    <section class="conn"><p>${esc(t.yearAsk)}</p><div class="copy-row"><code id="year-ask">${esc(t.yearAskText(year))}</code><button type="button" class="ghost-btn" data-year-copy>${esc(t.copy)}</button></div></section>`;
   countThanks();
 }
 
@@ -192,7 +195,10 @@ yearDialog.addEventListener("click", async (event) => {
   const data = button.dataset;
   if ("yearClose" in data) leaveStep(null);
   else if ("yearStep" in data) leaveStep(Number(data.yearStep));
-  else if ("yearMore" in data) {
+  else if ("yearCopy" in data) {
+    await navigator.clipboard.writeText($("year-ask").textContent);
+    button.textContent = t.copied;
+  } else if ("yearMore" in data) {
     const row = button.closest("[data-month]");
     row.insertAdjacentHTML("afterend", thanksRow({ month: row.dataset.month, text: "", kind: "" }, false));
     row.nextElementSibling.querySelector("input").focus();

@@ -10,7 +10,7 @@ use jiff::tz::TimeZone;
 use serde_json::Value;
 use tokio::runtime::Handle;
 use zman_core::{Categories, CategoryRule, Event, Lang, Range};
-use zman_mcp::{EventSource, Server};
+use zman_mcp::{EventSource, GoalBook, Server};
 
 use crate::db::{Db, TokenKind, User};
 use crate::{AppState, authenticate};
@@ -42,6 +42,15 @@ fn time_zone_of(user: &User) -> TimeZone {
 }
 
 pub async fn handle(State(state): State<AppState>, headers: HeaderMap, Json(message): Json<Value>) -> Response {
+    answer(state, headers, message, |_| None).await
+}
+
+/// Same, for servers that keep the goals of their users. `goals` runs in a
+/// blocking thread and says where they are, if the user allows it.
+pub async fn answer<F>(state: AppState, headers: HeaderMap, message: Value, goals: F) -> Response
+where
+    F: FnOnce(&User) -> Option<Box<dyn GoalBook>> + Send + 'static,
+{
     let user = match authenticate(&state, &headers, TokenKind::Access).await {
         Ok((_, token)) => match state.db.user_by_id(&token.user_id).await {
             Ok(Some(user)) => user,
@@ -52,7 +61,8 @@ pub async fn handle(State(state): State<AppState>, headers: HeaderMap, Json(mess
 
     let source = UserEvents { db: state.db.clone(), user_id: user.id.clone(), runtime: Handle::current() };
     let reply = tokio::task::spawn_blocking(move || {
-        let server = Server { source: &source, categories: categories_of(&user), default_tz: time_zone_of(&user), focus: None, clients: None, goals: None };
+        let goals = goals(&user);
+        let server = Server { source: &source, categories: categories_of(&user), default_tz: time_zone_of(&user), focus: None, clients: None, goals: goals.as_deref() };
         server.handle(&message)
     })
     .await;

@@ -1,18 +1,40 @@
-//! Tools over the OKRs of each client (see `zman_core::goal`). Only offered
-//! on the user's own computer, where the OKRs and the repositories are.
+//! Tools over the plan of the year and the OKRs of each client (see
+//! `zman_core::goal`). Repositories are only on the user's own computer.
 
 use jiff::Timestamp;
 use jiff::tz::TimeZone;
 use serde_json::{Value, json};
-use zman_core::goal::{self, Ambition, Book, CheckIn, Goal, GoalView, Initiative, KeyResult, Kind, State, Update};
-use zman_core::{Settings, Store, period};
+use zman_core::goal::{self, Ambition, Book, CheckIn, Goal, GoalView, Initiative, KeyResult, Kind, Overview, Pair, State, Thanks, Update};
+use zman_core::{Store, period};
 
-pub const NAMES: &[&str] = &["list_okrs", "okr_evidence", "set_okr", "check_in_okr", "close_okr"];
+/// Where the goals are kept.
+pub trait GoalBook {
+    /// Where every goal stands now.
+    fn overview(&self, tz: &TimeZone) -> Result<Overview, String>;
+    /// Changes the goals and saves them, or neither. `change` may run more
+    /// than once, on a newer copy each time.
+    fn edit(&self, change: &(dyn Fn(&mut Book) -> Result<(), String> + Sync)) -> Result<(), String>;
+}
+
+impl GoalBook for Store {
+    fn overview(&self, tz: &TimeZone) -> Result<Overview, String> {
+        goal::overview(self, zman_core::now_ms(), tz).map_err(text)
+    }
+
+    fn edit(&self, change: &(dyn Fn(&mut Book) -> Result<(), String> + Sync)) -> Result<(), String> {
+        let mut book = Book::load(self).map_err(text)?;
+        change(&mut book)?;
+        book.save(self).map_err(text)
+    }
+}
+
+pub const NAMES: &[&str] = &["list_okrs", "okr_evidence", "set_okr", "check_in_okr", "close_okr", "get_year_plan", "set_year_plan"];
 
 const DEFAULT_COMMITS: usize = 60;
 
 pub fn definitions() -> Value {
     let date = |description: &str| json!({ "type": "string", "format": "date", "description": description });
+    let year = json!({ "type": "string", "description": "YYYY. The year being planned when it is left out: from November on, the next one." });
     let id = json!({ "type": "string", "description": "Id of the OKR, from list_okrs." });
     let write = json!({ "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false });
     json!([
@@ -113,16 +135,63 @@ pub fn definitions() -> Value {
             }, "required": ["okr_id", "learned"] },
             "annotations": write,
         },
+        {
+            "name": "get_year_plan",
+            "description": "The user's plan for a year (\"Metas\" in the app), made in four steps. 1 Review: at \
+                least 12 moments of the year before they are grateful for, one a month, each an experience, \
+                a person or a thing. 2 Sense: what bothers them today with its root cause, and whom they \
+                envy in a good way. 3 Visualize: an ordinary day a year from now, in the present tense. \
+                4 Plan: backwards, what has happened by June, the milestone for March, the habits and one \
+                concrete thing for this week. It says what is still missing. It is personal: be warm and \
+                discreet, and do not bring it up in other conversations.",
+            "inputSchema": { "type": "object", "properties": { "year": year }, "required": [] },
+            "annotations": { "readOnlyHint": true, "openWorldHint": false },
+        },
+        {
+            "name": "set_year_plan",
+            "description": "Writes in the user's plan for a year what they told you. Go one step at a time and \
+                ask, a couple of questions per message, using their own words: never fill it in with things \
+                they did not say. In step 1 offer to go month by month; if you can see their calendar or \
+                photos and they agree, suggest moments and let them choose. In step 2 ask why until the \
+                cause shows. In step 3 help them write it from what they are grateful for and what they want \
+                solved. In step 4 work backwards. Save after each answer. Lists are added to what is there; \
+                send replace: true with the whole list to correct or remove. Texts replace the previous one. \
+                When the plan is done, offer to turn the March milestone into an OKR with set_okr.",
+            "inputSchema": { "type": "object", "properties": {
+                "year": year,
+                "thanks": { "type": "array", "items": { "type": "object", "properties": {
+                    "month": { "type": "string", "description": "YYYY-MM, of the year before the plan's." },
+                    "text": { "type": "string" },
+                    "kind": { "type": "string", "enum": ["experience", "person", "thing"] },
+                }, "required": ["month", "text"] } },
+                "frustrations": { "type": "array", "items": { "type": "object", "properties": {
+                    "what": { "type": "string" }, "root_cause": { "type": "string" },
+                }, "required": ["what"] } },
+                "envies": { "type": "array", "items": { "type": "object", "properties": {
+                    "who": { "type": "string" }, "what_they_want": { "type": "string", "description": "What of that person's the user wants." },
+                }, "required": ["who"] } },
+                "replace": { "type": "boolean", "default": false, "description": "The lists sent take the place of the ones saved." },
+                "vision": { "type": "string" },
+                "half": { "type": "string", "description": "What has happened by June." },
+                "quarter": { "type": "string", "description": "The first milestone, by March." },
+                "habits": { "type": "string" },
+                "week": { "type": "string", "description": "One concrete thing for this week." },
+                "week_done": { "type": "boolean" },
+            }, "required": [] },
+            "annotations": write,
+        },
     ])
 }
 
-pub fn call(store: &Store, name: &str, args: &Value, tz: &TimeZone) -> Result<Value, String> {
+pub fn call(store: &dyn GoalBook, name: &str, args: &Value, tz: &TimeZone) -> Result<Value, String> {
     match name {
         "list_okrs" => list(store, args, tz),
         "okr_evidence" => evidence(store, args, tz),
         "set_okr" => set(store, args, tz),
         "check_in_okr" => check_in(store, args, tz),
         "close_okr" => close(store, args, tz),
+        "get_year_plan" => year_plan(store, args, tz),
+        "set_year_plan" => set_year_plan(store, args, tz),
         _ => Err(format!("Unknown tool: {name}")),
     }
 }
@@ -183,8 +252,8 @@ fn goal_json(view: &GoalView, tz: &TimeZone) -> Value {
     })
 }
 
-fn list(store: &Store, args: &Value, tz: &TimeZone) -> Result<Value, String> {
-    let view = goal::overview(store, zman_core::now_ms(), tz).map_err(text)?;
+fn list(store: &dyn GoalBook, args: &Value, tz: &TimeZone) -> Result<Value, String> {
+    let view = store.overview(tz)?;
     let client = string(args, "client").map(|c| c.trim().to_lowercase());
     let closed = args.get("include_closed").and_then(Value::as_bool).unwrap_or(false);
     let wanted = |name: &str| client.as_ref().is_none_or(|c| name.to_lowercase() == *c);
@@ -207,13 +276,13 @@ fn list(store: &Store, args: &Value, tz: &TimeZone) -> Result<Value, String> {
     }))
 }
 
-fn evidence(store: &Store, args: &Value, tz: &TimeZone) -> Result<Value, String> {
+fn evidence(store: &dyn GoalBook, args: &Value, tz: &TimeZone) -> Result<Value, String> {
     let id = string(args, "okr_id").ok_or("okr_id is required")?;
     let limit = match args.get("commits") {
         None | Some(Value::Null) => DEFAULT_COMMITS,
         Some(n) => n.as_u64().filter(|n| *n <= 300).ok_or("commits must be an integer between 0 and 300")? as usize,
     };
-    let view = goal::overview(store, zman_core::now_ms(), tz).map_err(text)?;
+    let view = store.overview(tz)?;
     let goal = view.goals.iter().find(|g| g.goal.id == id).ok_or(format!("There is no OKR with id \"{id}\""))?;
     let repos = view.clients.iter().find(|c| c.name == goal.goal.client).map(|c| &c.repos);
     let mut out = goal_json(goal, tz);
@@ -226,29 +295,36 @@ fn evidence(store: &Store, args: &Value, tz: &TimeZone) -> Result<Value, String>
         .collect();
     out["repository_problems"] =
         repos.into_iter().flatten().filter_map(|r| r.error.as_ref().map(|e| json!({ "name": r.name, "problem": e }))).collect();
-    if repos.is_none_or(|r| r.is_empty()) {
+    if goal.activity.is_none() && repos.is_none_or(|r| r.is_empty()) {
         out["note"] = json!("No repository is linked to this client. The user can link them in the Tu Hora Vale app, inside the OKR.");
     }
     Ok(out)
 }
 
 /// What the client paid per hour in the last 90 days.
-fn rate_now(store: &Store, client: &str, currency: &str, tz: &TimeZone) -> Result<f64, String> {
-    let view = goal::overview(store, zman_core::now_ms(), tz).map_err(text)?;
-    let usage = view.clients.into_iter().find(|c| c.name == client).and_then(|c| c.baseline);
-    let rate = usage.and_then(|u| u.per_hour.into_iter().find(|m| m.currency.eq_ignore_ascii_case(currency)));
-    Ok(rate.map_or(0.0, |m| m.amount))
+fn rate_now(view: &Overview, client: &str, currency: &str) -> f64 {
+    let usage = view.clients.iter().find(|c| c.name == client).and_then(|c| c.baseline.as_ref());
+    usage.and_then(|u| u.per_hour.iter().find(|m| m.currency.eq_ignore_ascii_case(currency))).map_or(0.0, |m| m.amount)
 }
 
-fn set(store: &Store, args: &Value, tz: &TimeZone) -> Result<Value, String> {
-    let mut book = Book::load(store).map_err(text)?;
+fn set(store: &dyn GoalBook, args: &Value, tz: &TimeZone) -> Result<Value, String> {
+    let view = store.overview(tz)?;
+    let saved = std::sync::Mutex::new(String::new());
+    store.edit(&|book| {
+        *saved.lock().unwrap() = set_in(book, &view, args)?;
+        Ok(())
+    })?;
+    let id = saved.into_inner().unwrap();
+    evidence(store, &json!({ "okr_id": id, "commits": 0 }), tz)
+}
+
+fn set_in(book: &mut Book, view: &Overview, args: &Value) -> Result<String, String> {
     let mut goal = match string(args, "okr_id") {
         Some(id) => book.goal_mut(&id).map_err(text)?.clone(),
         None => Goal::default(),
     };
     if let Some(name) = string(args, "client") {
-        let clients = Settings::load(store).map_err(text)?.clients;
-        let names: Vec<&str> = clients.iter().map(|c| c.name.as_str()).collect();
+        let names: Vec<&str> = view.clients.iter().map(|c| c.name.as_str()).collect();
         goal.client = names
             .iter()
             .find(|n| n.trim().to_lowercase() == name.trim().to_lowercase())
@@ -281,7 +357,7 @@ fn set(store: &Store, args: &Value, tz: &TimeZone) -> Result<Value, String> {
             let from = match (item["from"].as_f64(), before) {
                 (Some(from), _) => from,
                 (None, Some(kr)) if kr.kind == kind => kr.from,
-                (None, _) if kind == Kind::Rate => rate_now(store, &goal.client, if unit.is_empty() { "ARS" } else { &unit }, tz)?,
+                (None, _) if kind == Kind::Rate => rate_now(view, &goal.client, if unit.is_empty() { "ARS" } else { &unit }),
                 _ => 0.0,
             };
             goal.key_results.push(KeyResult {
@@ -304,20 +380,15 @@ fn set(store: &Store, args: &Value, tz: &TimeZone) -> Result<Value, String> {
             })
             .collect();
     }
-    let id = book.put(goal).map_err(text)?;
-    book.save(store).map_err(text)?;
-    evidence(store, &json!({ "okr_id": id, "commits": 0 }), tz)
+    book.put(goal).map_err(text)
 }
 
-fn check_in(store: &Store, args: &Value, tz: &TimeZone) -> Result<Value, String> {
+fn check_in(store: &dyn GoalBook, args: &Value, tz: &TimeZone) -> Result<Value, String> {
     let id = string(args, "okr_id").ok_or("okr_id is required")?;
     let today = period::today(tz).to_string();
-    let mut book = Book::load(store).map_err(text)?;
-    if let Some(done) = args.get("initiatives_done").and_then(Value::as_array) {
-        for index in done {
-            let index = index.as_u64().ok_or("initiatives_done must be a list of indexes")?;
-            book.set_initiative(&id, index as usize, Some(today.clone())).map_err(text)?;
-        }
+    let mut done = Vec::new();
+    for index in args.get("initiatives_done").and_then(Value::as_array).into_iter().flatten() {
+        done.push(index.as_u64().ok_or("initiatives_done must be a list of indexes")? as usize);
     }
     let mut updates = Vec::new();
     for item in args.get("key_results").and_then(Value::as_array).into_iter().flatten() {
@@ -329,22 +400,125 @@ fn check_in(store: &Store, args: &Value, tz: &TimeZone) -> Result<Value, String>
         updates.push(Update { key_result, value: item["value"].as_f64(), confidence });
     }
     let entry = CheckIn {
-        date: today,
+        date: today.clone(),
         by_assistant: true,
         note: string(args, "note").unwrap_or_default(),
         next_step: string(args, "next_step").unwrap_or_default(),
         updates,
     };
     // Nothing is saved unless all of it is right.
-    book.check_in(&id, entry).map_err(text)?;
-    book.save(store).map_err(text)?;
+    store.edit(&|book| {
+        for index in &done {
+            book.set_initiative(&id, *index, Some(today.clone())).map_err(text)?;
+        }
+        book.check_in(&id, entry.clone()).map_err(text)
+    })?;
     evidence(store, &json!({ "okr_id": id, "commits": 0 }), tz)
 }
 
-fn close(store: &Store, args: &Value, tz: &TimeZone) -> Result<Value, String> {
+fn close(store: &dyn GoalBook, args: &Value, tz: &TimeZone) -> Result<Value, String> {
     let id = string(args, "okr_id").ok_or("okr_id is required")?;
     let dropped = args.get("dropped").and_then(Value::as_bool).unwrap_or(false);
     let state = if dropped { State::Dropped } else { State::Done };
-    goal::close(store, &id, state, &string(args, "learned").unwrap_or_default(), zman_core::now_ms(), tz).map_err(text)?;
+    let learned = string(args, "learned").unwrap_or_default();
+    let view = store.overview(tz)?;
+    store.edit(&|book| book.close(&view, &id, state, &learned).map_err(text))?;
     evidence(store, &json!({ "okr_id": id, "commits": 0 }), tz)
+}
+
+fn year_of(args: &Value, tz: &TimeZone) -> String {
+    string(args, "year").unwrap_or_else(|| goal::plan_year(period::today(tz)))
+}
+
+fn year_plan(store: &dyn GoalBook, args: &Value, tz: &TimeZone) -> Result<Value, String> {
+    let year = year_of(args, tz);
+    let plan = store.overview(tz)?.years.remove(&year).unwrap_or_default();
+    let mut missing = Vec::new();
+    let mut need = |empty: bool, what: &str| {
+        if empty {
+            missing.push(what.to_string());
+        }
+    };
+    need(plan.thanks.len() < 12, &format!("review: {} of 12 moments", plan.thanks.len()));
+    need(plan.frustrations.is_empty(), "sense: frustrations");
+    need(plan.envies.is_empty(), "sense: envies");
+    for (text, name) in [(&plan.vision, "visualize: vision"), (&plan.half, "plan: half"), (&plan.quarter, "plan: quarter"), (&plan.habits, "plan: habits"), (&plan.week, "plan: week")] {
+        need(text.is_empty(), name);
+    }
+    Ok(json!({
+        "year": year,
+        "today": period::today(tz).to_string(),
+        "thanks": plan.thanks,
+        "frustrations": plan.frustrations.iter().map(|p| json!({ "what": p.what, "root_cause": p.why })).collect::<Vec<_>>(),
+        "envies": plan.envies.iter().map(|p| json!({ "who": p.what, "what_they_want": p.why })).collect::<Vec<_>>(),
+        "vision": plan.vision,
+        "half": plan.half,
+        "quarter": plan.quarter,
+        "habits": plan.habits,
+        "week": plan.week,
+        "week_set_on": plan.week_set,
+        "week_done": plan.week_done,
+        "missing": missing,
+    }))
+}
+
+/// Adds `new` to `list`, or puts it in its place.
+fn join<T: PartialEq>(list: &mut Vec<T>, new: Option<Vec<T>>, replace: bool) {
+    let Some(new) = new else { return };
+    if replace {
+        list.clear();
+    }
+    for item in new {
+        if !list.contains(&item) {
+            list.push(item);
+        }
+    }
+}
+
+fn set_year_plan(store: &dyn GoalBook, args: &Value, tz: &TimeZone) -> Result<Value, String> {
+    let year = year_of(args, tz);
+    let today = period::today(tz).to_string();
+    let replace = args.get("replace").and_then(Value::as_bool).unwrap_or(false);
+    let list = |key: &str| args.get(key).filter(|v| !v.is_null()).map(|v| v.as_array().cloned().ok_or(format!("{key} must be a list"))).transpose();
+    let trimmed = |item: &Value, key: &str| string(item, key).unwrap_or_default().trim().to_string();
+    let pairs = |key: &str, what: &str, why: &str| -> Result<Option<Vec<Pair>>, String> {
+        Ok(list(key)?.map(|items| items.iter().map(|i| Pair { what: trimmed(i, what), why: trimmed(i, why) }).collect()))
+    };
+    let mut thanks = Vec::new();
+    for item in list("thanks")?.iter().flatten() {
+        let moment = Thanks { month: trimmed(item, "month"), text: trimmed(item, "text"), kind: trimmed(item, "kind") };
+        // The app shows the twelve months of the year before.
+        let month = moment.month.strip_prefix(&format!("{}-", year.parse::<i32>().map_or(0, |y| y - 1))).and_then(|m| m.parse::<u8>().ok());
+        if moment.month.len() != 7 || !month.is_some_and(|m| (1..=12).contains(&m)) {
+            return Err("month must be YYYY-MM, a month of the year before the plan's".into());
+        }
+        if !["", "experience", "person", "thing"].contains(&moment.kind.as_str()) {
+            return Err("kind must be experience, person or thing".into());
+        }
+        thanks.push(moment);
+    }
+    let thanks = args.get("thanks").filter(|v| !v.is_null()).map(|_| thanks);
+    let frustrations = pairs("frustrations", "what", "root_cause")?;
+    let envies = pairs("envies", "who", "what_they_want")?;
+    store.edit(&|book| {
+        let mut plan = book.years.get(&year).cloned().unwrap_or_default();
+        join(&mut plan.thanks, thanks.clone(), replace);
+        join(&mut plan.frustrations, frustrations.clone(), replace);
+        join(&mut plan.envies, envies.clone(), replace);
+        for (key, field) in [("vision", &mut plan.vision), ("half", &mut plan.half), ("quarter", &mut plan.quarter), ("habits", &mut plan.habits)] {
+            if let Some(value) = string(args, key) {
+                *field = value.trim().to_string();
+            }
+        }
+        if let Some(week) = string(args, "week") {
+            plan.week = week.trim().to_string();
+            plan.week_set = today.clone();
+            plan.week_done = false;
+        }
+        if let Some(done) = args.get("week_done").and_then(Value::as_bool) {
+            plan.week_done = done;
+        }
+        book.put_year(&year, plan).map_err(text)
+    })?;
+    year_plan(store, &json!({ "year": year }), tz)
 }
