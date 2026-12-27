@@ -116,8 +116,38 @@ MOCK = """// Demo data, used when the dashboard runs in a browser instead of ins
       ],
     },
   ];
+  const life = (id, area, title, kr, unit, from, target, now) => ({
+    id, client: "", area, state: "active", closing: null, ambition: "aspirational", start: day(-45), due: day(45), title, why: "", initiatives: [],
+    key_results: [{ id: id + "k", title: kr, kind: "manual", unit, from, target }],
+    checkins: [{ date: day(-2), by_assistant: false, note: "", next_step: "", updates: [{ key_result: id + "k", value: now, confidence: 8 }] }],
+  });
+  goalList.push(
+    life("g3", "spiritual", say("Estudiar un rato todos los días", "Study a little every day"), say("Días de estudio por semana", "Days of study a week"), say("días", "days"), 1, 6, 5),
+    life("g4", "money", say("Seis meses de gastos ahorrados", "Six months of expenses saved"), say("Meses cubiertos", "Months covered"), say("meses", "months"), 0, 6, 3),
+    life("g5", "health", say("Entrenar tres veces por semana", "Work out three times a week"), say("Entrenamientos por semana", "Workouts a week"), say("veces", "times"), 0, 3, 2),
+  );
   const repos = { Acme: [{ path: "C:\\\\Proyectos\\\\acme-tienda", name: "acme-tienda", error: null }] };
-  const years = {};
+  const now = new Date();
+  const planned = now.getFullYear() + (now.getMonth() >= 10 ? 1 : 0);
+  const kinds = ["person", "experience", "person", "experience", "thing", "person", "experience", "person", "experience", "person", "thing", "person"];
+  const moments = lang === "es"
+    ? ["Vacaciones con mis hermanos", "Primer cliente del exterior", "Cumpleaños de mamá", "Corrí mis primeros 10 km", "La silla nueva", "Asado con los de siempre", "Una semana en la montaña", "Nació mi sobrina", "Di mi primera charla", "Viernes de cena en casa", "La bici", "Volver a ver a Tomi"]
+    : ["Holidays with my brothers", "First client abroad", "Mum's birthday", "Ran my first 10 km", "The new chair", "Barbecue with old friends", "A week in the mountains", "My niece was born", "Gave my first talk", "Friday dinners at home", "The bike", "Seeing Tom again"];
+  const years = { [planned]: {
+    thanks: moments.map((text, i) => ({ month: `${planned - 1}-${String(i + 1).padStart(2, "0")}`, text, kind: kinds[i] })),
+    frustrations: [{ what: say("Trabajo de noche", "I work at night"), why: say("Digo que sí a todo", "I say yes to everything") }],
+    envies: [{ what: say("Una colega", "A colleague"), why: say("Tiene los viernes libres", "She has Fridays off") }],
+    vision: say("Trabajo cuatro días por semana, con clientes que me gustan, y los viernes son de mi familia.", "I work four days a week, with clients I like, and Fridays belong to my family."),
+    areas: {
+      spiritual: say("Estudiar un rato todos los días", "Study a little every day"), money: say("Seis meses de gastos ahorrados", "Six months of expenses saved"),
+      projects: say("Lanzar mi propio producto", "Launch my own product"), health: say("Entrenar tres veces por semana", "Work out three times a week"),
+      family: say("Viernes sin computadora", "Fridays without a computer"), learning: say("Hablar inglés sin pensarlo", "Speak Spanish without thinking"),
+      rest: say("Dos viajes, sin notebook", "Two trips, no laptop"),
+    },
+    half: say("Cobro por proyecto y rechacé dos trabajos que no quería.", "I charge per project and turned down two jobs I did not want."),
+    quarter: say("Mi producto tiene diez usuarios", "My product has ten users"), habits: say("Planificar el lunes a la mañana", "Plan on Monday morning"),
+    week: say("Mostrarle la idea a tres personas", "Show the idea to three people"), week_set: day(0), week_done: false,
+  } };
   // The same rules as crates/core/src/goal.rs, short.
   const assessGoal = (g) => {
     const at = (d) => Date.parse(d) / 86400000;
@@ -270,6 +300,8 @@ for folder in (UI, OUT):
         f.write(mock)
 for name in ("style.css", "app.js", "goals.js", "year.js"):
     shutil.copyfile(os.path.join(UI, name), os.path.join(OUT, name))
+for name in ("jakarta.woff2", "jakarta-LICENSE.txt"):
+    shutil.copyfile(os.path.join(UI, name), os.path.join(OUT, name))
 # The demo is part of the home page; search engines should not list it alone.
 page = io.open(os.path.join(UI, "index.html"), encoding="utf-8").read()
 page = page.replace("<title>", '<meta name="robots" content="noindex">\n  <title>', 1)
@@ -279,4 +311,31 @@ for name in ("style.css", "mock.js", "app.js", "goals.js", "year.js"):
     page = page.replace('"%s"' % name, '"%s?v=%s"' % (name, stamp), 1)
 with io.open(os.path.join(OUT, "index.html"), "w", encoding="utf-8", newline="\n") as f:
     f.write(page)
+# The same dashboard with the goals alone, to share: demo/metas.html
+goals_page = page.replace("</head>", """  <style>
+    main > *:not(:has(#goals-body)):not(#goals-card):not(.metas-intro), .topbar { display: none !important; }
+    main { max-width: 1000px; margin: 0 auto; }
+    .metas-intro { text-align: center; padding: 20px 0 6px; }
+    .metas-intro img { width: 40px; height: 40px; }
+    .metas-intro h1 { margin: 12px 0 8px; font-size: clamp(28px, 5vw, 42px); line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
+    .metas-intro p { margin: 0 auto 18px; max-width: 54ch; color: var(--ink-2); font-size: 16px; }
+    .metas-intro a { display: inline-block; text-decoration: none; }
+    .metas-intro small { display: block; margin-top: 12px; color: var(--muted); }
+  </style>
+</head>""", 1).replace("</body>", """  <script>
+    (() => {
+      const es = (new URLSearchParams(location.search).get("lang") || navigator.language).startsWith("es");
+      const year = new Date().getFullYear() + (new Date().getMonth() >= 10 ? 1 : 0);
+      const intro = document.createElement("section");
+      intro.className = "metas-intro";
+      intro.innerHTML = es
+        ? `<h1>Tus metas ${year}, en un solo lugar</h1><p>Espirituales, económicas, de salud, de tus proyectos. Cuatro pasos para pensarlas y un número para saber si vas llegando.</p><a class="primary-btn" href="https://app.tuhoravale.com/signup">Armar las mías</a><small>Esto es una demo con datos inventados: tocá lo que quieras.</small>`
+        : `<h1>Your ${year} goals, in one place</h1><p>Spiritual, money, health, your projects. Four steps to think them through and a number to know if you are getting there.</p><a class="primary-btn" href="https://app.tuhoravale.com/signup">Make mine</a><small>This is a demo with made-up data: try anything.</small>`;
+      document.querySelector("main").prepend(intro);
+      document.title = es ? `Metas ${year} · Tu Hora Vale` : `${year} goals · Tu Hora Vale`;
+    })();
+  </script>
+</body>""", 1)
+with io.open(os.path.join(OUT, "metas.html"), "w", encoding="utf-8", newline="\n") as f:
+    f.write(goals_page)
 print("demo data rebuilt for", day)

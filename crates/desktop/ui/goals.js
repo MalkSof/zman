@@ -19,7 +19,7 @@ Object.assign(TEXT.en, {
   goalStatus: { not_started: "Not started", reached: "Achieved", on_track: "On track", behind: "Behind", at_risk: "At risk", missed: "Not achieved" },
   goalState: { done: "Graded", dropped: "Dropped" },
   ambitions: { aspirational: "Aspirational", committed: "Committed" },
-  ambitionNotes: { aspirational: "A stretch: you do not know yet how to get there. 0.7 is already a success; if 1 is certain, aim higher.", committed: "A promise: it has to reach 1." },
+  ambitionNotes: { aspirational: "A stretch: you do not know yet how to get there. 70% is already a success; if 100% is certain, aim higher.", committed: "A promise: it has to reach 100%." },
   quarter: (q, year) => `Q${q} ${year}`,
   startsOn: (date) => `starts on ${date}`,
   daysLeft: (n) => (n > 1 ? `${n} days left` : n === 1 ? "1 day left" : n === 0 ? "ends today" : "the cycle ended"),
@@ -87,7 +87,7 @@ Object.assign(TEXT.es, {
   goalStatus: { not_started: "Sin empezar", reached: "Logrado", on_track: "En ritmo", behind: "Atrasado", at_risk: "En riesgo", missed: "No logrado" },
   goalState: { done: "Evaluado", dropped: "Abandonado" },
   ambitions: { aspirational: "Aspiracional", committed: "Comprometido" },
-  ambitionNotes: { aspirational: "Un salto: todavía no sabés cómo llegar. Con 0,7 ya es un éxito; si el 1 es seguro, apuntá más alto.", committed: "Una promesa: tiene que llegar a 1." },
+  ambitionNotes: { aspirational: "Un salto: todavía no sabés cómo llegar. Con el 70% ya es un éxito; si el 100% es seguro, apuntá más alto.", committed: "Una promesa: tiene que llegar al 100%." },
   quarter: (q, year) => `T${q} ${year}`,
   startsOn: (date) => `empieza el ${date}`,
   daysLeft: (n) => (n > 1 ? `faltan ${n} días` : n === 1 ? "falta 1 día" : n === 0 ? "termina hoy" : "terminó el ciclo"),
@@ -150,11 +150,23 @@ let goalsLoadedAt = 0;
 let goalsLang = "";
 
 const number = (n) => new Intl.NumberFormat(state.data.lang, { maximumFractionDigits: 1 }).format(n);
-// Down, never up: 0.699 is not the 0.70 of a success.
-const score = (n) => new Intl.NumberFormat(state.data.lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Math.floor(n * 100 + 1e-6) / 100);
+// Down, never up: 69.9% is not the 70% of a success.
+const percent = (n) => Math.floor(n * 100 + 1e-6);
+const score = (n) => `${percent(n)}%`;
 const niceDate = (day) => new Date(`${day}T12:00:00`).toLocaleDateString(state.data.lang, { day: "numeric", month: "short", year: "numeric" });
 const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / DAY);
 const findGoal = () => state.goals && state.goals.goals.find((g) => g.id === goalView.id);
+// A drawing and a colour for each area of life.
+const AREA_LOOK = {
+  spiritual: ["--s7", '<path d="M12 3c.5 3.5 5 5.500 5 10.500a5 5 0 0 1-10 0c0-2 1-3.500 2.200-4.500.3 1.400 1 2 1.800 2C12 8.500 11 6 12 3z"/>'],
+  money: ["--s3", '<circle cx="12" cy="12" r="8.500"/><path d="M14.600 9.300c-.5-.7-1.400-1.100-2.600-1.100-1.400 0-2.500.7-2.500 1.800 0 2.600 5.200 1.300 5.200 3.900 0 1.200-1.200 1.900-2.700 1.900-1.300 0-2.200-.5-2.800-1.200M12 6.500v11"/>'],
+  projects: ["--s1", '<path d="m12 4-8 4 8 4 8-4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/>'],
+  health: ["--s8", '<path d="M12 20s-7.500-4.500-7.500-10A4.200 4.200 0 0 1 12 7.400 4.200 4.200 0 0 1 19.500 10c0 5.500-7.500 10-7.500 10z"/>'],
+  family: ["--s5", '<circle cx="9" cy="8" r="3"/><path d="M3.500 19c0-3.300 2.400-5.500 5.500-5.500s5.500 2.200 5.500 5.500M15.500 5.300a3 3 0 0 1 0 5.400M17 13.800c2.100.6 3.500 2.600 3.500 5.200"/>'],
+  learning: ["--s4", '<path d="M12 6.500C10 5 7.500 4.500 4 4.500v13c3.500 0 6 .5 8 2 2-1.500 4.500-2 8-2v-13c-3.500 0-6 .5-8 2zM12 6.500v13"/>'],
+  rest: ["--s2", '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/>'],
+};
+const areaIcon = (key) => `<i class="area-icon" style="--tone: var(${AREA_LOOK[key][0]})" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${AREA_LOOK[key][1]}</svg></i>`;
 const about = (goal) => (goal.area ? t.areas[goal.area] : goal.client);
 const krName = (kr) => kr.title || t.krAuto[kr.kind] || "";
 
@@ -212,20 +224,25 @@ function goalMovement(goal) {
   return `${t.commitsWeek(r.commits_last_7_days)}, ${t.lastCommit(Math.ceil((midnight - r.last_commit_ms) / DAY))}`;
 }
 
-function krLine(kr, now, mark) {
+// How far, as a ring: the drawing of the logo.
+function ring(value) {
+  return `<span class="ring"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="25"/><circle cx="30" cy="30" r="25" pathLength="100" stroke-dasharray="${percent(value)} 100"${percent(value) ? "" : ' stroke="none"'}/></svg><b>${score(value)}</b></span>`;
+}
+
+function krLine(kr, now, mark, brief) {
   const value = kr.kind === "manual" ? number(now.current) : amount(kr, now.current);
   return `<span class="kr">
     <span class="goal-line"><span class="kr-name">${esc(krName(kr))}</span><span>${esc(value)} / ${esc(amount(kr, kr.target))}</span></span>
     ${scoreBar(now.score, now.status, mark)}
-    <span class="goal-line muted"><b>${score(now.score)}</b>${now.confidence ? `<span title="${esc(t.confidenceHint)}">${esc(t.confidence)} ${now.confidence}/10</span>` : ""}</span>
+    ${brief ? "" : `<span class="goal-line muted"><b>${score(now.score)}</b>${now.confidence ? `<span title="${esc(t.confidenceHint)}">${esc(t.confidence)} ${now.confidence}/10</span>` : ""}</span>`}
   </span>`;
 }
 
-function krLines(goal) {
+function krLines(goal, brief) {
   const a = goal.assessment;
   const live = goal.state === "active" && a.days_left >= 0;
   return goal.key_results
-    .map((kr, i) => krLine(kr, a.key_results[i], live && kr.kind !== "rate" ? a.success * a.time_gone : 0))
+    .map((kr, i) => krLine(kr, a.key_results[i], live && kr.kind !== "rate" ? a.success * a.time_gone : 0, brief))
     .join("");
 }
 
@@ -233,11 +250,10 @@ function goalRow(goal) {
   const a = goal.assessment;
   const active = goal.state === "active";
   const due = active && (a.advice.includes("grade_it") ? t.gradeDue : a.check_in_due ? t.checkInDue : "");
-  return `<button class="goal" data-goal="${esc(goal.id)}">
-    <span class="goal-top"><span class="goal-name"><b>${esc(goal.title)}</b><em>${esc(about(goal))} · ${esc(cycleName(goal))}</em></span><span class="goal-score">${score(a.score)}</span></span>
-    <span class="goal-line"><span>${active ? esc(goalPace(goal)) : esc(t.goalState[goal.state])}</span>${pill(goal)}</span>
-    ${active ? `<span class="krs">${krLines(goal)}</span>
-    <span class="goal-line muted"><span>${goal.area ? "" : esc(goalMovement(goal))}</span>${due ? `<span class="goal-due">${esc(due)}</span>` : ""}</span>` : ""}
+  return `<button class="goal" data-goal="${esc(goal.id)}"${goal.area ? ` style="--tone: var(${AREA_LOOK[goal.area][0]})"` : ""}>
+    <span class="goal-top">${ring(a.score)}<span class="goal-name"><em>${esc(about(goal))}</em><b>${esc(goal.title)}</b></span>${pill(goal)}</span>
+    ${active ? `<span class="krs">${krLines(goal, true)}</span>
+    <span class="goal-line muted"><span>${esc(goalPace(goal))}</span>${due ? `<span class="goal-due">${esc(due)}</span>` : ""}</span>` : ""}
   </button>`;
 }
 
@@ -334,7 +350,7 @@ function goalDetail(goal) {
   return `
     ${goal.why ? `<p class="goal-outcome">${esc(goal.why)}</p>` : ""}
     <div class="goal-summary">
-      <div class="goal-line"><span class="goal-big"><b>${score(a.score)}</b> / 1</span>${pill(goal)}</div>
+      <div class="goal-line"><span class="goal-big"><b>${score(a.score)}</b></span>${pill(goal)}</div>
       ${scoreBar(a.score, a.status, active && a.days_left >= 0 ? a.expected_score : 0)}
       <p class="hint">${esc(active ? pace.join(" · ") : `${t.goalState[goal.state]} · ${niceDate(goal.closing ? goal.closing.date : goal.due)} · ${t.successFrom(score(a.success))}`)}</p>
     </div>

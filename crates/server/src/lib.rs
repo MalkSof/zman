@@ -103,6 +103,8 @@ pub mod okr_ui {
     pub const JS: &str = include_str!("../../desktop/ui/goals.js");
     pub const YEAR_JS: &str = include_str!("../../desktop/ui/year.js");
     pub const CSS: &str = include_str!("../../desktop/ui/style.css");
+    /// The typeface the style asks for, next to it, as `jakarta.woff2`.
+    pub const FONT: &[u8] = include_bytes!("../../desktop/ui/jakarta.woff2");
 }
 
 async fn index() -> Html<&'static str> {

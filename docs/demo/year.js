@@ -18,6 +18,7 @@ Object.assign(TEXT.en, {
   yearKeep: "To keep", yearFix: "To solve", yearWant: "To reach",
    yearHalf: (m) => `Halfway, in ${m}: what has already happened?`, yearQuarter: (m) => `In three months, in ${m}: what is the first milestone?`,
   yearHabits: "What habits keep it going?", yearThisWeek: "One concrete thing for this week", yearToOkr: "Turn the three-month milestone into an OKR", yearSaved: "Saved",
+  yearAreaNew: "What do you want here?", yearMeasure: "Measure it",
   yearAreas: (y) => `What do you want in each area by the end of ${y}? One line each; leave out the ones that do not matter this year.`, yearAreaOkr: "Turn into an OKR", yearThen: "And now backwards: from that day to this week.",
   yearAsk: "Or do it talking with your assistant: copy this to Claude or ChatGPT, connected to Tu Hora Vale", yearAskText: (y) => `Let's do my ${y} goals in Tu Hora Vale: read what I have, take me through the four steps one question at a time, and save it as I answer.`,
 });
@@ -38,6 +39,7 @@ Object.assign(TEXT.es, {
   yearKeep: "Para conservar", yearFix: "Para resolver", yearWant: "Para alcanzar",
    yearHalf: (m) => `A mitad de camino, en ${m}: ¿qué ya pasó?`, yearQuarter: (m) => `En tres meses, en ${m}: ¿cuál es el primer hito?`,
   yearHabits: "¿Qué hábitos lo sostienen?", yearThisWeek: "Una cosa concreta para esta semana", yearToOkr: "Convertir el hito de tres meses en un OKR", yearSaved: "Guardado",
+  yearAreaNew: "¿Qué querés acá?", yearMeasure: "Medirla",
   yearAreas: (y) => `¿Qué querés en cada área para fines de ${y}? Una línea por cada una; dejá vacías las que este año no importan.`, yearAreaOkr: "Convertir en OKR", yearThen: "Y ahora para atrás: desde ese día hasta esta semana.",
   yearAsk: "O hacelo charlando con tu asistente: copiale esto a Claude o ChatGPT, conectado a Tu Hora Vale", yearAskText: (y) => `Hagamos mis Metas ${y} en Tu Hora Vale: leé lo que ya tengo, llevame por los cuatro pasos de a una pregunta por vez y guardalo a medida que te contesto.`,
 });
@@ -65,14 +67,65 @@ const weekStart = (day) => {
 };
 const thisWeek = (plan) => Boolean(plan.week && plan.week_set && weekStart(plan.week_set) === weekStart(state.goals.today));
 
+// Which of the four steps already say something.
+const yearProgress = (plan) => [plan.thanks.length >= 12, plan.frustrations.length + plan.envies.length > 0, Boolean(plan.vision), Object.keys(plan.areas || {}).length > 0 || Boolean(plan.quarter)];
+
+const areaGoals = (key) => state.goals.goals.filter((g) => g.area === key && g.state === "active");
+const areaScore = (goals) => goals.reduce((sum, g) => sum + g.assessment.score, 0) / (goals.length || 1);
+
+// The year as a wheel: a slice per area of life, filled as far as its OKRs
+// have got.
+function yearWheel(year, plan) {
+  const keys = Object.keys(t.areas);
+  const turn = (Math.PI * 2) / keys.length;
+  const at = (angle, r) => `${(200 + r * Math.sin(angle)).toFixed(1)} ${(200 - r * Math.cos(angle)).toFixed(1)}`;
+  const slice = (i, from, to) => {
+    // The same gap between slices all along their sides.
+    const [a, b] = [i * turn, (i + 1) * turn];
+    const [outer, inner] = [3 / to, 3 / from];
+    return `M${at(a + inner, from)}L${at(a + outer, to)}A${to} ${to} 0 0 1 ${at(b - outer, to)}L${at(b - inner, from)}A${from} ${from} 0 0 0 ${at(a + inner, from)}Z`;
+  };
+  const slices = keys.map((key, i) => {
+    const goals = areaGoals(key);
+    const done = goals.length ? areaScore(goals) : 0;
+    const [x, y] = at((i + 0.5) * turn, 177).split(" ");
+    return `<g style="--tone: var(${AREA_LOOK[key][0]})" class="${plan.areas?.[key] || goals.length ? "is-set" : ""}"><path class="slice" d="${slice(i, 58, 152)}"/>${done ? `<path class="fill" d="${slice(i, 58, 58 + 94 * Math.min(1, done))}"/>` : ""}
+      <g transform="translate(${x - 14} ${y - 14}) scale(1.17)" class="mark">${AREA_LOOK[key][1]}</g></g>`;
+  });
+  return `<svg class="year-wheel${savedYear() ? "" : " is-new"}" viewBox="0 0 400 400" aria-hidden="true">${slices.join("")}<text x="200" y="211">${year}</text></svg>`;
+}
+
+function areaRow(key, plan) {
+  const goals = areaGoals(key);
+  const text = plan.areas?.[key] || goals[0]?.title;
+  return `<button type="button" class="area-row${text ? "" : " is-empty"}" style="--tone: var(${AREA_LOOK[key][0]})" data-year-tile="${key}">${areaIcon(key)}
+    <span><em>${esc(t.areas[key])}</em><b>${esc(text || t.yearAreaNew)}</b></span>${goals.length ? `<strong>${score(areaScore(goals))}</strong>` : text ? `<small>${esc(t.yearMeasure)}</small>` : ""}</button>`;
+}
+
 function renderYearCard() {
-  const plan = savedYear();
+  const saved = savedYear();
+  const plan = { ...emptyYear(), ...(saved || {}) };
   const year = planYear();
-  const week = !plan ? `<span>${esc(t.yearInvite(year))}</span>`
-    : thisWeek(plan) ? `<label class="step${plan.week_done ? " is-done" : ""}"><input type="checkbox" data-year-week ${plan.week_done ? "checked" : ""}><span>${esc(t.yearWeek)}: ${esc(plan.week)}</span></label>`
-    : `<span>${esc(t.yearWeekNew)}</span>`;
+  const done = yearProgress(plan);
+  const vision = plan.vision.split("\n")[0];
+  const week = !saved ? ""
+    : thisWeek(plan) ? `<label class="year-week${plan.week_done ? " is-done" : ""}"><input type="checkbox" data-year-week ${plan.week_done ? "checked" : ""}><span><em>${esc(t.yearWeek)}</em><b>${esc(plan.week)}</b></span></label>`
+    : `<button type="button" class="year-week" data-year-open="3"><span><em>${esc(t.yearWeek)}</em><b>${esc(t.yearWeekNew)}</b></span></button>`;
   yearCard.className = "year-card";
-  yearCard.innerHTML = `<div><b>${esc(t.yearTitle(year))}</b>${week}</div><button class="ghost-btn" data-year-open>${esc(plan ? t.yearOpen : t.yearStart)}</button>`;
+  yearCard.innerHTML = `${yearWheel(year, plan)}
+    <div class="year-side"><h3>${esc(t.yearTitle(year))}</h3>
+      <p class="${vision ? "year-quote" : ""}">${esc(vision || t.yearInvite(year))}</p>
+      ${week}
+      ${saved && done.includes(false) ? `<div class="year-progress">${t.yearSteps.map((name, i) => `<button type="button" data-year-open="${i}" ${done[i] ? 'class="is-done"' : ""}>${esc(name)}</button>`).join("")}</div>` : ""}
+      <button type="button" class="year-go" data-year-open>${esc(saved ? t.yearOpen : t.yearStart)}</button></div>
+    <div class="area-rows">${Object.keys(t.areas).map((key) => areaRow(key, plan)).join("")}</div>`;
+}
+
+function openYear(step) {
+  yearView.plan = { ...emptyYear(), ...structuredClone(savedYear() || {}) };
+  yearView.step = step;
+  renderYear();
+  yearDialog.showModal();
 }
 
 const pairRows = (name, list, what, why) => {
@@ -94,7 +147,7 @@ const yearSteps = [
       const own = plan.thanks.filter((m) => m.month === month);
       return (own.length ? own : [{ month, text: "", kind: "" }]).map((m, i) => thanksRow(m, i === 0));
     });
-    return `<p>${esc(t.yearReview)}</p><p class="hint" id="year-count"></p><div data-list="thanks">${rows.join("")}</div>`;
+    return `<p>${esc(t.yearReview)}</p><div class="goal-bar year-moments"><span id="year-bar"></span></div><p class="hint" id="year-count"></p><div data-list="thanks">${rows.join("")}</div>`;
   },
   (plan) => `<h3>${esc(t.yearHurts)}</h3><p class="hint">${esc(t.yearHurtsNote)}</p>${pairRows("frustrations", plan.frustrations, t.yearWhat, t.yearRoot)}
     <h3>${esc(t.yearEnvy)}</h3><p class="hint">${esc(t.yearEnvyNote)}</p>${pairRows("envies", plan.envies, t.yearWho, t.yearTheirs)}`,
@@ -106,7 +159,7 @@ const yearSteps = [
     return `<div class="year-recall">${recall}</div>${area("vision", t.yearVision(year), 9, t.yearVisionHint)}`;
   },
   (plan, year) => `<p>${esc(t.yearAreas(year))}</p>
-    ${Object.entries(t.areas).map(([key, name]) => `<div class="year-area"><label for="area-${key}">${esc(name)}</label><input id="area-${key}" data-area="${key}" maxlength="120" value="${esc(plan.areas[key] || "")}" placeholder="${esc(t.areaHints[key][0])}"><button type="button" class="ghost-btn" data-year-area="${key}" title="${esc(t.yearAreaOkr)}" aria-label="${esc(`${t.yearAreaOkr}: ${name}`)}">OKR</button></div>`).join("")}
+    ${Object.entries(t.areas).map(([key, name]) => `<div class="year-area"><label for="area-${key}">${areaIcon(key)}${esc(name)}</label><input id="area-${key}" data-area="${key}" maxlength="120" value="${esc(plan.areas[key] || "")}" placeholder="${esc(t.areaHints[key][0])}"><button type="button" class="ghost-btn" data-year-area="${key}" title="${esc(t.yearAreaOkr)}" aria-label="${esc(`${t.yearAreaOkr}: ${name}`)}">OKR</button></div>`).join("")}
     <p class="year-then">${esc(t.yearThen)}</p>
     ${area("half", t.yearHalf(monthName(`${year}-06`, true)), 3)}${area("quarter", t.yearQuarter(monthName(`${year}-03`, true)), 2)}
     <button type="button" class="chip-btn" data-year-okr>${esc(t.yearToOkr)}</button>
@@ -118,7 +171,7 @@ function renderYear() {
   const year = Number(planYear());
   yearDialog.innerHTML = `<div class="dialog-head"><div><h2 id="year-heading">${esc(t.yearTitle(year))}</h2><p>${esc(t.yearLead)}</p></div>
       <button class="icon-btn" data-year-close title="${esc(t.close)}" aria-label="${esc(t.close)}">${removeIcon}</button></div>
-    <div class="year-steps">${t.yearSteps.map((name, i) => `<button type="button" data-year-step="${i}" ${i === step ? 'aria-current="step"' : ""}>${i + 1}. ${esc(name)}</button>`).join("")}</div>
+    <div class="year-steps">${t.yearSteps.map((name, i) => `<button type="button" data-year-step="${i}" class="${yearProgress(plan)[i] ? "is-done" : ""}" ${i === step ? 'aria-current="step"' : ""}><i>${i + 1}</i>${esc(name)}</button>`).join("")}</div>
     <form class="client-edit goal-form year-form">${yearSteps[step](plan, year)}
     <p class="conn-error" id="year-error" hidden></p>
     <div class="form-actions">${step < 3 ? `<button class="primary-btn">${esc(t.yearNext)}</button>` : `<button class="primary-btn">${esc(t.yearDone)}</button>`}
@@ -132,6 +185,7 @@ function countThanks() {
   const { thanks } = yearView.plan;
   const times = Object.keys(t.yearKinds).map((kind) => [kind, thanks.filter((m) => m.kind === kind).length]).sort((a, b) => b[1] - a[1]);
   const [kind, n] = times[0];
+  $("year-bar").style.width = `${Math.min(100, (thanks.length / 12) * 100)}%`;
   $("year-count").textContent = [t.yearCount(thanks.length), n > 1 ? t.yearMost(t.yearKinds[kind], n) : ""].filter(Boolean).join(" · ");
 }
 
@@ -185,12 +239,18 @@ async function leaveStep(next) {
 }
 
 yearCard.addEventListener("click", (event) => {
-  if (!event.target.closest("[data-year-open]")) return;
-  yearView.plan = { ...emptyYear(), ...structuredClone(savedYear() || {}) };
+  const tile = event.target.closest("[data-year-tile]")?.dataset.yearTile;
+  if (tile) {
+    const goals = areaGoals(tile);
+    if (goals.length) return openGoal(goals[0].id);
+    const title = savedYear()?.areas?.[tile];
+    if (title) return newGoal({ area: tile, title });
+    openYear(3);
+    return $(`area-${tile}`).focus();
+  }
+  const open = event.target.closest("[data-year-open]");
   // A plan already written opens where the week is.
-  yearView.step = yearView.plan.vision ? 3 : 0;
-  renderYear();
-  yearDialog.showModal();
+  if (open) openYear(open.dataset.yearOpen ? Number(open.dataset.yearOpen) : savedYear()?.vision ? 3 : 0);
 });
 yearCard.addEventListener("change", (event) => {
   if ("yearWeek" in event.target.dataset) saveYear({ ...savedYear(), week_done: event.target.checked });
