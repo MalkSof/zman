@@ -41,11 +41,11 @@ URL = "https://malksof.github.io/zman/"
 if os.path.exists(os.path.join(SRC, "CNAME")):
     URL = "https://%s/" % io.open(os.path.join(SRC, "CNAME"), encoding="utf-8").read().strip()
 REPO = "https://github.com/MalkSof/zman"
-VERSION = "0.7.0"
+VERSION = "0.7.1"
 # The installer of that version, as the release workflow names it.
 INSTALLER = "%s/releases/download/v%s/TuHoraVale_%s_x64-setup.exe" % (REPO, VERSION, VERSION)
 # The SHA-256 of that file, as its release page shows it.
-INSTALLER_SHA256 = "30860f6db0a8e8f8c6603d79760db5c52a61da18928180276faab0d177bb61b2"
+INSTALLER_SHA256 = "a2e41f91204a25359a12be46491b786ca2da8acdd491abb75905d9febff8755b"
 # The day the landing page and the install page last changed, and the day
 # the privacy and terms pages did.
 UPDATED = "2026-12-27"
