@@ -24,8 +24,9 @@ use jiff::civil::Date;
 use jiff::tz::TimeZone;
 use serde::{Deserialize, Serialize};
 
-use crate::client::{self, Client, ClientUsage};
+use crate::client::{self, Client, ClientReport, ClientUsage, Money};
 use crate::error::{Error, Result};
+use crate::lang::Lang;
 use crate::event::Event;
 use crate::period::{self, Range};
 use crate::repo::{self, Commit};
@@ -66,6 +67,8 @@ pub struct Year {
     pub envies: Vec<Pair>,
     /// The life a year from now, in the present tense.
     pub vision: String,
+    /// What they want in each area by the end of the year.
+    pub areas: BTreeMap<Area, String>,
     pub half: String,
     pub quarter: String,
     pub habits: String,
@@ -96,6 +99,7 @@ pub struct Pair {
 impl Year {
     fn check(&mut self) -> Result<()> {
         self.thanks.retain(|t| !t.text.trim().is_empty());
+        self.areas.retain(|_, text| !text.trim().is_empty());
         for list in [&mut self.frustrations, &mut self.envies] {
             list.retain(|p| !p.what.trim().is_empty() || !p.why.trim().is_empty());
         }
@@ -126,8 +130,10 @@ pub struct Shared {
 #[serde(default)]
 pub struct Goal {
     pub id: String,
-    /// Name of the client, as in `Settings::clients`.
+    /// Name of the client, as in `Settings::clients`. Empty when it is
+    /// about an area of life.
     pub client: String,
+    pub area: Option<Area>,
     /// The objective: where to go, in words.
     pub title: String,
     /// Why it matters now.
@@ -158,6 +164,34 @@ pub struct Snapshot {
     /// The last day of that week it was looked at.
     pub date: String,
     pub score: f64,
+}
+
+/// What a goal is about when it is not about a client.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Area {
+    Spiritual,
+    Money,
+    Projects,
+    Health,
+    Family,
+    Learning,
+    Rest,
+}
+
+impl Area {
+    pub fn name(self, lang: Lang) -> &'static str {
+        let (en, es) = match self {
+            Area::Spiritual => ("Spiritual", "Espiritual"),
+            Area::Money => ("Money", "Económica"),
+            Area::Projects => ("Projects", "Proyectos"),
+            Area::Health => ("Health", "Salud"),
+            Area::Family => ("Family and friends", "Familia y amigos"),
+            Area::Learning => ("Learning", "Aprender"),
+            Area::Rest => ("Rest and fun", "Descanso y disfrute"),
+        };
+        lang.pick(en, es)
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -374,8 +408,14 @@ impl Goal {
         if self.title.is_empty() {
             return invalid("the objective needs a title");
         }
-        if self.client.is_empty() {
-            return invalid("the objective needs a client");
+        if self.area.is_some() {
+            self.client.clear();
+        } else if self.client.is_empty() {
+            return invalid("the objective needs a client or an area");
+        }
+        let earns = self.area.is_none_or(|area| area == Area::Money);
+        if !earns && self.key_results.iter().any(|kr| kr.kind != Kind::Manual) {
+            return invalid("money is measured only for a client or for the money area");
         }
         if period::parse_date(&self.due)? <= period::parse_date(&self.start)? {
             return invalid("the cycle must end after it starts");
@@ -392,6 +432,11 @@ impl Goal {
             !i.title.is_empty()
         });
         Ok(())
+    }
+
+    /// The client or the area it is about, to show it.
+    pub fn about(&self, lang: Lang) -> &str {
+        self.area.map_or(self.client.as_str(), |area| area.name(lang))
     }
 
     fn touch(&mut self) {
@@ -887,7 +932,22 @@ pub struct Overview {
     pub quarters: [Cycle; 2],
     pub goals: Vec<GoalView>,
     pub clients: Vec<ClientView>,
+    /// All the clients together in the last `BASELINE_DAYS` days.
+    pub baseline: ClientUsage,
     pub years: BTreeMap<String, Year>,
+}
+
+/// All the clients together: the money area. Hours of their own projects
+/// are not hours sold.
+fn together(report: &ClientReport) -> ClientUsage {
+    let ms: i64 = report.clients.iter().filter(|c| !c.own).map(|c| c.ms).sum();
+    let mut paid: BTreeMap<&str, f64> = BTreeMap::new();
+    for money in report.clients.iter().flat_map(|c| &c.paid) {
+        *paid.entry(money.currency.as_str()).or_default() += money.amount;
+    }
+    let list = |by: f64| paid.iter().map(|(c, amount)| Money { currency: c.to_string(), amount: amount / by }).collect();
+    let hours = ms as f64 / 3_600_000.0;
+    ClientUsage { name: String::new(), own: false, ms, paid: list(1.0), per_hour: if hours > 0.0 { list(hours) } else { Vec::new() } }
 }
 
 /// Every goal with where it stands today.
@@ -934,7 +994,12 @@ pub fn assess_all(book: &Book, clients: &[Client], events: &[Event], now_ms: i64
         .iter()
         .zip(&ranges)
         .map(|(goal, range)| {
-            let used = usage(range, &goal.client);
+            let used = match goal.area {
+                Some(Area::Money) => Some(together(&reports[&(range.start_ms, range.end_ms)])),
+                Some(_) => None,
+                None => usage(range, &goal.client).cloned(),
+            };
+            let used = used.as_ref();
             let in_cycle = |c: &&Commit| (range.start_ms..=range.end_ms).contains(&c.at_ms);
             let own: Option<Vec<Commit>> =
                 commits.get(goal.client.as_str()).map(|list| list.iter().filter(in_cycle).cloned().collect());
@@ -967,13 +1032,13 @@ pub fn assess_all(book: &Book, clients: &[Client], events: &[Event], now_ms: i64
         })
         .collect();
     let quarters = [quarter(today, 0), quarter(today, 1)];
-    Overview { today: today.to_string(), baseline_days: BASELINE_DAYS, quarters, goals, clients, years: book.years.clone() }
+    Overview { today: today.to_string(), baseline_days: BASELINE_DAYS, quarters, goals, clients, baseline: together(&reports[&(baseline.start_ms, baseline.end_ms)]), years: book.years.clone() }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::client::{Money, Payment};
+    use crate::client::Payment;
 
     fn date(text: &str) -> Date {
         period::parse_date(text).unwrap()
@@ -1142,6 +1207,28 @@ mod tests {
         let again = web.clone();
         web.merge(computer.goals, computer.deleted);
         assert_eq!(web, again);
+    }
+
+    #[test]
+    fn goals_of_an_area_of_life() {
+        let mut book = Book::default();
+        let about = |area, kind| Goal { client: String::new(), area: Some(area), ..goal(Ambition::Committed, vec![kr(kind, 0.0, 1000.0)]) };
+        assert!(book.put(Goal { client: String::new(), ..manual(0.0, 1.0) }).is_err());
+        assert!(book.put(about(Area::Spiritual, Kind::Paid)).is_err());
+        book.put(about(Area::Spiritual, Kind::Manual)).unwrap();
+        book.put(Goal { client: "Acme".into(), ..about(Area::Money, Kind::Paid) }).unwrap();
+        assert_eq!((book.goals[1].client.as_str(), book.goals[1].about(Lang::Es)), ("", "Económica"));
+
+        // What every client paid adds up for the money area alone.
+        let client = |name: &str, amount| Client {
+            name: name.into(),
+            payments: vec![Payment { date: "2026-11-02".into(), amount, currency: "USD".into(), note: String::new() }],
+            ..Client::default()
+        };
+        let now = 1_795_132_800_000;
+        let view = assess_all(&book, &[client("Acme", 100.0), client("Lumen", 150.0)], &[], now, &TimeZone::UTC);
+        let current = |i: usize| view.goals[i].assessment.key_results[0].current;
+        assert_eq!((current(0), current(1), view.baseline.paid[0].amount), (0.0, 250.0, 250.0));
     }
 
     #[test]

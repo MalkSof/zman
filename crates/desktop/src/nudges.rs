@@ -80,7 +80,7 @@ fn okr_note(goals: &[GoalView], lang: Lang) -> Option<Note> {
         let all: Vec<String> = goals
             .iter()
             .filter(|g| g.goal.state == State::Active && wanted(g))
-            .map(|g| format!("{} ({})", g.goal.title, g.goal.client))
+            .map(|g| format!("{} ({})", g.goal.title, g.goal.about(lang)))
             .collect();
         let more = if all.len() > 3 { ", …" } else { "" };
         (!all.is_empty()).then(|| all.iter().take(3).cloned().collect::<Vec<_>>().join(", ") + more)

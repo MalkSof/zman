@@ -149,6 +149,10 @@ llegaste, y mirá todos los días si venís en ritmo.
   vos: lee los commits y te dice con honestidad si el trabajo mueve los
   resultados clave.
 
+Un OKR puede ser de un cliente o de un área de tu vida: espiritual, económica,
+proyectos, salud, familia, aprender o descanso. En la económica se suma solo
+lo que te pagan todos tus clientes.
+
 **Metas del año**, al lado de los OKR, es una guía de cuatro pasos: revisar el
 año que pasó, sentir qué te molesta, visualizar tu vida en un año y planificar
 para atrás hasta esta semana. El hito de tres meses se puede convertir en un

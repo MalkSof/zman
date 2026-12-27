@@ -140,6 +140,7 @@
     baseline_days: 90,
     quarters: quarters(),
     years,
+    baseline: { name: "", own: false, ms: 0, paid: [], per_hour: [] },
     goals: goalList.map((g) => {
       const linked = (repos[g.client] || []).length > 0;
       const subjects = lang === "es" ? ["Panel: filtros por fecha", "Panel: exportar a Excel", "Checkout: pago en cuotas"] : ["Panel: date filters", "Panel: export to Excel", "Checkout: pay in installments"];

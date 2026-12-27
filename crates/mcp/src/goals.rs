@@ -4,7 +4,7 @@
 use jiff::Timestamp;
 use jiff::tz::TimeZone;
 use serde_json::{Value, json};
-use zman_core::goal::{self, Ambition, Book, CheckIn, Goal, GoalView, Initiative, KeyResult, Kind, Overview, Pair, State, Thanks, Update};
+use zman_core::goal::{self, Ambition, Book, CheckIn, Goal, GoalView, Initiative, KeyResult, Kind, Overview, Pair, State, Thanks, Update, Area};
 use zman_core::{Store, period};
 
 /// Where the goals are kept.
@@ -30,6 +30,9 @@ impl GoalBook for Store {
 
 pub const NAMES: &[&str] = &["list_okrs", "okr_evidence", "set_okr", "check_in_okr", "close_okr", "get_year_plan", "set_year_plan"];
 
+/// As `zman_core::goal::Area` is written.
+const AREAS: &[&str] = &["spiritual", "money", "projects", "health", "family", "learning", "rest"];
+
 const DEFAULT_COMMITS: usize = 60;
 
 pub fn definitions() -> Value {
@@ -40,7 +43,7 @@ pub fn definitions() -> Value {
     json!([
         {
             "name": "list_okrs",
-            "description": "The user's OKRs for each client: objective, key results with their score (0 to 1) \
+            "description": "The user's OKRs, each for a client or for an area of life (spiritual, money, projects, health, family, learning, rest): objective, key results with their score (0 to 1) \
                 and confidence, the score it should have by today, the one it would end the cycle with at \
                 this pace, status (not_started, reached, on_track, behind, at_risk, missed), whether the \
                 weekly check-in is due, advice from the method, hours and commits. An aspirational \
@@ -48,6 +51,7 @@ pub fn definitions() -> Value {
                 the next, and what every client gave in the last 90 days, to judge how ambitious a target is.",
             "inputSchema": { "type": "object", "properties": {
                 "client": { "type": "string", "description": "Only the OKRs of this client." },
+                "area": { "type": "string", "enum": AREAS, "description": "Only the OKRs of this area." },
                 "include_closed": { "type": "boolean", "default": false },
             }, "required": [] },
             "annotations": { "readOnlyHint": true, "openWorldHint": false },
@@ -67,7 +71,7 @@ pub fn definitions() -> Value {
         },
         {
             "name": "set_okr",
-            "description": "Creates an OKR for a client, or changes one when okr_id is given (only the fields \
+            "description": "Creates an OKR for a client or an area of life, or changes one when okr_id is given (only the fields \
                 sent change). Agree on it with the user first. The objective says where to go in words, \
                 inspiring and without numbers. Two to five key results prove it was reached: outcomes with \
                 a number (sales, renewals, load time), never tasks. Tasks are initiatives. Aim high: compare \
@@ -76,7 +80,8 @@ pub fn definitions() -> Value {
                 client and cycle.",
             "inputSchema": { "type": "object", "properties": {
                 "okr_id": id,
-                "client": { "type": "string", "description": "Client name, as in the app. It must exist." },
+                "client": { "type": "string", "description": "Client name, as in the app. It must exist. Send this or area." },
+                "area": { "type": "string", "enum": AREAS, "description": "An area of life instead of a client. In money, paid and rate add up every client; in the others every key result is manual." },
                 "objective": { "type": "string", "description": "Where to go, in one line and without numbers." },
                 "why": { "type": "string", "description": "Why it matters now, in the user's words." },
                 "ambition": { "type": "string", "enum": ["aspirational", "committed"], "default": "aspirational",
@@ -141,7 +146,7 @@ pub fn definitions() -> Value {
                 least 12 moments of the year before they are grateful for, one a month, each an experience, \
                 a person or a thing. 2 Sense: what bothers them today with its root cause, and whom they \
                 envy in a good way. 3 Visualize: an ordinary day a year from now, in the present tense. \
-                4 Plan: backwards, what has happened by June, the milestone for March, the habits and one \
+                4 Plan: what they want in each area of life, then backwards, what has happened by June, the milestone for March, the habits and one \
                 concrete thing for this week. It says what is still missing. It is personal: be warm and \
                 discreet, and do not bring it up in other conversations.",
             "inputSchema": { "type": "object", "properties": { "year": year }, "required": [] },
@@ -154,9 +159,9 @@ pub fn definitions() -> Value {
                 they did not say. In step 1 offer to go month by month; if you can see their calendar or \
                 photos and they agree, suggest moments and let them choose. In step 2 ask why until the \
                 cause shows. In step 3 help them write it from what they are grateful for and what they want \
-                solved. In step 4 work backwards. Save after each answer. Lists are added to what is there; \
+                solved. In step 4 go area by area, then backwards. Save after each answer. Lists are added to what is there; \
                 send replace: true with the whole list to correct or remove. Texts replace the previous one. \
-                When the plan is done, offer to turn the March milestone into an OKR with set_okr.",
+                When the plan is done, offer to turn the March milestone, or what they want in an area, into an OKR with set_okr.",
             "inputSchema": { "type": "object", "properties": {
                 "year": year,
                 "thanks": { "type": "array", "items": { "type": "object", "properties": {
@@ -172,6 +177,8 @@ pub fn definitions() -> Value {
                 }, "required": ["who"] } },
                 "replace": { "type": "boolean", "default": false, "description": "The lists sent take the place of the ones saved." },
                 "vision": { "type": "string" },
+                "areas": { "type": "object", "description": "What they want in each area by the end of the year, in a line. Only the areas sent change.",
+                    "properties": AREAS.iter().map(|a| (a.to_string(), json!({ "type": "string" }))).collect::<serde_json::Map<_, _>>(), "additionalProperties": false },
                 "half": { "type": "string", "description": "What has happened by June." },
                 "quarter": { "type": "string", "description": "The first milestone, by March." },
                 "habits": { "type": "string" },
@@ -219,6 +226,7 @@ fn goal_json(view: &GoalView, tz: &TimeZone) -> Value {
     json!({
         "okr_id": g.id,
         "client": g.client,
+        "area": g.area,
         "objective": g.title,
         "why": g.why,
         "ambition": g.ambition,
@@ -252,17 +260,22 @@ fn goal_json(view: &GoalView, tz: &TimeZone) -> Value {
     })
 }
 
+fn area_of(args: &Value) -> Result<Option<Area>, String> {
+    args.get("area").filter(|v| !v.is_null()).map(|v| serde_json::from_value(v.clone()).map_err(|_| format!("area must be one of: {}", AREAS.join(", ")))).transpose()
+}
+
 fn list(store: &dyn GoalBook, args: &Value, tz: &TimeZone) -> Result<Value, String> {
     let view = store.overview(tz)?;
     let client = string(args, "client").map(|c| c.trim().to_lowercase());
     let closed = args.get("include_closed").and_then(Value::as_bool).unwrap_or(false);
     let wanted = |name: &str| client.as_ref().is_none_or(|c| name.to_lowercase() == *c);
+    let area = area_of(args)?;
     Ok(json!({
         "today": view.today,
         "this_quarter": view.quarters[0],
         "next_quarter": view.quarters[1],
         "okrs": view.goals.iter()
-            .filter(|g| wanted(&g.goal.client) && (closed || g.goal.state == State::Active))
+            .filter(|g| wanted(&g.goal.client) && (area.is_none() || g.goal.area == area) && (closed || g.goal.state == State::Active))
             .map(|g| goal_json(g, tz)).collect::<Vec<_>>(),
         "clients": view.clients.iter().filter(|c| wanted(&c.name)).map(|c| json!({
             "name": c.name,
@@ -295,7 +308,7 @@ fn evidence(store: &dyn GoalBook, args: &Value, tz: &TimeZone) -> Result<Value, 
         .collect();
     out["repository_problems"] =
         repos.into_iter().flatten().filter_map(|r| r.error.as_ref().map(|e| json!({ "name": r.name, "problem": e }))).collect();
-    if goal.activity.is_none() && repos.is_none_or(|r| r.is_empty()) {
+    if goal.goal.area.is_none() && goal.activity.is_none() && repos.is_none_or(|r| r.is_empty()) {
         out["note"] = json!("No repository is linked to this client. The user can link them in the Tu Hora Vale app, inside the OKR.");
     }
     Ok(out)
@@ -303,7 +316,7 @@ fn evidence(store: &dyn GoalBook, args: &Value, tz: &TimeZone) -> Result<Value, 
 
 /// What the client paid per hour in the last 90 days.
 fn rate_now(view: &Overview, client: &str, currency: &str) -> f64 {
-    let usage = view.clients.iter().find(|c| c.name == client).and_then(|c| c.baseline.as_ref());
+    let usage = if client.is_empty() { Some(&view.baseline) } else { view.clients.iter().find(|c| c.name == client).and_then(|c| c.baseline.as_ref()) };
     usage.and_then(|u| u.per_hour.iter().find(|m| m.currency.eq_ignore_ascii_case(currency))).map_or(0.0, |m| m.amount)
 }
 
@@ -330,6 +343,11 @@ fn set_in(book: &mut Book, view: &Overview, args: &Value) -> Result<String, Stri
             .find(|n| n.trim().to_lowercase() == name.trim().to_lowercase())
             .ok_or_else(|| format!("No client named \"{name}\". Clients: {}", names.join(", ")))?
             .to_string();
+        goal.area = None;
+    }
+    if let Some(area) = area_of(args)? {
+        goal.area = Some(area);
+        goal.client.clear();
     }
     for (key, field) in
         [("objective", &mut goal.title), ("why", &mut goal.why), ("start", &mut goal.start), ("due", &mut goal.due)]
@@ -442,6 +460,7 @@ fn year_plan(store: &dyn GoalBook, args: &Value, tz: &TimeZone) -> Result<Value,
     need(plan.thanks.len() < 12, &format!("review: {} of 12 moments", plan.thanks.len()));
     need(plan.frustrations.is_empty(), "sense: frustrations");
     need(plan.envies.is_empty(), "sense: envies");
+    need(plan.areas.is_empty(), "plan: areas");
     for (text, name) in [(&plan.vision, "visualize: vision"), (&plan.half, "plan: half"), (&plan.quarter, "plan: quarter"), (&plan.habits, "plan: habits"), (&plan.week, "plan: week")] {
         need(text.is_empty(), name);
     }
@@ -452,6 +471,7 @@ fn year_plan(store: &dyn GoalBook, args: &Value, tz: &TimeZone) -> Result<Value,
         "frustrations": plan.frustrations.iter().map(|p| json!({ "what": p.what, "root_cause": p.why })).collect::<Vec<_>>(),
         "envies": plan.envies.iter().map(|p| json!({ "who": p.what, "what_they_want": p.why })).collect::<Vec<_>>(),
         "vision": plan.vision,
+        "areas": plan.areas,
         "half": plan.half,
         "quarter": plan.quarter,
         "habits": plan.habits,
@@ -498,6 +518,10 @@ fn set_year_plan(store: &dyn GoalBook, args: &Value, tz: &TimeZone) -> Result<Va
         thanks.push(moment);
     }
     let thanks = args.get("thanks").filter(|v| !v.is_null()).map(|_| thanks);
+    let areas: std::collections::BTreeMap<Area, String> = match args.get("areas").filter(|v| !v.is_null()) {
+        Some(value) => serde_json::from_value(value.clone()).map_err(|_| format!("areas must be texts for: {}", AREAS.join(", ")))?,
+        None => Default::default(),
+    };
     let frustrations = pairs("frustrations", "what", "root_cause")?;
     let envies = pairs("envies", "who", "what_they_want")?;
     store.edit(&|book| {
@@ -505,6 +529,7 @@ fn set_year_plan(store: &dyn GoalBook, args: &Value, tz: &TimeZone) -> Result<Va
         join(&mut plan.thanks, thanks.clone(), replace);
         join(&mut plan.frustrations, frustrations.clone(), replace);
         join(&mut plan.envies, envies.clone(), replace);
+        plan.areas.extend(areas.clone());
         for (key, field) in [("vision", &mut plan.vision), ("half", &mut plan.half), ("quarter", &mut plan.quarter), ("habits", &mut plan.habits)] {
             if let Some(value) = string(args, key) {
                 *field = value.trim().to_string();

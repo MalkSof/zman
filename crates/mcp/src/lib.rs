@@ -62,8 +62,8 @@ spent their time on their devices: totals per category, app and website, a produ
 from 0 to 100, and focus blocks. All data is aggregated; window titles are never exposed. \
 When time_by_client is offered, use it for questions about clients: hours per client, what each \
 paid and the real rate per hour; record_payment saves a payment the user tells you about. \
-When list_okrs is offered, the user keeps ambitious OKRs for each client there: use it when they ask \
-how a client is going or what to work on, okr_evidence to judge one against the commits of its \
+When list_okrs is offered, the user keeps ambitious OKRs there, for each client and for the areas of their life: use it when they ask \
+how a client or a goal is going or what to work on, okr_evidence to judge one against the commits of its \
 repositories, set_okr to write one with them, check_in_okr for the weekly check-in and close_okr to grade \
 it at the end of the cycle. Follow the method: few objectives, key results that are outcomes with a \
 number, 0.7 is a success for an aspirational one. Be candid: activity is not progress. \
@@ -396,7 +396,7 @@ mod tests {
         let store = store();
         let server = Server { goals: Some(&store), ..server(&store) };
         let (empty, _) = call(&server, "get_year_plan", json!({"year": "2027"}));
-        assert_eq!(empty["missing"].as_array().unwrap().len(), 8);
+        assert_eq!(empty["missing"].as_array().unwrap().len(), 9);
         let moment = json!({"month": "2026-03", "text": " Trip with friends ", "kind": "person"});
         for _ in 0..2 {
             let (plan, failed) = call(&server, "set_year_plan", json!({"year": "2027", "thanks": [moment], "envies": [{"who": "Ana", "what_they_want": "Free Fridays"}]}));
@@ -411,6 +411,14 @@ mod tests {
         for wrong in [json!({"month": "2025-03", "text": "x"}), json!({"month": "2026-13", "text": "x"}), json!({"month": "2026-03", "text": "x", "kind": "pet"})] {
             assert!(call(&server, "set_year_plan", json!({"year": "2027", "thanks": [wrong]})).1);
         }
+        let (plan, _) = call(&server, "set_year_plan", json!({"year": "2027", "areas": {"spiritual": "Study every day", "money": "Earn double"}}));
+        assert_eq!(plan["areas"]["spiritual"], "Study every day");
+        assert!(call(&server, "set_year_plan", json!({"year": "2027", "areas": {"pets": "x"}})).1);
+        let study = json!({"kind": "manual", "title": "Hours of study a week", "target": 5});
+        let okr = json!({"area": "spiritual", "objective": "Study with joy", "start": "2027-01-01", "due": "2027-03-31", "key_results": [study]});
+        assert_eq!(call(&server, "set_okr", okr).0["area"], "spiritual");
+        assert_eq!(call(&server, "list_okrs", json!({"area": "money"})).0["okrs"].as_array().unwrap().len(), 0);
+        assert_eq!(call(&server, "list_okrs", json!({"area": "spiritual"})).0["okrs"].as_array().unwrap().len(), 1);
         assert!(call(&server, "set_year_plan", json!({"year": "soon", "vision": "x"})).1);
     }
 

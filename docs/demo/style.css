@@ -392,7 +392,7 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
 .conn .goal-learned { color: var(--ink); white-space: pre-wrap; user-select: text; }
 .kr-edit { min-width: 0; margin: 10px 0 0; padding: 4px 14px 14px; border: 1px solid var(--border); border-radius: 12px; }
 .kr-edit + .chip-btn { margin-top: 10px; }
-.kr-head { display: flex; align-items: end; gap: 8px; }
+.kr-head { display: flex; align-items: end; justify-content: end; gap: 8px; }
 .kr-head .field { flex: 1; min-width: 0; }
 .goal-form .field small { font-size: 12px; color: var(--muted); }
 .goal-form > .hint { margin-top: 6px; }
@@ -438,12 +438,17 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
 .year-thanks, .year-pair { display: grid; gap: 8px; margin-top: 8px; align-items: center; }
 .year-thanks { grid-template-columns: 84px minmax(0, 1fr) 124px 30px; font-size: 13px; color: var(--ink-2); }
 .year-pair { grid-template-columns: 1fr 1fr; }
-.year-form :is(.year-thanks, .year-pair) input { min-width: 0; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: var(--ink); font: inherit; font-size: 13px; user-select: text; cursor: text; }
+.year-form :is(.year-thanks, .year-pair, .year-area) input { min-width: 0; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; background: transparent; color: var(--ink); font: inherit; font-size: 13px; user-select: text; cursor: text; }
+.year-area { display: grid; grid-template-columns: 130px minmax(0, 1fr) auto; gap: 8px; margin-top: 8px; align-items: center; font-size: 13px; color: var(--ink-2); }
+.year-area .ghost-btn { padding: 6px 12px; }
+.year-then { margin-top: 20px; }
 .year-recall { display: grid; gap: 4px; font-size: 13px; color: var(--ink-2); }
 @media (max-width: 560px) {
   .year-thanks { grid-template-columns: minmax(0, 1fr) 110px 30px; }
   .year-thanks > span:not(:empty) { grid-column: 1 / -1; }
   .year-thanks > span:empty { display: none; }
   .year-pair { grid-template-columns: 1fr; }
+  .year-area { grid-template-columns: minmax(0, 1fr) auto; }
+  .year-area label { grid-column: 1 / -1; }
   .year-card { align-items: flex-start; flex-direction: column; }
 }

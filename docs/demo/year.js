@@ -16,8 +16,9 @@ Object.assign(TEXT.en, {
   yearVision: (y) => `Imagine an ordinary day at the end of ${y}, as if it were a film. Write it in the present: where you are, who with, what you work on, what no longer bothers you.`,
   yearVisionHint: "I wake up without an alarm. I work four days a week, with three clients I like…",
   yearKeep: "To keep", yearFix: "To solve", yearWant: "To reach",
-  yearPlan: "Now backwards: from that day to this week.", yearHalf: (m) => `Halfway, in ${m}: what has already happened?`, yearQuarter: (m) => `In three months, in ${m}: what is the first milestone?`,
+   yearHalf: (m) => `Halfway, in ${m}: what has already happened?`, yearQuarter: (m) => `In three months, in ${m}: what is the first milestone?`,
   yearHabits: "What habits keep it going?", yearThisWeek: "One concrete thing for this week", yearToOkr: "Turn the three-month milestone into an OKR", yearSaved: "Saved",
+  yearAreas: (y) => `What do you want in each area by the end of ${y}? One line each; leave out the ones that do not matter this year.`, yearAreaOkr: "Turn into an OKR", yearThen: "And now backwards: from that day to this week.",
   yearAsk: "Or do it talking with your assistant: copy this to Claude or ChatGPT, connected to Tu Hora Vale", yearAskText: (y) => `Let's do my ${y} goals in Tu Hora Vale: read what I have, take me through the four steps one question at a time, and save it as I answer.`,
 });
 Object.assign(TEXT.es, {
@@ -35,8 +36,9 @@ Object.assign(TEXT.es, {
   yearVision: (y) => `Imaginá un día común de fines de ${y}, como si fuera una película. Escribilo en presente: dónde estás, con quién, en qué trabajás, qué ya no te molesta.`,
   yearVisionHint: "Me despierto sin despertador. Trabajo cuatro días por semana, con tres clientes que me gustan…",
   yearKeep: "Para conservar", yearFix: "Para resolver", yearWant: "Para alcanzar",
-  yearPlan: "Ahora para atrás: desde ese día hasta esta semana.", yearHalf: (m) => `A mitad de camino, en ${m}: ¿qué ya pasó?`, yearQuarter: (m) => `En tres meses, en ${m}: ¿cuál es el primer hito?`,
+   yearHalf: (m) => `A mitad de camino, en ${m}: ¿qué ya pasó?`, yearQuarter: (m) => `En tres meses, en ${m}: ¿cuál es el primer hito?`,
   yearHabits: "¿Qué hábitos lo sostienen?", yearThisWeek: "Una cosa concreta para esta semana", yearToOkr: "Convertir el hito de tres meses en un OKR", yearSaved: "Guardado",
+  yearAreas: (y) => `¿Qué querés en cada área para fines de ${y}? Una línea por cada una; dejá vacías las que este año no importan.`, yearAreaOkr: "Convertir en OKR", yearThen: "Y ahora para atrás: desde ese día hasta esta semana.",
   yearAsk: "O hacelo charlando con tu asistente: copiale esto a Claude o ChatGPT, conectado a Tu Hora Vale", yearAskText: (y) => `Hagamos mis Metas ${y} en Tu Hora Vale: leé lo que ya tengo, llevame por los cuatro pasos de a una pregunta por vez y guardalo a medida que te contesto.`,
 });
 
@@ -53,7 +55,7 @@ const planYear = () => {
   const [year, month] = state.goals.today.split("-").map(Number);
   return String(month >= 11 ? year + 1 : year);
 };
-const emptyYear = () => ({ thanks: [], frustrations: [], envies: [], vision: "", half: "", quarter: "", habits: "", week: "", week_set: "", week_done: false });
+const emptyYear = () => ({ thanks: [], frustrations: [], envies: [], vision: "", areas: {}, half: "", quarter: "", habits: "", week: "", week_set: "", week_done: false });
 const savedYear = () => state.goals.years?.[planYear()];
 const monthName = (month, withYear) => new Date(`${month}-15T12:00:00`).toLocaleDateString(state.data.lang, { month: "long", ...(withYear ? { year: "numeric" } : {}) });
 const weekStart = (day) => {
@@ -103,7 +105,9 @@ const yearSteps = [
       .join("");
     return `<div class="year-recall">${recall}</div>${area("vision", t.yearVision(year), 9, t.yearVisionHint)}`;
   },
-  (plan, year) => `<p>${esc(t.yearPlan)}</p>
+  (plan, year) => `<p>${esc(t.yearAreas(year))}</p>
+    ${Object.entries(t.areas).map(([key, name]) => `<div class="year-area"><label for="area-${key}">${esc(name)}</label><input id="area-${key}" data-area="${key}" maxlength="120" value="${esc(plan.areas[key] || "")}" placeholder="${esc(t.areaHints[key][0])}"><button type="button" class="ghost-btn" data-year-area="${key}" title="${esc(t.yearAreaOkr)}" aria-label="${esc(`${t.yearAreaOkr}: ${name}`)}">OKR</button></div>`).join("")}
+    <p class="year-then">${esc(t.yearThen)}</p>
     ${area("half", t.yearHalf(monthName(`${year}-06`, true)), 3)}${area("quarter", t.yearQuarter(monthName(`${year}-03`, true)), 2)}
     <button type="button" class="chip-btn" data-year-okr>${esc(t.yearToOkr)}</button>
     ${area("habits", t.yearHabits, 2)}${field(t.yearThisWeek, `<input name="week" maxlength="200" value="${esc(thisWeek(plan) ? plan.week : "")}">`)}`,
@@ -142,6 +146,8 @@ function readYear() {
       : rows.map((r) => ({ what: value(r, "what"), why: value(r, "why") })).filter((p) => p.what || p.why);
   }
   for (const box of yearDialog.querySelectorAll("textarea")) plan[box.name] = box.value.trim();
+  const areas = [...yearDialog.querySelectorAll("[data-area]")];
+  if (areas.length) plan.areas = Object.fromEntries(areas.map((box) => [box.dataset.area, box.value.trim()]).filter(([, text]) => text));
   const week = yearDialog.querySelector('[name="week"]');
   if (week && week.value.trim() && (week.value.trim() !== plan.week || !thisWeek(plan))) {
     Object.assign(plan, { week: week.value.trim(), week_set: state.goals.today, week_done: false });
@@ -180,7 +186,7 @@ async function leaveStep(next) {
 
 yearCard.addEventListener("click", (event) => {
   if (!event.target.closest("[data-year-open]")) return;
-  yearView.plan = structuredClone(savedYear() || emptyYear());
+  yearView.plan = { ...emptyYear(), ...structuredClone(savedYear() || {}) };
   // A plan already written opens where the week is.
   yearView.step = yearView.plan.vision ? 3 : 0;
   renderYear();
@@ -210,6 +216,9 @@ yearDialog.addEventListener("click", async (event) => {
   } else if ("yearOkr" in data) {
     await leaveStep(null);
     if (!yearDialog.open) newGoal({ title: yearView.plan.quarter.split("\n")[0].slice(0, 120) });
+  } else if ("yearArea" in data) {
+    await leaveStep(null);
+    if (!yearDialog.open) newGoal({ area: data.yearArea, title: yearView.plan.areas[data.yearArea] || "" });
   }
 });
 yearDialog.addEventListener("change", () => {

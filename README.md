@@ -145,6 +145,10 @@ you got there, and see every day whether you are on pace.
   reads the commits and tells you honestly whether the work moves the key
   results.
 
+An OKR can be about a client or about an area of your life: spiritual, money,
+projects, health, family, learning or rest. In money, what all your clients
+pay you adds up on its own.
+
 **Goals for the year**, next to the OKRs, is a guided exercise in four steps:
 review the last year, sense what hurts, visualize a year from now, and plan
 backwards to this week. The three-month milestone can become an OKR.

@@ -3,9 +3,18 @@
 // panel loads this same file with its own helpers and `state.web` set.
 
 Object.assign(TEXT.en, {
-  goalsTitle: "Client OKRs", goalNew: "New OKR",
-  goalsEmpty: "Choose one ambitious objective for a client and the two or three numbers that would prove you got there. Every week you check in; Tu Hora Vale tells you whether you are on pace, and shows the commits of the project's repository next to the results.",
-  goalsNeedClient: "OKRs belong to a client. Add your clients first.",
+  goalsTitle: "Goals and OKRs", goalNew: "New OKR",
+  goalsEmpty: "Choose one ambitious objective, for an area of your life or for a client, and the two or three numbers that would prove you got there. Every week you check in; Tu Hora Vale tells you whether you are on pace, and for a client it shows the commits of the project next to the results.",
+  areas: { spiritual: "Spiritual", money: "Money", projects: "Projects", health: "Health", family: "Family and friends", learning: "Learning", rest: "Rest and fun" },
+  aboutField: "What is it about?", areasGroup: "Areas of my life", clientsGroup: "Clients",
+  // Per area: an objective, a key result and its unit.
+  areaHints: {
+    spiritual: ["Live with more presence and gratitude", "Study time per week", "minutes"], money: ["Earn with ease", "Savings", "USD"],
+    projects: ["My own product stands on its own", "Active users", "users"], health: ["Wake up with energy", "Workouts per week", "workouts"],
+    family: ["Be there for the people I love", "Dinners together per week", "dinners"], learning: ["Speak English without thinking", "Hours of practice per week", "hours"],
+    rest: ["Really switch off", "Days off per month", "days"],
+  },
+  krKindsAll: { paid: "Everything my clients pay me", rate: "What I earn per hour, all clients together" },
   goalsTooMany: (n) => `${n} open objectives. The method works with few: three to five at most, or none gets your focus.`,
   goalStatus: { not_started: "Not started", reached: "Achieved", on_track: "On track", behind: "Behind", at_risk: "At risk", missed: "Not achieved" },
   goalState: { done: "Graded", dropped: "Dropped" },
@@ -31,12 +40,12 @@ Object.assign(TEXT.en, {
   krTitle: "Key results", krNote: "Two to five numbers that prove you got there. Results, not tasks: if you can do it and nothing changes, it is an initiative.",
   krAdd: "Add a key result", krName: "What is achieved?", krNameHint: "Orders per month", krKind: "How is it measured?",
   krKinds: { manual: "A number I report (sales, users…)", paid: "Money this client pays me", rate: "What I earn per hour with this client" },
-  krAuto: { paid: "Paid by the client", rate: "Earned per hour" },
+  krAuto: { paid: "Money received", rate: "Earned per hour" },
   currency: "Currency", unit: "Unit", unitHint: "orders", from: "Today", target: "Target",
   targetLow: "The target must be more than where it is today",
   baselineBuild: (now, days, pace) => `Last ${days} days: ${now}. At that pace the cycle ends at ${pace}.`,
   baselineRate: (now, days) => `Last ${days} days: ${now} per hour.`,
-  baselineNone: (days) => `Nothing recorded for this client in the last ${days} days.`,
+  baselineNone: (days) => `No payments recorded in the last ${days} days.`,
   aimHigh: (value) => `Aim high: ${value}`,
   goalSteps: "Initiatives, one per line", goalStepsNote: "The work you bet on to move those numbers. It does not add to the score.", goalStepsHint: "New checkout\nWin back abandoned carts\nFirst campaign",
   goalSave: "Save OKR", goalEdit: "Edit", cancel: "Cancel",
@@ -48,7 +57,7 @@ Object.assign(TEXT.en, {
     number_in_objective: "The objective has a number in it. Move it to a key result and leave the objective in words.",
     few_key_results: "It has a single key result. Add another that keeps the first one honest, for example quality next to quantity.",
     too_easy: "You got to 1 well before the end: the target was low. Raise it.",
-    low_confidence: "There is a key result with little confidence. Change the plan or talk to the client now, not at the end of the cycle.",
+    low_confidence: "There is a key result with little confidence. Change the plan now, not at the end of the cycle.",
     grade_it: "The cycle ended. Grade it and write down what you learned before setting the next one.",
   },
   weeksTitle: "Week by week", weeksNote: "Recorded on its own, without you doing anything.", weekScore: (date, score) => `Week of ${date}: ${score}`,
@@ -62,9 +71,18 @@ Object.assign(TEXT.en, {
   gradeSave: (score) => `Close with ${score}`, drop: "Drop it", reopen: "Open again", del: "Delete", delSure: "Delete for good?",
 });
 Object.assign(TEXT.es, {
-  goalsTitle: "OKR por cliente", goalNew: "Nuevo OKR",
-  goalsEmpty: "Elegí un objetivo ambicioso para un cliente y los dos o tres números que probarían que llegaste. Todas las semanas hacés un check-in; Tu Hora Vale te dice si venís en ritmo y te muestra los commits del repositorio del proyecto al lado de los resultados.",
-  goalsNeedClient: "Los OKR son de un cliente. Primero agregá tus clientes.",
+  goalsTitle: "Metas y OKR", goalNew: "Nuevo OKR",
+  goalsEmpty: "Elegí un objetivo ambicioso, de un área de tu vida o de un cliente, y los dos o tres números que probarían que llegaste. Todas las semanas hacés un check-in; Tu Hora Vale te dice si venís en ritmo y, si es de un cliente, te muestra los commits del proyecto al lado de los resultados.",
+  areas: { spiritual: "Espiritual", money: "Económica", projects: "Proyectos", health: "Salud", family: "Familia y amigos", learning: "Aprender", rest: "Descanso y disfrute" },
+  aboutField: "¿De qué es?", areasGroup: "Áreas de mi vida", clientsGroup: "Clientes",
+  // Por área: un objetivo, un resultado clave y su unidad.
+  areaHints: {
+    spiritual: ["Vivir con más presencia y gratitud", "Tiempo de estudio por semana", "minutos"], money: ["Que la plata deje de preocuparme", "Ahorro", "USD"],
+    projects: ["Mi producto propio se sostiene solo", "Usuarios activos", "usuarios"], health: ["Levantarme con energía", "Entrenamientos por semana", "entrenamientos"],
+    family: ["Estar presente con los que quiero", "Cenas juntos por semana", "cenas"], learning: ["Hablar inglés sin pensarlo", "Horas de práctica por semana", "horas"],
+    rest: ["Desconectar de verdad", "Días libres por mes", "días"],
+  },
+  krKindsAll: { paid: "Todo lo que me pagan mis clientes", rate: "Lo que gano por hora, con todos mis clientes" },
   goalsTooMany: (n) => `Tenés ${n} objetivos abiertos. El método funciona con pocos: de tres a cinco como mucho, o ninguno tiene tu foco.`,
   goalStatus: { not_started: "Sin empezar", reached: "Logrado", on_track: "En ritmo", behind: "Atrasado", at_risk: "En riesgo", missed: "No logrado" },
   goalState: { done: "Evaluado", dropped: "Abandonado" },
@@ -90,12 +108,12 @@ Object.assign(TEXT.es, {
   krTitle: "Resultados clave", krNote: "De dos a cinco números que prueban que llegaste. Resultados, no tareas: si lo podés hacer y no cambia nada, es una iniciativa.",
   krAdd: "Agregar un resultado clave", krName: "¿Qué se logra?", krNameHint: "Pedidos por mes", krKind: "¿Cómo se mide?",
   krKinds: { manual: "Un número que anoto yo (ventas, usuarios…)", paid: "Lo que me paga este cliente", rate: "Lo que gano por hora con este cliente" },
-  krAuto: { paid: "Cobrado al cliente", rate: "Ganado por hora" },
+  krAuto: { paid: "Cobrado", rate: "Ganado por hora" },
   currency: "Moneda", unit: "Unidad", unitHint: "pedidos", from: "Hoy", target: "Meta",
   targetLow: "La meta tiene que ser mayor que lo de hoy",
   baselineBuild: (now, days, pace) => `Últimos ${days} días: ${now}. A ese ritmo el ciclo termina en ${pace}.`,
   baselineRate: (now, days) => `Últimos ${days} días: ${now} por hora.`,
-  baselineNone: (days) => `No hay nada registrado de este cliente en los últimos ${days} días.`,
+  baselineNone: (days) => `No hay cobros registrados en los últimos ${days} días.`,
   aimHigh: (value) => `Apuntar alto: ${value}`,
   goalSteps: "Iniciativas, una por línea", goalStepsNote: "El trabajo que apostás a que mueva esos números. No suma puntaje.", goalStepsHint: "Checkout nuevo\nRecuperar carritos abandonados\nPrimera campaña",
   goalSave: "Guardar OKR", goalEdit: "Editar", cancel: "Cancelar",
@@ -107,7 +125,7 @@ Object.assign(TEXT.es, {
     number_in_objective: "El objetivo tiene un número adentro. Pasalo a un resultado clave y dejá el objetivo en palabras.",
     few_key_results: "Tiene un solo resultado clave. Sumá otro que lo equilibre, por ejemplo calidad al lado de cantidad.",
     too_easy: "Llegaste a 1 mucho antes del final: la meta era baja. Subila.",
-    low_confidence: "Hay un resultado clave con poca confianza. Cambiá el plan o hablalo con el cliente ahora, no al final del ciclo.",
+    low_confidence: "Hay un resultado clave con poca confianza. Cambiá el plan ahora, no al final del ciclo.",
     grade_it: "Terminó el ciclo. Evaluálo y anotá qué aprendiste antes de armar el próximo.",
   },
   weeksTitle: "Semana a semana", weeksNote: "Se registra solo, sin que hagas nada.", weekScore: (date, score) => `Semana del ${date}: ${score}`,
@@ -137,6 +155,7 @@ const score = (n) => new Intl.NumberFormat(state.data.lang, { minimumFractionDig
 const niceDate = (day) => new Date(`${day}T12:00:00`).toLocaleDateString(state.data.lang, { day: "numeric", month: "short", year: "numeric" });
 const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / DAY);
 const findGoal = () => state.goals && state.goals.goals.find((g) => g.id === goalView.id);
+const about = (goal) => (goal.area ? t.areas[goal.area] : goal.client);
 const krName = (kr) => kr.title || t.krAuto[kr.kind] || "";
 
 function amount(kr, value) {
@@ -215,10 +234,10 @@ function goalRow(goal) {
   const active = goal.state === "active";
   const due = active && (a.advice.includes("grade_it") ? t.gradeDue : a.check_in_due ? t.checkInDue : "");
   return `<button class="goal" data-goal="${esc(goal.id)}">
-    <span class="goal-top"><span class="goal-name"><b>${esc(goal.title)}</b><em>${esc(goal.client)} · ${esc(cycleName(goal))}</em></span><span class="goal-score">${score(a.score)}</span></span>
+    <span class="goal-top"><span class="goal-name"><b>${esc(goal.title)}</b><em>${esc(about(goal))} · ${esc(cycleName(goal))}</em></span><span class="goal-score">${score(a.score)}</span></span>
     <span class="goal-line"><span>${active ? esc(goalPace(goal)) : esc(t.goalState[goal.state])}</span>${pill(goal)}</span>
     ${active ? `<span class="krs">${krLines(goal)}</span>
-    <span class="goal-line muted"><span>${esc(goalMovement(goal))}</span>${due ? `<span class="goal-due">${esc(due)}</span>` : ""}</span>` : ""}
+    <span class="goal-line muted"><span>${goal.area ? "" : esc(goalMovement(goal))}</span>${due ? `<span class="goal-due">${esc(due)}</span>` : ""}</span>` : ""}
   </button>`;
 }
 
@@ -247,7 +266,7 @@ function renderGoalDialog() {
   if (!goal && goalView.id) return goalDialog.close();
   const { draft } = goalView;
   $("goal-heading").textContent = !draft ? goal.title : goal ? t.goalEdit : t.goalNew;
-  $("goal-sub").textContent = !draft ? `${goal.client} · ${cycleName(goal)} · ${t.ambitions[goal.ambition]}` : "";
+  $("goal-sub").textContent = !draft ? `${about(goal)} · ${cycleName(goal)} · ${t.ambitions[goal.ambition]}` : "";
   $("goal-content").innerHTML = draft ? goalForm(draft) : goalDetail(goal);
   if (draft) syncForm();
 }
@@ -328,15 +347,15 @@ function goalDetail(goal) {
       ${active ? checkInForm(goal) : ""}
       ${[...goal.checkins].reverse().map((entry) => checkInEntry(goal, entry)).join("")}
     </section>
-    <section class="conn">
+    ${goal.area ? "" : `<section class="conn">
       <div class="conn-head"><h3>${esc(t.reposTitle(goal.client))}</h3>${client && !state.web ? `<button class="ghost-btn" data-link-repo>${esc(t.repoLink)}</button>` : ""}</div>
       <p>${esc(state.web ? t.webReposNote : t.reposNote)}</p>
       <div class="rule-list">${repos}</div>
       ${goal.activity ? `<p class="goal-moves">${esc(goalMovement(goal))}</p>` : ""}
       ${commits ? `<ul class="commits">${commits}</ul>` : ""}
-    </section>
+    </section>`}
     ${active ? `<section class="conn"><h3>${esc(t.askTitle)}</h3>
-      <div class="copy-row"><code id="goal-ask">${esc(t.askText(goal.title, goal.client))}</code><button class="ghost-btn" data-copy-ask>${esc(t.copy)}</button></div></section>` : ""}
+      <div class="copy-row"><code id="goal-ask">${esc(t.askText(goal.title, about(goal)))}</code><button class="ghost-btn" data-copy-ask>${esc(t.copy)}</button></div></section>` : ""}
     ${grading ? `<form id="grade-form" class="conn client-edit goal-form"><h3>${esc(t.gradeTitle)}</h3>
       <p>${esc(t.gradeScore(score(a.score), score(a.success)))}</p>
       <label class="field"><span>${esc(t.learned)}</span><textarea name="learned" rows="3"></textarea></label>
@@ -353,11 +372,14 @@ const field = (label, html, note) => `<label class="field"><span>${esc(label)}</
 const options = (pairs, chosen) => pairs.map(([value, label]) => `<option value="${esc(value)}" ${value === chosen ? "selected" : ""}>${esc(label)}</option>`).join("");
 const newKeyResult = () => ({ id: "", title: "", kind: "manual", unit: "", from: 0, target: "" });
 
-function newDraft() {
+function newDraft({ title = "", area = null } = {}) {
   const [current, next] = state.goals.quarters;
   // With a month left there is no quarter to work on: plan the next one.
   const cycle = daysBetween(state.goals.today, current.due) >= 30 ? current : next;
-  return { id: "", client: "", title: "", why: "", ambition: "aspirational", ...cycle, initiatives: [], key_results: [{ ...newKeyResult(), kind: "paid", unit: "ARS" }, newKeyResult()] };
+  const client = state.goals.clients[0]?.name || "";
+  if (!area && !client) area = "money";
+  const first = !area || area === "money" ? { ...newKeyResult(), kind: "paid", unit: "ARS" } : newKeyResult();
+  return { id: "", client: area ? "" : client, area, title, why: "", ambition: "aspirational", ...cycle, initiatives: [], key_results: [first, newKeyResult()] };
 }
 
 function krForm(kr, index, total) {
@@ -379,12 +401,14 @@ function krForm(kr, index, total) {
 
 function goalForm(g) {
   // An OKR may belong to a client that was deleted since: keep it listed.
-  const names = [...new Set([...state.goals.clients.map((c) => c.name), g.client].filter(Boolean))].map((n) => [n, n]);
+  const names = [...new Set([...state.goals.clients.map((c) => c.name), g.client].filter(Boolean))].map((n) => [`client:${n}`, n]);
+  const place = g.area ? `area:${g.area}` : `client:${g.client}`;
+  const areas = Object.entries(t.areas).map(([key, name]) => [`area:${key}`, name]);
   const key = (c) => `${c.start} ${c.due}`;
   const cycles = state.goals.quarters.map((q) => [key(q), cycleName(q)]);
   const known = !g.custom && cycles.some(([value]) => value === key(g));
   return `<form id="goal-form" class="client-edit goal-form">
-    ${field(t.clientCol, `<select name="client">${options(names, g.client)}</select>`)}
+    ${field(t.aboutField, `<select name="about"><optgroup label="${esc(t.areasGroup)}">${options(areas, place)}</optgroup>${names.length ? `<optgroup label="${esc(t.clientsGroup)}">${options(names, place)}</optgroup>` : ""}</select>`)}
     ${field(t.goalField, `<input name="objective" class="name" required maxlength="120" value="${esc(g.title)}" placeholder="${esc(t.goalFieldHint)}">`, t.goalFieldNote)}
     ${field(t.goalWhy, `<input name="why" value="${esc(g.why)}" placeholder="${esc(t.goalWhyHint)}">`)}
     <div class="field-pair">
@@ -404,6 +428,12 @@ function goalForm(g) {
   </form>`;
 }
 
+// What the form is about: an area of life or a client.
+function formAbout() {
+  const [kind, ...name] = $("goal-form").elements.about.value.split(":");
+  return kind === "area" ? { area: name.join(":"), client: "" } : { area: null, client: name.join(":") };
+}
+
 const krBoxes = () => [...$("goal-form").querySelectorAll("[data-kr]")];
 const input = (box, name) => box.querySelector(`[name="${name}"]`);
 
@@ -413,7 +443,7 @@ function readForm() {
   const done = new Map(goalView.draft.initiatives.map((m) => [m.title, m.done_on]));
   return {
     id: goalView.id || "",
-    client: form.client.value,
+    ...formAbout(),
     title: form.objective.value,
     why: form.why.value,
     ambition: form.ambition.value,
@@ -448,18 +478,30 @@ function syncForm() {
   $("cycle-dates").hidden = Boolean(form.cycle.value);
   if (form.cycle.value) [form.start.value, form.due.value] = form.cycle.value.split(" ");
   $("ambition-note").textContent = t.ambitionNotes[form.ambition.value];
-  const client = state.goals.clients.find((c) => c.name === form.client.value);
+  const place = formAbout();
+  const usage = place.area ? state.goals.baseline : state.goals.clients.find((c) => c.name === place.client)?.baseline;
+  // Only money that comes in is measured on its own.
+  const earns = !place.area || place.area === "money";
+  const hints = t.areaHints[place.area] || [t.goalFieldHint, t.krNameHint, t.unitHint];
+  form.objective.placeholder = hints[0];
+  form.why.placeholder = place.area ? "" : t.goalWhyHint;
   const days = state.goals.baseline_days;
   const length = Math.max(1, daysBetween(form.start.value, form.due.value) || days);
   for (const box of krBoxes()) {
-    const kind = input(box, "kind").value;
+    const choice = input(box, "kind");
+    if (!earns) choice.value = "manual";
+    choice.closest(".field").hidden = !earns;
+    for (const option of choice.options) option.textContent = (place.area && t.krKindsAll[option.value]) || t.krKinds[option.value];
+    input(box, "title").placeholder = hints[1];
+    input(box, "unit").placeholder = hints[2];
+    const kind = choice.value;
     for (const part of box.querySelectorAll("[data-for]")) part.hidden = !part.dataset.for.split(" ").includes(kind);
     input(box, "title").required = kind === "manual";
     const hint = box.querySelector(".baseline");
     hint.innerHTML = "";
     if (kind === "manual") continue;
     const kr = { kind, unit: input(box, "currency").value };
-    const list = client && client.baseline ? client.baseline[kind === "paid" ? "paid" : "per_hour"] : [];
+    const list = usage ? usage[kind === "paid" ? "paid" : "per_hour"] : [];
     const now = (list.find((m) => m.currency === kr.unit) || { amount: 0 }).amount;
     const from = input(box, "from");
     // A rate starts from what the client pays today, unless they wrote it.
@@ -494,13 +536,9 @@ async function goalCommand(command, args) {
   }
 }
 
-function openGoal(id) {
-  if (!id && !state.goals.clients.length) {
-    toast(t.goalsNeedClient);
-    return openClients(true);
-  }
+function openGoal(id, from) {
   goalView.id = id;
-  goalView.draft = id ? null : newDraft();
+  goalView.draft = id ? null : newDraft(from);
   goalView.grading = false;
   $("goal-error").hidden = true;
   renderGoalDialog();
@@ -508,13 +546,9 @@ function openGoal(id) {
 }
 
 // The list of clients may have just changed: ask for it again.
-async function newGoal(from = {}) {
+async function newGoal(from) {
   await loadGoals(true);
-  if (!state.goals) return;
-  openGoal(null);
-  if (!goalView.draft) return;
-  Object.assign(goalView.draft, from);
-  renderGoalDialog();
+  if (state.goals) openGoal(null, from);
 }
 
 // Redraws the form with a key result more or less.
@@ -592,7 +626,7 @@ goalDialog.addEventListener("change", (event) => {
   if (dataset.step !== undefined) return goalCommand("set_initiative", { id: goalView.id, index: Number(dataset.step), done: checked });
   // Only for the fields it depends on: redrawing on any other would take the
   // "Aim high" button away from under a click.
-  if (goalView.draft && ["client", "cycle", "ambition", "start", "due", "kind", "currency"].includes(name)) syncForm();
+  if (goalView.draft && ["about", "cycle", "ambition", "start", "due", "kind", "currency"].includes(name)) syncForm();
 });
 goalDialog.addEventListener("submit", (event) => {
   event.preventDefault();
