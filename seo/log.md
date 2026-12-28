@@ -2,3 +2,20 @@
 
 What the Monday task did, newest first. It reads this before starting, so
 it does not repeat itself, and can see later what worked.
+
+## 2026-12-28
+
+**Búsquedas** (buscador del agente, con resultados de EE. UU.; no es Google Argentina, así que no es una medición de posición). tuhoravale.com no apareció en ninguna.
+
+- `Tu Hora Vale app`: nada con ese nombre; salen apps de horarios de App Store y Google Play. Parece que el sitio todavía no está indexado ahí.
+- `app para registrar horas por cliente freelancer`: Harvest, ClickUp, Flowlu y tiendas de apps, varios en portugués.
+- `cuánto cobrar la hora como freelancer`: Clockify, Payoneer, Harvest, freelancermap, IEBS, Crehana.
+- `time tracker automático sin cronómetro Windows`: Timing, Clockify, Harvest, Jibble, Memtime.
+- `planilla de horas por cliente`: Everhour, Clockify, Harvest, ClickUp.
+
+**Cambio:** `planilla-de-horas-por-cliente-excel`. Título y descripción más directos; límites del archivo (600 filas de horas, 21 clientes); ejemplo del resumen con las filas que trae; cómo sumar horas; qué mandarle al cliente, con enlace a la nota del informe. Corregido: el archivo trae cuatro hojas, no tres. Los datos salen del .xlsx del repositorio, comprobado con LibreOffice. No se agregaron datos externos: no se pudieron abrir `support.microsoft.com` ni `clockify.me` (red de la sesión).
+
+**Próximo lunes:**
+- Comprobar en Google Search Console si el sitio está indexado y con qué búsquedas aparece; si no está, enviar el sitemap (es una tarea de una persona).
+- Permitir en la red de la tarea los sitios que haga falta leer (support.microsoft.com, clockify.me, arca.gob.ar).
+- Revisar `control-de-horas-por-cliente` para la búsqueda de app para registrar horas por cliente.

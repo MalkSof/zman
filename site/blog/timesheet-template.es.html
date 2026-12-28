@@ -1,14 +1,15 @@
-title: Planilla de horas por cliente en Excel, gratis para descargar
-description: Descargá una planilla de Excel y Google Sheets para anotar tus horas por cliente, con el resumen mensual y la tarifa real por hora ya calculados.
+title: Planilla de horas por cliente en Excel y Google Sheets (gratis)
+description: Descargá gratis una planilla para anotar tus horas por cliente: suma las horas del mes, separa las que se cobran y calcula tu tarifa real por hora.
 slug: planilla-de-horas-por-cliente-excel
 date: 2026-12-21
+updated: 2026-12-28
 home: https://tuhoravale.com/
 topic: horas
 ---
 <p><b>Esta planilla sirve para anotar tus horas de trabajo por cliente y ver, mes a mes, cuántas horas te llevó cada uno y cuánto te pagó por hora.</b> Funciona en Excel, en Google Sheets y en LibreOffice. Es gratis y no pide registro.</p>
 <div class="download">
   <b>Planilla de horas por cliente</b>
-  <p>Archivo de Excel (.xlsx), 30 KB. Tres hojas: horas, cobros y resumen del mes.</p>
+  <p>Archivo de Excel (.xlsx), 30 KB. Hojas para las horas, los cobros y el resumen del mes, más una con las instrucciones.</p>
   <a class="btn" href="{{home}}planilla-horas-por-cliente.xlsx" download>Descargar la planilla</a>
 </div>
 
@@ -21,7 +22,18 @@ topic: horas
   <tr><th>Resumen</th><td>El mes que querés mirar y la lista de tus clientes</td><td>Horas del mes, horas que se cobran, cobrado y tarifa real por hora de cada cliente</td></tr>
 </table>
 </div>
+<p>La hoja «Horas» calcula hasta 600 ratos de trabajo (de la fila 2 a la 601) y el «Resumen» tiene lugar para 21 clientes (de la fila 5 a la 25).</p>
 <p>Viene con cuatro filas de ejemplo para que veas cómo se completa. Borralas antes de empezar.</p>
+
+<h2>Un ejemplo: cómo queda el resumen</h2>
+<p>Con las filas de ejemplo que trae el archivo, que son inventadas, el «Cliente B» queda así en enero de 2027:</p>
+<div class="table-wrap">
+<table>
+  <tr><th>Horas del mes</th><th>Horas que se cobran</th><th>Cobrado en el mes</th><th>Tarifa real por hora</th></tr>
+  <tr><td>4,42</td><td>3,75</td><td>$ 180.000</td><td>$ 40.724</td></tr>
+</table>
+</div>
+<p>La diferencia entre las dos primeras columnas son 40 minutos de mensajes y correcciones que no se cobran. Si dividieras lo cobrado solo por las horas que se cobran, te daría $ 48.000 la hora, y no es lo que ganaste.</p>
 
 <h2>Cómo usarla</h2>
 <ol>
@@ -32,6 +44,9 @@ topic: horas
   <li><b>Abrí «Resumen» a fin de mes.</b> Escribí el primer día del mes en la celda de arriba y la lista de tus clientes en la primera columna. El resto se calcula.</li>
 </ol>
 <p>Para el trabajo de tu propio negocio (vender, presupuestar, facturar) usá un cliente que se llame «Propio» o «Sin cliente». Así ves cuánto tiempo se va ahí.</p>
+
+<h2>Cómo sumar las horas sin que Excel se equivoque</h2>
+<p>En las columnas «Desde» y «Hasta» anotás la hora del reloj, por ejemplo 9:30 y 10:10. La columna «Horas» no guarda otra hora, sino un número: una hora y media es 1,5. Así podés sumar la columna y multiplicar el total por tu precio por hora sin convertir nada, aunque pase de las 24 horas. Si armás tu propia planilla, hacé lo mismo: restá las dos horas y multiplicá por 24.</p>
 
 <h2>En Google Sheets</h2>
 <p>Entrá a Google Sheets, creá una hoja de cálculo en blanco y elegí <b>Archivo → Importar → Subir</b>. Seleccioná el archivo que descargaste y aceptá. Las fórmulas funcionan igual.</p>
@@ -58,6 +73,9 @@ topic: horas
 <p class="formula">=SUMAR.SI.CONJUNTO(Cobros!C:C;Cobros!B:B;A5;Cobros!A:A;"&gt;="&amp;$B$1;Cobros!A:A;"&lt;"&amp;FECHA.MES($B$1;1))</p>
 <h3>La tarifa real por hora</h3>
 <p class="formula">= lo cobrado en el mes ÷ las horas del mes</p>
+
+<h2>Si el cliente te pide el detalle</h2>
+<p>La hoja «Horas» ya tiene fecha, cliente, descripción y duración de cada rato. Filtrá por cliente y por mes y copiá solo esas filas a un archivo nuevo, para no mandarle datos de otros. Qué incluir y qué dejar afuera está en <a href="{{home}}blog/informe-de-horas-para-un-cliente/">cómo armar un informe de horas para el cliente</a>.</p>
 
 <h2>Si cobrás en pesos y en dólares</h2>
 <p>La planilla suma importes sin mirar la moneda. Si tenés clientes en dos monedas, usá una copia para cada una, o convertí cada cobro a una sola moneda al cargarlo.</p>
