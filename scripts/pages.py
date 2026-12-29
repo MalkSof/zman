@@ -241,7 +241,7 @@ def how_it_works(repo, cloud, price, trial_days, updated):
 
       <h2>Lo que todavía no hace</h2>
       <ul>
-        <li>La factura de ARCA desde tus horas llega muy pronto. Mientras tanto la seguís haciendo donde la hacés siempre.</li>
+        <li>No hace facturas de exportación ni en otra moneda. Las que sí hace están en <a href="../factura-arca-desde-tus-horas/">factura de ARCA desde tus horas</a>.</li>
         <li>No separa por cliente los chats donde atendés a varios en la misma ventana, como WhatsApp Web: ese tiempo queda «sin cliente».</li>
         <li>No hay versión para macOS ni para Linux.</li>
       </ul>
@@ -370,6 +370,7 @@ def llms(site, repo, installer, command, cloud, trial_days, description, posts):
              "- [Rentabilidad por cliente](%srentabilidad-por-cliente/)" % site,
              "- [Metas con semáforo](%smetas-con-semaforo/)" % site,
              "- [Conectar Claude y ChatGPT](%sconectar-claude-con-tus-horas/)" % site,
+             "- [Factura de ARCA desde tus horas](%sfactura-arca-desde-tus-horas/)" % site,
              "- [Calculadora de tarifa por hora](%scalculadora-tarifa-freelance/): cuánto cobrar la hora como freelancer, con la fórmula" % site,
              "- [Descargar](%sdescargar/): comando de instalación, instalador para Windows y pasos" % site,
              "- [Privacidad](%sprivacidad/): qué se registra y dónde queda" % site,
