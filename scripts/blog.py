@@ -72,7 +72,7 @@ PAGE = """<!doctype html>
     <section class="post-cta">
       <h2>{cta_title}</h2>
       <p>{cta_text}</p>
-      <a class="btn" href="{home}#download">{cta}</a>
+      <a class="btn" href="{home}#download">{cta}</a>{cta_trial}
     </section>
   </main>
   <footer>
@@ -92,6 +92,8 @@ OWN = None
 LEGAL = []
 # Where a post invites to try the paid plan, as (address, what the link says).
 TRIAL = None
+# A second button for the invitation that closes every page, as HTML.
+CTA_TRIAL = ""
 # More links for the top of every page, as (label, path from the root of the site).
 NAV = []
 # The groups the index lists the posts under, as (key, title, what it is about).
@@ -148,7 +150,7 @@ def render(lang, path, site, title, description, body, others, og_type="website"
                              for item in (structured if isinstance(structured, list) else [structured] if structured else [])),
         get=t["get"], nav="".join('      <a href="%s%s">%s</a>\n' % (root, to, label) for label, to in NAV), legal="".join('    <a href="%s%s">%s</a>\n' % (root, to, label) for label, to in LEGAL),
         home=root + t["prefix"] if root + t["prefix"] else "./", home_label=t["home"], blog=root + t["prefix"] + "blog/",
-        toggle=toggle, body=body, cta_title=t["cta_title"], cta_text=t["cta_text"], cta=t["cta"], footer=t["footer"], maker=t["maker"],
+        toggle=toggle, body=body, cta_title=t["cta_title"], cta_text=t["cta_text"], cta=t["cta"], cta_trial=CTA_TRIAL, footer=t["footer"], maker=t["maker"],
     )
 
 
