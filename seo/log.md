@@ -3,6 +3,10 @@
 What the Monday task did, newest first. It reads this before starting, so
 it does not repeat itself, and can see later what worked.
 
+## 2026-12-29, tercer cambio (pedido por el dueño)
+
+**Cambio:** las facturas de ARCA ya no figuran como «Muy pronto», y se suma la página `factura-arca-desde-tus-horas`. Dice que hay cupo limitado para conectar CUIT: no quitar esa frase sin que lo pida el dueño.
+
 ## 2026-12-29, segundo cambio (pedido por el dueño)
 
 **Cambio:** portada nueva, con pantallas de la app, y cuatro páginas por función: `registro-de-horas-automatico`, `rentabilidad-por-cliente`, `metas-con-semaforo` y `conectar-claude-con-tus-horas`. Están en `scripts/features.py`. No se midieron posiciones.
