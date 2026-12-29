@@ -298,6 +298,8 @@ def calculator(updated):
         </div>
         <p class="calc-project"><label>Un proyecto de <input name="project" id="calc-project-hours" type="number" inputmode="decimal" min="0" step="any" value="20" aria-label="Horas del proyecto"> horas</label> no debería salir menos de <b id="calc-project">—</b>.</p>
       </div>
+      <p><b>¿Y cuánto ganás hoy por hora con cada cliente?</b> Tu Hora Vale mide tus horas sola y las cruza con lo que te pagan.</p>
+      <p><a class="btn" href="../descargar/">Descargar gratis para Windows</a> <a class="btn ghost" href="https://app.tuhoravale.com/signup">Probar el panel 15 días gratis</a></p>
       <p class="post-note">Los valores iniciales son un ejemplo para mostrar la cuenta, no un promedio de nada: cambialos por los tuyos. El resultado es un piso, no un precio de lista. Si el mercado paga más por lo que hacés, cobrá más.</p>
 
       <h2>Cómo se hace la cuenta</h2>
