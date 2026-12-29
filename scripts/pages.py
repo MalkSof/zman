@@ -114,9 +114,11 @@ def privacy(repo, cloud, updated):
       <ul>
         <li><b>Tus datos fiscales:</b> CUIT, nombre o razón social, domicilio, condición frente al IVA, punto de venta y, si los cargás, tu número de Ingresos Brutos y tu inicio de actividades.</li>
         <li><b>Tu certificado de ARCA y su clave privada:</b> es lo que te identifica ante ARCA para facturar. Se guardan cifrados. Para emitir o consultar un comprobante se envían a afipsdk.com, que es quien habla con ARCA.</li>
+        <li><b>Los clientes que cargás para facturar:</b> nombre, documento, domicilio y condición frente al IVA, aunque no llegues a emitirles nada, y el precio por hora de la última factura que les hiciste.</li>
         <li><b>Tus comprobantes:</b> a quién le facturaste (documento, nombre, domicilio y condición frente al IVA), el detalle, los importes y el CAE. Esos mismos datos pasan por afipsdk.com camino a ARCA.</li>
       </ul>
-      <p><b>Tu clave fiscal no se guarda.</b> Si elegís conectar con tu clave fiscal, se usa una sola vez: viaja cifrada a afipsdk.com, que entra a ARCA para crear el certificado y autorizarlo a facturar, y se descarta. No queda en nuestra base ni en nuestros registros. Si preferís no escribirla, podés generar el certificado vos en ARCA y pegarlo en el panel. Lo que afipsdk.com hace con lo que recibe depende de su propia política.</p>
+      <p><b>Cuando ponés el CUIT de un cliente, lo consultamos en ARCA</b> a través de afipsdk.com, para completar su nombre, su domicilio y su condición frente al IVA. La respuesta queda hasta un día en la memoria del servidor. También podés escribir esos datos a mano.</p>
+      <p><b>Tu clave fiscal no se guarda.</b> Si elegís conectar con tu clave fiscal, se usa una sola vez: viaja cifrada a afipsdk.com, que entra a ARCA para crear el certificado y autorizarlo a facturar y a consultar la constancia de inscripción de un CUIT, y se descarta. No queda en nuestra base ni en nuestros registros. Si preferís no escribirla, podés generar el certificado vos en ARCA y pegarlo en el panel. Lo que afipsdk.com hace con lo que recibe depende de su propia política.</p>
       <p>Al desconectar tu CUIT borramos el certificado y su clave de nuestros servidores. El certificado sigue existiendo en ARCA hasta que lo des de baja ahí, en «Administración de Certificados Digitales». Los comprobantes emitidos quedan en ARCA aunque borres tu cuenta: son documentos fiscales y no dependen de nosotros.</p>
 
       <h2>Si formás parte de un equipo</h2>
