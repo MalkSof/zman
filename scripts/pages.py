@@ -213,6 +213,7 @@ def how_it_works(repo, cloud, price, trial_days, updated):
       <ul>
         <li><b>Te muestra a dónde se va el día:</b> tiempo por app, por sitio y por categoría, con un puntaje de productividad y tus bloques de foco.</li>
         <li><b>Bloquea lo que distrae:</b> sesiones de foco de 25, 50 o 90 minutos, límites diarios por sitio y horarios de trabajo, con la extensión de navegador. Cómo se usa está en <a href="../blog/bloquear-sitios-que-distraen-en-windows/">cómo bloquear sitios que distraen</a>.</li>
+        <li><b>Te ordena las metas:</b> dónde estás, cuál es el próximo hito y qué hacer hoy, con un semáforo. Está en <a href="../metas-con-semaforo/">metas con semáforo</a>.</li>
         <li><b>Habla con tu asistente de IA:</b> conectás Claude o ChatGPT y le preguntás «¿cuánto gané por hora con este cliente?» o «¿en qué se me fue la semana?». También le podés decir que anote un cobro. El asistente recibe totales, nunca los títulos de tus ventanas. La configuración está en <a href="../blog/preguntarle-a-claude-por-tu-tiempo/">preguntale a Claude por tu semana</a>.</li>
         <li><b>Exporta a CSV</b> lo que registró, para armar un informe o llevarlo a una planilla.</li>
       </ul>
@@ -240,7 +241,7 @@ def how_it_works(repo, cloud, price, trial_days, updated):
 
       <h2>Lo que todavía no hace</h2>
       <ul>
-        <li>No factura: la factura de ARCA la seguís haciendo donde la hacés siempre. Estamos trabajando para que salga de las horas del mes.</li>
+        <li>La factura de ARCA desde tus horas llega muy pronto. Mientras tanto la seguís haciendo donde la hacés siempre.</li>
         <li>No separa por cliente los chats donde atendés a varios en la misma ventana, como WhatsApp Web: ese tiempo queda «sin cliente».</li>
         <li>No hay versión para macOS ni para Linux.</li>
       </ul>
@@ -365,6 +366,10 @@ def llms(site, repo, installer, command, cloud, trial_days, description, posts):
              "## Páginas", "",
              "- [Inicio](%s): qué hace, planes, preguntas frecuentes y demo" % site,
              "- [Cómo funciona](%scomo-funciona/): qué es la app, para quién es, qué registra y cuánto cuesta" % site,
+             "- [Registro de horas automático](%sregistro-de-horas-automatico/)" % site,
+             "- [Rentabilidad por cliente](%srentabilidad-por-cliente/)" % site,
+             "- [Metas con semáforo](%smetas-con-semaforo/)" % site,
+             "- [Conectar Claude y ChatGPT](%sconectar-claude-con-tus-horas/)" % site,
              "- [Calculadora de tarifa por hora](%scalculadora-tarifa-freelance/): cuánto cobrar la hora como freelancer, con la fórmula" % site,
              "- [Descargar](%sdescargar/): comando de instalación, instalador para Windows y pasos" % site,
              "- [Privacidad](%sprivacidad/): qué se registra y dónde queda" % site,

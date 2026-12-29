@@ -4,276 +4,199 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 {{head}}
+  <link rel="alternate" type="application/rss+xml" title="Tu Hora Vale" href="{{blog}}feed.xml">
   <link rel="icon" href="{{root}}favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="512x512" href="{{root}}icon.png">
   <link rel="apple-touch-icon" href="{{root}}apple-touch-icon.png">
+  <link rel="preload" href="{{root}}jakarta.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{root}}site.css">
 </head>
 <body>
   <header class="nav">
-    <a class="brand" href="#top"><img src="{{root}}icon-64.png" alt="zman" width="28" height="28">zman</a>
+    <a class="brand" href="#top"><img src="{{root}}icon-64.png" alt="" width="28" height="28">Tu Hora Vale</a>
     <nav>
-      <a href="{{root}}como-funciona/"><span lang="en">How it works</span><span lang="es">Cómo funciona</span></a>
-      <a href="#clients"><span lang="en">Clients</span><span lang="es">Clientes</span></a>
-      <a href="#claude">Claude</a>
-      <a href="#demo">Demo</a>
-      <a href="{{root}}calculadora-tarifa-freelance/"><span lang="en">Rate calculator</span><span lang="es">Calculadora</span></a>
+      <a href="#funciones">Funciones</a>
+      <a href="#pricing">Precios</a>
+      <a href="{{root}}calculadora-tarifa-freelance/">Calculadora</a>
       <a href="{{blog}}">Blog</a>
-      <a href="#pricing"><span lang="en">Pricing</span><span lang="es">Precios</span></a>
-      <a href="#faq">FAQ</a>
+      <a href="#faq">Preguntas</a>
     </nav>
     <div class="nav-right">
-      <span class="lang-toggle" id="lang-toggle"><a data-code="en" hreflang="en" href="{{en}}" title="English">EN</a><a data-code="es" hreflang="es" href="{{es}}" title="Español">ES</a></span>
-      <a class="sign-in" href="https://app.tuhoravale.com/login"><span lang="en">Sign in</span><span lang="es">Entrar</span></a>
-      <a class="btn small" href="#download"><span lang="en">Download</span><span lang="es">Descargar</span></a>
+      <a class="sign-in" href="https://app.tuhoravale.com/login">Entrar</a>
+      <a class="btn small" href="{{cloud_link}}">Crear cuenta</a>
     </div>
   </header>
 
   <main id="top">
     <section class="hero">
-      <p class="eyebrow">
-        <span lang="en">For freelancers and small agencies · free and open source</span>
-        <span lang="es">Para freelancers y agencias chicas · gratis y open source</span>
-      </p>
-      <h1>
-        <span lang="en">Know what you earn per hour<br><em>with each client.</em></span>
-        <span lang="es">Sabé cuánto ganás por hora<br><em>con cada cliente.</em></span>
-      </h1>
-      <p class="lead">
-        <span lang="en">zman records what you work on, splits it by client and crosses it with what you get paid. No timers, no timesheets. And you can ask Claude where your week went.</span>
-        <span lang="es">zman registra solo en qué trabajás, lo separa por cliente y lo cruza con lo que cobrás. Sin cronómetros, sin cargar horas a mano. Y le podés preguntar a Claude en qué se te fue la semana.</span>
-      </p>
+      <p class="eyebrow">Para freelancers y estudios chicos</p>
+      <h1>Sabé cuánto ganás por hora<br><em>con cada cliente.</em></h1>
+      <p class="lead">Tu Hora Vale es un control de horas automático para Windows. Mide tu trabajo solo, lo reparte por cliente y lo cruza con lo que te pagan.</p>
       <div class="cta">
-        <a class="btn" href="#download">
-          <span lang="en">Download free</span><span lang="es">Descargar gratis</span>
-        </a>
-        <a class="btn ghost" href="{{cloud_link}}">{{cloud_label}}</a>
+        <a class="btn" href="{{cloud_link}}">{{cloud_label}}</a>
+        <a class="btn ghost" href="#download">Descargar la app gratis</a>
       </div>
-      <p class="hero-note"><span lang="en">The app needs no account. The trial adds your panel on the web and on your phone, no card needed.</span><span lang="es">La app no pide cuenta. La prueba le suma tu panel en la web y en el celular, sin tarjeta.</span></p>
+      <p class="hero-note">Sin tarjeta. La app de escritorio es gratis para siempre y no pide cuenta.</p>
+      <figure class="shot hero-shot">
+        <img src="{{root}}img/panel.webp" width="{{panel_width}}" height="{{panel_height}}" alt="Pantalla de Tu Hora Vale con las horas registradas en el día, el tiempo de foco y la actividad hora por hora" fetchpriority="high">
+        <figcaption>La app, con datos inventados. <a href="{{root}}demo/index.html?lang=es">Tocá la demo</a></figcaption>
+      </figure>
     </section>
 
-    <section id="clients" class="clients">
-      <div class="clients-text">
-        <p class="eyebrow"><span lang="en">Hours per client</span><span lang="es">Horas por cliente</span></p>
-        <h2><span lang="en">Which client is worth your time?</span><span lang="es">¿Qué cliente te conviene de verdad?</span></h2>
-        <p class="section-lead">
-          <span lang="en">Tell zman who you work for, once. From then on it recognises each client by itself: the project folder in your editor or terminal, the client's website, or a word in the window title.</span>
-          <span lang="es">Decile a zman para quién trabajás, una sola vez. Desde ahí reconoce solo a cada cliente: la carpeta del proyecto en tu editor o tu terminal, el sitio del cliente, o una palabra en el título de la ventana.</span>
-        </p>
-        <ul class="ticks">
-          <li><span lang="en"><b>No timers.</b> Nothing to start, nothing to forget.</span><span lang="es"><b>Sin cronómetros.</b> Nada que prender, nada que olvidarse.</span></li>
-          <li><span lang="en"><b>Your real rate.</b> Add what each client paid, in pesos or dollars, and see what an hour of yours is really worth with each one.</span><span lang="es"><b>Tu tarifa real.</b> Cargá lo que te pagó cada cliente, en pesos, dólares o euros, y mirá cuánto vale de verdad tu hora con cada uno.</span></li>
-          <li><span lang="en"><b>Ask in plain language.</b> "How much did I earn per hour with Acme this month?"</span><span lang="es"><b>Preguntalo como lo dirías.</b> "¿Cuánto gané por hora con Acme este mes?"</span></li>
-        </ul>
-      </div>
-      <div class="clients-card" aria-hidden="true">
-        <h3><span lang="en">November · example</span><span lang="es">Noviembre · ejemplo</span></h3>
-        <table>
-          <tr><th><span lang="en">Client</span><span lang="es">Cliente</span></th><th><span lang="en">Hours</span><span lang="es">Horas</span></th><th><span lang="en">Paid</span><span lang="es">Cobrado</span></th><th><span lang="en">Per hour</span><span lang="es">Por hora</span></th></tr>
-          <tr><td>Acme</td><td>31h 00m</td><td>US$ 1.200</td><td class="up">US$ 39</td></tr>
-          <tr><td>Estudio Norte</td><td>9h 30m</td><td>$ 450.000</td><td class="up">$ 47.368</td></tr>
-          <tr><td>Café Rivera</td><td>22h 10m</td><td>$ 280.000</td><td class="down">$ 12.632</td></tr>
-          <tr class="rest"><td><span lang="en">No client</span><span lang="es">Sin cliente</span></td><td>14h 05m</td><td></td><td></td></tr>
-        </table>
-        <p><span lang="en">Café Rivera takes more than twice the hours of Estudio Norte and pays less. Time to raise that price.</span><span lang="es">Café Rivera te lleva más del doble de horas que Estudio Norte y paga menos. Hora de subirle el precio.</span></p>
+    <section id="funciones" class="menu">
+      <h2>Todo lo que hace por vos</h2>
+      <div class="menu-grid">
+        <a href="#horas"><i class="ico" style="--c: var(--s1)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></i><b>Mide tus horas</b><span>sin cronómetro</span></a>
+        <a href="#clientes"><i class="ico" style="--c: var(--s2)"><svg viewBox="0 0 24 24"><path d="M12 3.5v17M16.5 7.5c-1-1.3-2.6-1.8-4.5-1.8-2.5 0-4.3 1.1-4.3 3 0 4.3 9 2.2 9 6.5 0 2-2 3.1-4.7 3.1-2.2 0-4-.7-5-2.2"/></svg></i><b>Tu tarifa real</b><span>por cada cliente</span></a>
+        <a href="#metas"><i class="ico" style="--c: var(--s3)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/></svg></i><b>Tus metas</b><span>con semáforo</span></a>
+        <a href="#claude"><i class="ico" style="--c: var(--s7)"><svg viewBox="0 0 24 24"><path d="M5 5.5h14v10h-7l-4 3.5v-3.5H5z"/></svg></i><b>Preguntale a Claude</b><span>o a ChatGPT</span></a>
+        <a href="#facturas"><i class="ico" style="--c: var(--s4)"><svg viewBox="0 0 24 24"><path d="M6.5 3.5h11v17l-2.75-1.8L12 20.5l-2.75-1.8L6.5 20.5zM9.5 8.5h5M9.5 12h5"/></svg></i><b>Factura de ARCA</b><span>{{invoices_short}}</span></a>
       </div>
     </section>
 
-    <section class="claude" id="claude">
-      <div class="claude-text">
-        <p class="eyebrow"><span lang="en">Connected to Claude</span><span lang="es">Conectado con Claude</span></p>
-        <h2>
-          <span lang="en">Your time, answered in a sentence.</span>
-          <span lang="es">Tu tiempo, respondido en una frase.</span>
-        </h2>
-        <p>
-          <span lang="en">Dashboards make you go looking. With zman you just ask: how the week went, what ate your afternoon, when you actually focus. Claude reads your real numbers and answers.</span>
-          <span lang="es">Los dashboards te obligan a ir a buscar. Con zman simplemente preguntás: cómo fue la semana, qué se comió tu tarde, cuándo te concentrás de verdad. Claude lee tus números reales y responde.</span>
-        </p>
-        <ul class="ticks">
-          <li><span lang="en"><b>One click.</b> Press Connect in the app and Claude Desktop has the zman tools.</span><span lang="es"><b>Un clic.</b> Tocás Conectar en la app y Claude Desktop ya tiene las herramientas de zman.</span></li>
-          <li><span lang="en"><b>Only totals.</b> Claude gets time per category, app and site. Never window titles, never what you typed.</span><span lang="es"><b>Solo totales.</b> Claude recibe tiempo por categoría, app y sitio. Nunca títulos de ventana, nunca lo que escribiste.</span></li>
-          <li><span lang="en"><b>It can help you focus.</b> Say "block my distractions for an hour" and Claude starts a focus session. Only if you allow it; everything else is read-only.</span><span lang="es"><b>Te ayuda a concentrarte.</b> Decile "bloqueame las distracciones por una hora" y Claude inicia una sesión de foco. Solo si lo permitís; todo lo demás es de solo lectura.</span></li>
-          <li><span lang="en"><b>ChatGPT too.</b> Run your own zman server and connect ChatGPT or Claude on the web by signing in.</span><span lang="es"><b>También ChatGPT.</b> Levantá tu propio servidor zman y conectá ChatGPT o Claude en la web iniciando sesión.</span></li>
-        </ul>
-      </div>
-
-      <div class="chat" aria-label="Example conversation">
-        <div class="bubble user">
-          <span lang="en">Where did my week go?</span><span lang="es">¿En qué se me fue la semana?</span>
-        </div>
-        <div class="tool"><i></i>zman · weekly_summary</div>
-        <div class="bubble bot">
-          <span lang="en">You tracked <b>41h 39m</b> with a productivity score of <b>87/100</b>. Development took <b>23h 38m</b> (57%), other work 9h 56m and communication 4h 05m. Friday was your longest day at 8h 01m. Entertainment added up to 2h 42m, mostly YouTube.</span>
-          <span lang="es">Registraste <b>41 h 39 min</b> con una productividad de <b>87/100</b>. Desarrollo se llevó <b>23 h 38 min</b> (57%), otro trabajo 9 h 56 min y comunicación 4 h 05 min. El viernes fue tu día más largo, con 8 h 01 min. Entretenimiento sumó 2 h 42 min, sobre todo YouTube.</span>
-        </div>
-        <div class="bubble user">
-          <span lang="en">And compared with the week before?</span><span lang="es">¿Y comparado con la semana anterior?</span>
-        </div>
-        <div class="tool"><i></i>zman · compare_periods</div>
-        <div class="bubble bot">
-          <span lang="en">About 7 hours less tracked, and productivity went from 87 to 84. Development dropped 13% while communication grew 12%.</span>
-          <span lang="es">Unas 7 horas menos registradas, y la productividad pasó de 87 a 84. Desarrollo bajó 13% mientras comunicación subió 12%.</span>
-        </div>
-        <div class="bubble user">
-          <span lang="en">Block my distractions for 50 minutes.</span><span lang="es">Bloqueame las distracciones por 50 minutos.</span>
-        </div>
-        <div class="tool"><i></i>zman · start_focus</div>
-        <div class="bubble bot">
-          <span lang="en">Done. Focus mode is on until 16:20: YouTube, social media and the rest of your distracting sites are blocked.</span>
-          <span lang="es">Listo. El modo foco está activo hasta las 16:20: YouTube, redes sociales y el resto de tus sitios que distraen quedan bloqueados.</span>
-        </div>
-        <p class="chat-note"><span lang="en">Illustrative example, using the demo data below.</span><span lang="es">Ejemplo ilustrativo, con los datos de la demo de abajo.</span></p>
-      </div>
-    </section>
-
-    <section id="demo" class="demo">
-      <h2><span lang="en">This is the app. Go ahead, click around.</span><span lang="es">Esta es la app. Dale, tocá lo que quieras.</span></h2>
-      <p class="section-lead">
-        <span lang="en">The real dashboard running on made-up data. Switch between day and week, hover the chart, open Focus, click an app to change its category.</span>
-        <span lang="es">El dashboard real corriendo sobre datos inventados. Cambiá entre día y semana, pasá el mouse por el gráfico, abrí Foco, tocá una app para cambiarle la categoría.</span>
-      </p>
-      <div class="window">
-        <div class="window-bar"><i></i><i></i><i></i><span>zman</span></div>
-        <iframe id="demo-frame" title="zman dashboard demo" loading="lazy" src="{{root}}demo/index.html?lang={{lang}}"></iframe>
-      </div>
-    </section>
-
-    <section class="features">
-      <h2><span lang="en">Everything it does</span><span lang="es">Todo lo que hace</span></h2>
-      <div class="grid">
-        <article>
-          <h3><span lang="en">Tracks by itself</span><span lang="es">Registra solo</span></h3>
-          <p><span lang="en">Lives in the system tray and starts with your computer. When you step away, the clock stops.</span><span lang="es">Vive en la bandeja del sistema e inicia con tu computadora. Cuando te alejás, el reloj se detiene.</span></p>
-        </article>
-        <article>
-          <h3><span lang="en">Categories and a score</span><span lang="es">Categorías y puntaje</span></h3>
-          <p><span lang="en">Apps and sites fall into categories with a productivity score from 0 to 100. Click any app or site to move it, and your whole history follows.</span><span lang="es">Las apps y sitios caen en categorías con un puntaje de productividad de 0 a 100. Tocás cualquier app o sitio para moverlo, y todo tu historial se actualiza.</span></p>
-        </article>
-        <article>
-          <h3><span lang="en">Focus mode</span><span lang="es">Modo foco</span></h3>
-          <p><span lang="en">One click and distracting sites are blocked for 25, 50 or 90 minutes, with a countdown where the site used to be.</span><span lang="es">Un clic y los sitios que distraen quedan bloqueados por 25, 50 o 90 minutos, con una cuenta regresiva donde antes estaba el sitio.</span></p>
-        </article>
-        <article>
-          <h3><span lang="en">Daily limits and focus hours</span><span lang="es">Límites diarios y horarios</span></h3>
-          <p><span lang="en">"YouTube, 30 minutes a day." "No social media from 9 to 6." When the time runs out, the site is blocked until tomorrow.</span><span lang="es">"YouTube, 30 minutos por día." "Sin redes de 9 a 18." Cuando se acaba el tiempo, el sitio queda bloqueado hasta mañana.</span></p>
-        </article>
-        <article>
-          <h3><span lang="en">Goals and gentle nudges</span><span lang="es">Metas y avisos</span></h3>
-          <p><span lang="en">Set a daily goal of productive hours. zman tells you when you reach it, when you have drifted for a while, and how your week went.</span><span lang="es">Fijá una meta diaria de horas productivas. zman te avisa cuando la cumplís, cuando llevás un rato disperso y cómo fue tu semana.</span></p>
-        </article>
-        <article>
-          <h3><span lang="en">Focus blocks</span><span lang="es">Bloques de foco</span></h3>
-          <p><span lang="en">See the stretches of 25 minutes or more of real work, and what broke them.</span><span lang="es">Mirá los tramos de 25 minutos o más de trabajo real, y qué los cortó.</span></p>
-        </article>
-        <article>
-          <h3><span lang="en">Sites, not just "Chrome"</span><span lang="es">Sitios, no solo "Chrome"</span></h3>
-          <p><span lang="en">zman knows which site you are on and categorizes by site: YouTube is entertainment, GitHub is work. Nothing to install in the browser, and private windows are skipped.</span><span lang="es">zman sabe en qué sitio estás y categoriza según el sitio: YouTube es entretenimiento, GitHub es trabajo. Sin instalar nada en el navegador, y las ventanas privadas se saltean.</span></p>
-        </article>
-        <article>
-          <h3><span lang="en">All your devices</span><span lang="es">Todos tus dispositivos</span></h3>
-          <p><span lang="en">Optional sync to a server you host yourself with Docker. Computers and an Android phone in one place.</span><span lang="es">Sync opcional a un servidor que alojás vos con Docker. Computadoras y un teléfono Android en un solo lugar.</span></p>
-        </article>
-        <article>
-          <h3><span lang="en">A terminal, if you like</span><span lang="es">Una terminal, si preferís</span></h3>
-          <p><span lang="en"><code>zman today</code>, <code>zman week</code>, <code>zman export</code>. The same reports with bars and colors, and your data as CSV.</span><span lang="es"><code>zman today</code>, <code>zman week</code>, <code>zman export</code>. Los mismos reportes con barras y colores, y tus datos en CSV.</span></p>
-        </article>
-      </div>
-    </section>
-
-    <section id="privacy" class="privacy">
+    <section id="horas" class="feature">
       <div>
-        <h2><span lang="en">Private by design</span><span lang="es">Privado por diseño</span></h2>
-        <p class="section-lead"><span lang="en">The code is open: you can check every one of these.</span><span lang="es">El código es abierto: podés verificar cada una de estas.</span></p>
+        <p class="eyebrow">Horas automáticas</p>
+        <h2>Trabajá. Las horas se anotan solas.</h2>
+        <p>La app ve qué ventana tenés adelante y suma el tiempo. Si te alejás de la compu, deja de contar.</p>
+        <ul class="ticks">
+          <li>Sabe qué apps y qué sitios usaste, y cuánto.</li>
+          <li>Te muestra tus ratos de foco y qué los cortó.</li>
+          <li>Puede bloquear los sitios que te distraen.</li>
+        </ul>
+        <a class="more" href="{{root}}registro-de-horas-automatico/">Cómo registra las horas</a>
       </div>
-      <ul class="ticks">
-        <li><span lang="en">Never records keystrokes or what is on your screen.</span><span lang="es">Nunca registra teclas ni lo que hay en tu pantalla.</span></li>
-        <li><span lang="en">Data lives in a file on your computer. No account needed.</span><span lang="es">Los datos viven en un archivo en tu computadora. No hace falta cuenta.</span></li>
-        <li><span lang="en">Exclude any app, window title or site: it is never written to disk.</span><span lang="es">Excluí cualquier app, título de ventana o sitio: nunca se escribe en disco.</span></li>
-        <li><span lang="en">Private browser windows are never reported.</span><span lang="es">Las ventanas privadas del navegador nunca se informan.</span></li>
-        <li><span lang="en">If you sync, it is to your own server, and window titles can stay home.</span><span lang="es">Si sincronizás, es a tu propio servidor, y los títulos de ventana pueden quedarse en casa.</span></li>
-        <li><span lang="en">What is kept and where, in full: <a href="{{root}}privacidad/">privacy</a>.</span><span lang="es">Qué se guarda y dónde, completo: <a href="{{root}}privacidad/">privacidad</a>.</span></li>
-      </ul>
+      <figure class="shot"><img src="{{root}}img/actividad.webp" width="{{actividad_width}}" height="{{actividad_height}}" loading="lazy" alt="Gráfico de actividad por hora, con un color para cada tipo de trabajo"></figure>
+    </section>
+
+    <section id="clientes" class="feature flip">
+      <div>
+        <p class="eyebrow">Clientes y tarifa real</p>
+        <h2>Descubrí qué cliente te conviene.</h2>
+        <p>Cargás cada cliente una vez y lo que te pagó. Tu Hora Vale divide por las horas reales y te muestra cuánto te deja cada hora.</p>
+        <ul class="ticks">
+          <li>Reconoce al cliente por la carpeta, el sitio o el nombre.</li>
+          <li>Cobros en pesos, dólares o euros.</li>
+          <li>Ves a quién conviene subirle el precio.</li>
+        </ul>
+        <a class="more" href="{{root}}rentabilidad-por-cliente/">Cómo calcula tu tarifa real</a>
+      </div>
+      <figure class="shot"><img src="{{root}}img/clientes.webp" width="{{clientes_width}}" height="{{clientes_height}}" loading="lazy" alt="Tabla de clientes con horas del mes, lo cobrado y lo ganado por hora con cada uno"></figure>
+    </section>
+
+    <section id="metas" class="feature">
+      <div>
+        <p class="eyebrow">Metas</p>
+        <h2>Tus metas del año, y qué hacer hoy.</h2>
+        <p>Poné metas de plata, de trabajo y personales. Cada una te dice dónde estás, cuál es el próximo hito y el próximo paso.</p>
+        <ul class="ticks lights">
+          <li class="green"><b>Verde:</b> voy bien.</li>
+          <li class="yellow"><b>Amarillo:</b> poner más fuerza.</li>
+          <li class="red"><b>Rojo:</b> cambiar la meta.</li>
+        </ul>
+        <a class="more" href="{{root}}metas-con-semaforo/">Cómo funcionan las metas</a>
+      </div>
+      <figure class="shot"><img src="{{root}}img/metas.webp" width="{{metas_width}}" height="{{metas_height}}" loading="lazy" alt="Pantalla de metas con el semáforo y la lista de lo que hay para hacer hoy"><figcaption>Así se ve en tu panel web, con datos inventados.</figcaption></figure>
+    </section>
+
+    <section id="claude" class="feature flip">
+      <div>
+        <p class="eyebrow">Claude y ChatGPT</p>
+        <h2>Preguntale a tu asistente por tu trabajo.</h2>
+        <p>Conectás Claude y le preguntás como a una persona. Responde con tus números, no con suposiciones.</p>
+        <ul class="ticks">
+          <li>Claude en tu compu se conecta con un clic, gratis.</li>
+          <li>ChatGPT y Claude en la web, con el plan Freelancer.</li>
+          <li>Recibe totales, nunca los títulos de tus ventanas.</li>
+        </ul>
+        <a class="more" href="{{root}}conectar-claude-con-tus-horas/">Cómo conectar Claude</a>
+      </div>
+      <div class="chat" role="img" aria-label="Conversación de ejemplo con Claude sobre las horas de cada cliente">
+        <div class="bubble user">¿Con qué cliente gané menos por hora en noviembre?</div>
+        <div class="bubble bot">Con <b>Café Rivera</b>: 22 h 10 min y $ 280.000 cobrados, unos <b>$&nbsp;12.632 por hora</b>. Con Estudio Norte ganaste $&nbsp;47.368.</div>
+        <div class="bubble user">Anotá que Estudio Norte me pagó 150.000 hoy.</div>
+        <div class="bubble bot">Listo, anoté el cobro de $ 150.000 de Estudio Norte.</div>
+        <p class="chat-note">Ejemplo con datos inventados.</p>
+      </div>
+    </section>
+
+    <section id="facturas" class="feature">
+      <div>
+        <p class="eyebrow">Facturas de ARCA{{invoices_tag}}</p>
+        <h2>De las horas a la factura.</h2>
+        <p>{{invoices_text}}</p>
+        <ul class="ticks">
+          <li>Factura A, B o C, y notas de crédito.</li>
+          <li>Con CAE y código QR, para guardar en PDF.</li>
+          <li>Tu clave fiscal no se guarda.</li>
+        </ul>
+        <a class="more" href="{{root}}factura-arca-desde-tus-horas/">Cómo se factura</a>
+      </div>
+      <div class="invoice" role="img" aria-label="Factura C de ejemplo, armada desde las horas de noviembre">
+        <div class="invoice-head"><b>C</b><div><strong>Factura</strong><span>Ejemplo, sin valor fiscal</span></div></div>
+        <dl>
+          <div><dt>Cliente</dt><dd>Estudio Norte</dd></div>
+          <div><dt>Período</dt><dd>Noviembre de 2026</dd></div>
+          <div><dt>Horas registradas</dt><dd>9 h 30 min</dd></div>
+          <div><dt>Precio por hora</dt><dd>$ 45.000</dd></div>
+          <div class="total"><dt>Total</dt><dd>$ 427.500</dd></div>
+        </dl>
+        <p><i></i>Sale con CAE y código QR</p>
+      </div>
+    </section>
+
+    <section class="steps">
+      <h2>Empezás en tres pasos</h2>
+      <ol>
+        <li><b>Creá tu cuenta</b><span>Con Google o con tu email. Un minuto, sin tarjeta.</span></li>
+        <li><b>Instalá la app</b><span>En tu compu con Windows 10 u 11. Se conecta a tu cuenta con un código.</span></li>
+        <li><b>Trabajá como siempre</b><span>Cargá tus clientes y mirá cuánto te deja cada uno.</span></li>
+      </ol>
+      <div class="cta center"><a class="btn" href="{{cloud_link}}">Crear mi cuenta gratis</a></div>
     </section>
 
     <section id="pricing" class="services pricing">
-      <p class="eyebrow"><span lang="en">Plans</span><span lang="es">Planes</span></p>
-      <h2><span lang="en">Free on your computer. Paid when you want more.</span><span lang="es">Gratis en tu compu. Pago cuando querés más.</span></h2>
-      <p class="section-lead">
-        <span lang="en">The app is free and open source, and it stays that way. Tu Hora Vale, our hosted service, adds the web, your phone and your team.</span>
-        <span lang="es">La app es gratis y open source, y va a seguir siéndolo. Tu Hora Vale, nuestro servicio en la nube, le suma la web, el celular y tu equipo.</span>
-      </p>
-      <div class="grid three plans">
+      <h2>Precios claros</h2>
+      <div class="grid two plans">
         <article>
-          <p class="tag"><span lang="en">Free</span><span lang="es">Gratis</span></p>
-          <h3><span lang="en">The app</span><span lang="es">La app</span></h3>
-          <p class="price">$0 <small><span lang="en">forever</span><span lang="es">para siempre</span></small></p>
+          <h3>La app</h3>
+          <p class="price">$0 <small>para siempre</small></p>
           <ul>
-            <li><span lang="en">Automatic tracking of apps and sites</span><span lang="es">Registro automático de apps y sitios</span></li>
-            <li><span lang="en">Hours per client, payments and rate per hour</span><span lang="es">Horas por cliente, cobros y tarifa por hora</span></li>
-            <li><span lang="en">Ask Claude Desktop about your time</span><span lang="es">Preguntale a Claude Desktop por tu tiempo</span></li>
-            <li><span lang="en">Focus sessions and site blocking</span><span lang="es">Sesiones de foco y bloqueo de sitios</span></li>
-            <li><span lang="en">Your data stays on your computer</span><span lang="es">Tus datos quedan en tu computadora</span></li>
+            <li>Registro automático de horas</li>
+            <li>Clientes, cobros y tarifa por hora</li>
+            <li>Metas del año y por cliente</li>
+            <li>Conexión con Claude en tu compu</li>
+            <li>Tus datos quedan en tu computadora</li>
           </ul>
-          <a class="btn" href="#download"><span lang="en">Download for Windows</span><span lang="es">Descargar para Windows</span></a>
+          <a class="btn ghost" href="#download">Descargar para Windows</a>
         </article>
         <article class="featured">
-          <p class="tag">Tu Hora Vale</p>
           <h3>Freelancer</h3>
-          <p class="price">{{price}} <small><span lang="en">a month</span><span lang="es">pesos por mes</span></small></p>
+          <p class="price">{{price}} <small>pesos por mes</small></p>
           <ul>
-            <li><span lang="en">Everything in the free app</span><span lang="es">Todo lo de la app gratis</span></li>
-            <li><span lang="en">Your panel on the web and on your phone</span><span lang="es">Tu panel en la web y en el celular</span></li>
-            <li><span lang="en">All your computers in one place</span><span lang="es">Todas tus computadoras en un solo lugar</span></li>
-            <li><span lang="en">ChatGPT and Claude on the web, connected</span><span lang="es">ChatGPT y Claude en la web, conectados</span></li>
-            <li><span lang="en">Coming soon: your ARCA invoice from your hours</span><span lang="es">Muy pronto: tu factura de ARCA desde las horas</span></li>
+            <li>Todo lo de la app</li>
+            <li>Tu panel en la web y en el celular</li>
+            <li>Todas tus computadoras juntas</li>
+            <li>ChatGPT y Claude en la web</li>
+            <li>{{invoices_plan}}</li>
           </ul>
           <a class="btn" href="{{cloud_link}}">{{cloud_label}}</a>
           <p class="small-note">{{cloud_note}}</p>
         </article>
-        <article>
-          <p class="tag"><span lang="en">Coming soon</span><span lang="es">Próximamente</span></p>
-          <h3><span lang="en">Team</span><span lang="es">Equipo</span></h3>
-          <p class="price"><small><span lang="en">per person</span><span lang="es">por persona</span></small></p>
-          <ul>
-            <li><span lang="en">Invite your collaborators</span><span lang="es">Invitá a tus colaboradores</span></li>
-            <li><span lang="en">Hours per client for the whole team</span><span lang="es">Horas por cliente de todo el equipo</span></li>
-            <li><span lang="en">Real margin per client: what they pay minus what the team costs</span><span lang="es">Margen real por cliente: lo que paga menos lo que cuesta el equipo</span></li>
-            <li><span lang="en">Only totals are shared, never window titles</span><span lang="es">Se comparten solo totales, nunca títulos de ventanas</span></li>
-          </ul>
-          <a class="btn ghost" href="{{waitlist_teams}}"><span lang="en">Join the waitlist</span><span lang="es">Anotarme en la lista</span></a>
-        </article>
       </div>
+      <p class="small-note">¿Son un equipo? <a href="https://malkadigital.com/#contacto">Escribinos</a> y lo vemos.</p>
     </section>
 
-    <section id="services" class="services">
-      <h2><span lang="en">Need more than the app?</span><span lang="es">¿Necesitás más que la app?</span></h2>
-      <p class="section-lead">
-        <span lang="en">zman is free and open source. We also set it up and build on it for teams and families. These are services done to order, not features of the free app.</span>
-        <span lang="es">zman es gratis y open source. Además lo instalamos y construimos sobre él para equipos y familias. Son servicios a medida, no funciones de la app gratuita.</span>
-      </p>
-      <div class="grid three">
-        <article>
-          <p class="tag"><span lang="en">For companies</span><span lang="es">Para empresas</span></p>
-          <h3><span lang="en">Visibility across your computers</span><span lang="es">Visibilidad sobre tus computadoras</span></h3>
-          <p><span lang="en">We deploy zman on your team's machines with a private server of your own, and build the reports you need: time per project, tool usage, focus time. Done transparently, with your people informed, and without screenshots or keystrokes.</span><span lang="es">Desplegamos zman en las máquinas de tu equipo con un servidor privado propio, y armamos los reportes que necesitás: tiempo por proyecto, uso de herramientas, tiempo de foco. De forma transparente, con tu gente informada, y sin capturas de pantalla ni registro de teclas.</span></p>
-        </article>
-        <article>
-          <p class="tag"><span lang="en">For families</span><span lang="es">Para familias</span></p>
-          <h3><span lang="en">Know how your kids use the computer</span><span lang="es">Sabé cómo usan la compu tus hijos</span></h3>
-          <p><span lang="en">We set up zman on the family computers so you can see screen time by app and site, and ask about it from your phone. Daily limits and site blocking already work in the browser; controls a child cannot switch off are in development. Tell us what you need.</span><span lang="es">Instalamos zman en las computadoras de la familia para que veas el tiempo de pantalla por app y sitio, y lo consultes desde tu teléfono. Los límites diarios y el bloqueo de sitios ya funcionan en el navegador; los controles que un chico no pueda desactivar están en desarrollo. Contanos qué necesitás.</span></p>
-        </article>
-        <article>
-          <p class="tag"><span lang="en">Custom</span><span lang="es">A medida</span></p>
-          <h3><span lang="en">Hosting, integrations and support</span><span lang="es">Hosting, integraciones y soporte</span></h3>
-          <p><span lang="en">We host and maintain your zman server, connect it to your AI assistant, and adapt categories and reports to how you work.</span><span lang="es">Alojamos y mantenemos tu servidor zman, lo conectamos con tu asistente de IA y adaptamos categorías y reportes a tu forma de trabajar.</span></p>
-        </article>
+    <section id="privacy" class="privacy">
+      <div>
+        <h2>Tus datos son tuyos</h2>
+        <p class="section-lead">El código es abierto: se puede comprobar en <a href="https://github.com/MalkSof/zman">GitHub</a>. El detalle está en <a href="{{root}}privacidad/">privacidad</a>.</p>
       </div>
-      <div class="cta center">
-        <a class="btn" id="contact" href="https://malkadigital.com/">
-          <span lang="en">Talk to us</span><span lang="es">Hablemos</span>
-        </a>
-      </div>
+      <ul class="ticks">
+        <li>No registra lo que escribís ni saca capturas de pantalla.</li>
+        <li>Saltea las ventanas privadas del navegador.</li>
+        <li>Sin cuenta, nada sale de tu computadora.</li>
+      </ul>
     </section>
 
 {{posts}}
@@ -281,59 +204,31 @@
 {{faq}}
 
     <section class="start" id="download">
-      <h2><span lang="en">Install it in a minute</span><span lang="es">Instalalo en un minuto</span></h2>
-      <p class="section-lead"><span lang="en">Free and open source, for Windows 10 and 11.</span><span lang="es">Gratis y open source, para Windows 10 y 11.</span></p>
+      <h2>Instalá Tu Hora Vale en Windows</h2>
+      <p class="section-lead">Gratis, para Windows 10 y 11.</p>
       <div class="command-box">
-        <p class="tag"><span lang="en">Recommended</span><span lang="es">Recomendado</span></p>
-        <h3><span lang="en">With one command, without the blue Windows warning</span><span lang="es">Con un comando, sin el cartel azul de Windows</span></h3>
-        <div class="command"><code id="install-command">{{install_command}}</code><button type="button" data-copy="install-command"><span lang="en">Copy</span><span lang="es">Copiar</span></button></div>
-        <p><span lang="en">Open the Start menu, type <b>PowerShell</b> and press Enter. Paste the command and press Enter again: the app installs and opens by itself.</span><span lang="es">Abrí el menú Inicio, escribí <b>PowerShell</b> y tocá Enter. Pegá el comando y tocá Enter de nuevo: la app se instala y se abre sola.</span></p>
+        <h3>Con un comando</h3>
+        <div class="command"><code id="install-command">{{install_command}}</code><button type="button" data-copy="install-command">Copiar</button></div>
+        <p>Abrí el menú Inicio, escribí <b>PowerShell</b> y tocá Enter. Pegá el comando y tocá Enter de nuevo.</p>
       </div>
       <div class="cta center">
-        <a class="btn ghost" href="{{installer}}">
-          <span lang="en">Download the installer</span><span lang="es">Bajar el instalador</span>
-        </a>
-        <a class="btn ghost" href="{{root}}descargar/">
-          <span lang="en">How to install it</span><span lang="es">Cómo instalarla</span>
-        </a>
+        <a class="btn ghost" href="{{installer}}">Bajar el instalador</a>
+        <a class="btn ghost" href="{{root}}descargar/">Ver los pasos</a>
       </div>
-      <p class="send-link"><span lang="en">On your phone? Send yourself the link and install it later on your computer:</span><span lang="es">¿Estás en el celular? Mandate el link y la instalás después en tu compu:</span> <a href="{{send_mail}}"><span lang="en">by email</span><span lang="es">por mail</span></a> · <a href="{{send_whatsapp}}"><span lang="en">by WhatsApp</span><span lang="es">por WhatsApp</span></a></p>
-      <p class="small-note"><span lang="en">The command downloads the same installer from GitHub, checks that it is the published file and runs it: <a href="{{root}}install.ps1">read what it does</a>. If you download the installer yourself, Windows asks you to confirm with "More info" and "Run anyway", because it is not code-signed yet. macOS and Linux are not supported yet. <a href="https://github.com/MalkSof/zman">See the code</a>.</span><span lang="es">El comando baja el mismo instalador desde GitHub, comprueba que sea el archivo publicado y lo ejecuta: <a href="{{root}}install.ps1">mirá qué hace</a>. Si bajás el instalador a mano, Windows te pide confirmar con "Más información" y "Ejecutar de todas formas", porque todavía no está firmado. macOS y Linux todavía no están soportados. <a href="https://github.com/MalkSof/zman">Ver el código</a>.</span></p>
-    </section>
-
-    <section class="maker" id="malkadigital">
-      <div>
-        <p class="eyebrow"><span lang="en">Who makes it</span><span lang="es">Quién lo hace</span></p>
-        <h2><span lang="en">Made by MalkaDigital</span><span lang="es">Hecho por MalkaDigital</span></h2>
-        <p><span lang="en">We are a software studio. We design and build custom websites, apps and systems that automate your processes and save you time. If you like how this works, we can build yours.</span><span lang="es">Somos un estudio de software. Diseñamos y desarrollamos sitios web, aplicaciones y sistemas a medida que automatizan tus procesos y te ahorran tiempo. Si te gusta cómo funciona esto, podemos hacer el tuyo.</span></p>
-      </div>
-      <a class="btn" href="https://malkadigital.com/"><span lang="en">Talk to MalkaDigital</span><span lang="es">Hablá con MalkaDigital</span></a>
+      <p class="send-link">¿Estás en el celular? Mandate el link: <a href="{{send_mail}}">por mail</a> · <a href="{{send_whatsapp}}">por WhatsApp</a></p>
+      <p class="small-note">El instalador todavía no tiene firma digital, por eso Windows puede pedirte confirmación. El comando baja el mismo archivo desde GitHub y comprueba que sea el publicado: <a href="{{root}}install.ps1">mirá qué hace</a>.</p>
     </section>
   </main>
 
   <footer>
-    <span>zman · <span lang="en">hours per client for freelancers, free and open source</span><span lang="es">horas por cliente para freelancers, gratis y open source</span> · MIT</span>
-    <a href="https://malkadigital.com/"><span lang="en">Made by MalkaDigital · custom websites and software</span><span lang="es">Hecho por MalkaDigital · sitios y software a medida</span></a>
-    <a href="{{root}}como-funciona/"><span lang="en">How it works</span><span lang="es">Cómo funciona</span></a>
-    <a href="{{root}}calculadora-tarifa-freelance/"><span lang="en">Rate calculator</span><span lang="es">Calculadora de tarifa</span></a>
-    <a href="{{root}}descargar/"><span lang="en">Download</span><span lang="es">Descargar</span></a>
-    <a href="{{root}}privacidad/"><span lang="en">Privacy</span><span lang="es">Privacidad</span></a>
-    <a href="{{root}}terminos/"><span lang="en">Terms</span><span lang="es">Términos</span></a>
-    <a href="https://github.com/MalkSof/zman">github.com/MalkSof/zman</a>
+    <span>Tu Hora Vale · hecho por <a href="https://malkadigital.com/">MalkaDigital</a></span>
+    <a href="{{root}}como-funciona/">Cómo funciona</a>
+    <a href="{{root}}calculadora-tarifa-freelance/">Calculadora de tarifa</a>
+    <a href="{{root}}descargar/">Descargar</a>
+    <a href="{{root}}privacidad/">Privacidad</a>
+    <a href="{{root}}terminos/">Términos</a>
+    <a href="https://github.com/MalkSof/zman">GitHub</a>
   </footer>
-
   <script src="{{root}}copy.js" defer></script>
-  <script>
-    // Each language has its own page. Remember the choice; on a first visit
-    // from a Spanish browser, go to the Spanish page.
-    const page = document.documentElement.dataset.lang;
-    for (const link of document.querySelectorAll("#lang-toggle a")) {
-      link.addEventListener("click", () => { try { localStorage.setItem("zman-lang", link.dataset.code); } catch {} });
-    }
-    let saved = null;
-    try { saved = localStorage.getItem("zman-lang"); } catch {}
-    const wanted = saved || ((navigator.language || "").toLowerCase().startsWith("es") ? "es" : "en");
-    if (wanted !== page && !location.hash) location.replace(document.querySelector(`#lang-toggle a[data-code="${wanted}"]`).href);
-  </script>
 </body>
 </html>

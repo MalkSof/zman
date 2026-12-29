@@ -25,6 +25,12 @@ how much to charge, how to track hours per client, or a time tracker.
 
 If nothing is worth changing, write only the log entry. No filler.
 
+## Pages about what the app does
+
+`scripts/features.py` holds one page per function (automatic tracking, client
+profitability, goals, Claude). They are not changed here: link to them from
+the posts, and do not write a post that answers the same search.
+
 ## Rules
 
 - Only `site/blog/*.es.html`, `site/index.html` and `seo/log.md` may change.

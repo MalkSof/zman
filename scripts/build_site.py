@@ -4,7 +4,7 @@
 
 writes the site of the app, https://tuhoravale.com/, into dist/tuhoravale:
 the landing page in Spanish, the blog (see blog.py), the pages around them
-(see pages.py), the script behind the install command (site/install.ps1),
+(see pages.py and features.py), the script behind the install command (site/install.ps1),
 sitemap.xml, robots.txt, llms.txt and the file that proves to IndexNow that
 the site is ours (scripts/indexnow.py tells the search engines what changed).
 
@@ -16,10 +16,7 @@ project had while the app was called zman. That site moved (see MOVED_TO):
 each of its pages is now a short note that sends to the same page of the
 new one.
 
-site/index.html holds both languages side by side, as pairs of
-`<span lang="en">` and `<span lang="es">`, and one page is written per
-language, each with its own title, description, social card, structured
-data and links to the other language.
+site/index.html is in Spanish, the only language of the site.
 
 The address of the site is https://malksof.github.io/zman/ unless the file
 site/CNAME exists; then it is the domain written there (for example
@@ -32,6 +29,7 @@ The dashboard demo under docs/demo is rebuilt separately by demo_site.py.
 import html, io, json, os, re, shutil
 
 import blog
+import features
 import pages
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -48,13 +46,16 @@ INSTALLER = "%s/releases/download/v%s/TuHoraVale_%s_x64-setup.exe" % (REPO, VERS
 INSTALLER_SHA256 = "a2e41f91204a25359a12be46491b786ca2da8acdd491abb75905d9febff8755b"
 # The day the landing page and the install page last changed, and the day
 # the privacy and terms pages did.
-UPDATED = "2026-12-27"
+UPDATED = "2026-12-29"
 LEGAL_UPDATED = "2026-12-27"
 # The day the page that explains the app and the rate calculator last changed.
-GUIDES_UPDATED = "2026-12-21"
+GUIDES_UPDATED = "2026-12-29"
 # What scripts/indexnow.py shows the search engines that take part in
 # IndexNow. It is public: the site serves it at /<key>.txt.
 INDEXNOW_KEY = "ad54d0c6edf3e9a0133c1efee574235f"
+# What Google Search Console gives to prove the site is ours, from its "HTML
+# tag" method: only the value of `content`. Empty until its owner has it.
+GOOGLE_VERIFICATION = ""
 MAKER = {"@type": "Organization", "name": "MalkaDigital", "url": "https://malkadigital.com/"}
 # Written where the old name of the app has to stay as it is; see RENAME.
 OLD_NAME = "ZMAN_OLD"
@@ -63,6 +64,15 @@ OLD_NAME = "ZMAN_OLD"
 CLOUD_URL = "https://app.tuhoravale.com"
 PRICE_ARS = "9.900"
 TRIAL_DAYS = 15
+# Whether any account can invoice through ARCA. Until then the site says it
+# is coming, and the page about it is not built.
+INVOICES_OPEN = False
+INVOICES = {
+    True: {"short": "desde tus horas", "tag": "", "plan": "Facturas de ARCA desde tus horas",
+           "text": "Elegís el cliente y el mes, ponés tu precio por hora y la factura sale armada con las horas que registraste."},
+    False: {"short": "muy pronto", "tag": ' <span class="soon">Muy pronto</span>', "plan": "Muy pronto: facturas de ARCA desde tus horas",
+            "text": "Vas a elegir el cliente y el mes, poner tu precio por hora y la factura va a salir armada con las horas que registraste."},
+}[INVOICES_OPEN]
 CLOUD = {
     "en": {"price": "ARS " + PRICE_ARS.replace(".", ","), "open": "Try it %d days free" % TRIAL_DAYS, "open_note": "No card needed. Cancel any time.",
            "closed": "Tell me when it opens", "closed_note": "Opening soon. %d days free when it does." % TRIAL_DAYS},
@@ -178,9 +188,9 @@ if os.environ.get("SITE") == "tuhoravale":
     page = PAGES["es"]
     page.update(
         path="",
-        title="Control de horas por cliente y tu tarifa real · Tu Hora Vale",
-        description="Tu Hora Vale mide tus horas por cliente sin cronómetros, las cruza con lo que cobrás "
-                    "y te muestra tu tarifa real por hora. App gratis para Windows.",
+        title="Tu Hora Vale: control de horas por cliente y tu tarifa real",
+        description="Control de horas automático para freelancers: mide tu trabajo sin cronómetro, lo separa por cliente "
+                    "y te muestra cuánto ganás por hora. App gratis para Windows.",
         card_title="Sabé cuánto ganás por hora con cada cliente",
     )
     keep = {q: a for q, a in page["faq"]}
@@ -192,8 +202,9 @@ if os.environ.get("SITE") == "tuhoravale":
         ("¿Cómo sabe para qué cliente estoy trabajando?", keep["¿Cómo sabe para qué cliente estoy trabajando?"]),
         ("¿Cómo calcula mi tarifa por hora?", keep["¿Cómo calcula mi tarifa por hora?"]),
         ("¿Puedo facturar en ARCA desde Tu Hora Vale?",
-         "Todavía no. Estamos trabajando para que arme la factura de ARCA a partir de las horas del mes. Hoy mide las horas y calcula "
-         "tu tarifa; la factura la seguís haciendo donde la hacés siempre."),
+         "Sí, con el plan Freelancer. Conectás tu CUIT una vez y hacés facturas A, B o C y notas de crédito a partir de las horas del mes, con CAE y código QR."
+         if INVOICES_OPEN else
+         "Muy pronto. Estamos terminando de habilitarlo: la factura va a salir armada con las horas del mes, con CAE. Hoy mide las horas y calcula tu tarifa."),
         ("¿Qué registra la app? ¿Es privado?",
          "Solo el nombre de la app en uso, el título de la ventana, la dirección del sitio en tu navegador y por cuánto tiempo. Nunca registra "
          "teclas, capturas de pantalla ni el contenido de las páginas, y saltea las ventanas privadas del navegador. Sin cuenta, nada sale de tu "
@@ -203,7 +214,8 @@ if os.environ.get("SITE") == "tuhoravale":
          "La app habla MCP, el protocolo que usan los asistentes de IA para conectarse a herramientas. Tocás Conectar y Claude Desktop puede "
          "responder preguntas como \"¿cuánto gané por hora con este cliente?\" con tus números reales. Con el plan Freelancer también se conectan "
          "ChatGPT y Claude en la web. Los asistentes solo reciben totales, nunca títulos de ventanas."),
-        ("¿En qué sistemas funciona?", keep["¿En qué sistemas funciona?"]),
+        ("¿En qué sistemas funciona?",
+         "La app que registra las horas funciona en Windows 10 y 11. El panel web se abre desde cualquier computadora o celular. macOS y Linux todavía no están soportados."),
         ("¿Tu Hora Vale es lo mismo que %s?" % OLD_NAME,
          "Sí. Es la misma app, que hasta noviembre de 2026 se llamaba %s. El código sigue en GitHub con ese nombre y licencia MIT, "
          "y si la tenías instalada, la versión nueva la reemplaza y conserva tus datos." % OLD_NAME),
@@ -225,6 +237,7 @@ if os.environ.get("SITE") == "tuhoravale":
         ("foco", "Foco y herramientas", "Interrupciones, sitios que distraen y programas para ver a dónde se va el día."),
     ]
     blog.TRIAL = (CLOUD_URL + "/signup", "probar el panel web %d días gratis" % TRIAL_DAYS)
+    blog.CTA_TRIAL = ' <a class="btn ghost" href="%s/signup">Probar %d días gratis</a>' % (CLOUD_URL, TRIAL_DAYS)
     WAITLIST["teams"] = REPO + ("/issues/new?title=Lista+de+espera%3A+Tu+Hora+Vale+para+equipos"
                                 "&body=Quiero+saber+cuando+abre+Tu+Hora+Vale+para+equipos.%0A%0ACu%C3%A1ntas+personas+somos%3A+")
     REPLACE = [
@@ -234,26 +247,12 @@ if os.environ.get("SITE") == "tuhoravale":
         ('title="zman" href=', 'title="Tu Hora Vale" href='),
         ("<span>zman · ", "<span>Tu Hora Vale · "),
         ("Blog de zman · registro de tiempo, foco e IA", "Blog de Tu Hora Vale · horas, clientes y cuánto cobrar"),
-        ("zman registra solo en qué trabajás, lo separa por cliente",
-         "Tu Hora Vale es un control de horas automático para Windows: registra solo en qué trabajás, lo separa por cliente"),
-        ("Tu Hora Vale, nuestro servicio en la nube, le suma la web", "El plan Freelancer le suma la web"),
-        ("<h2>Instalalo en un minuto</h2>", "<h2>Instalá Tu Hora Vale en Windows en un minuto</h2>"),
-        ("<h2>Todo lo que hace</h2>", "<h2>Registro de horas automático, y todo lo demás</h2>"),
-        ("Levantá tu propio servidor zman y conectá ChatGPT o Claude en la web iniciando sesión.",
-         "Con el plan Freelancer, o con un servidor tuyo, conectás ChatGPT o Claude en la web iniciando sesión."),
-        ("Sync opcional a un servidor que alojás vos con Docker. Computadoras y un teléfono Android en un solo lugar.",
-         "Con el plan Freelancer, o con un servidor que alojás vos con Docker, juntás tus computadoras y un teléfono Android en un solo lugar."),
-        ("Si sincronizás, es a tu propio servidor, y los títulos de ventana pueden quedarse en casa.",
-         "Si sincronizás, elegís a dónde: a nuestros servidores con el plan Freelancer o a un servidor tuyo. Los títulos de ventana pueden quedarse en tu computadora."),
-        ('title="zman dashboard demo"', 'title="Demo del panel de Tu Hora Vale"'),
         ("levantás tu propio servidor zman chico e iniciás sesión en él desde el asistente",
          "usás el plan Freelancer, o levantás tu propio servidor, e iniciás sesión desde el asistente"),
     ]
     # The app is called Tu Hora Vale; zman is only the name of its source
     # code. What stays: addresses, and the commands of the terminal tool.
     RENAME = re.compile(r"(?<![\w/.@+%-])zman(?![\w/+-])(?!\.\w)(?! (?:today|week|export|status|daemon)\b)")
-    # Services to order for companies and families belong to the other site.
-    DROP = [r'\n    <section id="services" class="services">.*?</section>\n']
 used = {old: 0 for old, _ in REPLACE}
 # Whether this is the site of the app and not the one of its source code.
 other_site = BRAND != "zman"
@@ -324,6 +323,8 @@ def head(lang):
         '<meta name="description" content="%s">' % esc(page["description"]),
         '<link rel="canonical" href="%s">' % HOME_CANONICAL.get(lang, url),
     ]
+    if GOOGLE_VERIFICATION:
+        lines.append('<meta name="google-site-verification" content="%s">' % esc(GOOGLE_VERIFICATION))
     lines += ['<link rel="alternate" hreflang="%s" href="%s">' % (code, URL + other["path"]) for code, other in PAGES.items()]
     lines += [
         '<link rel="alternate" hreflang="x-default" href="%s">' % URL,
@@ -397,6 +398,19 @@ def latest(lang, root):
 # `powershell -c` so that it also works pasted in the old command prompt.
 INSTALL_COMMAND = 'powershell -c "irm %sinstall.ps1 | iex"' % URL
 
+def picture_size(path):
+    """Width and height of a WebP, as its header says them."""
+    data = open(path, "rb").read(30)
+    if data[12:16] == b"VP8X":
+        return tuple(int.from_bytes(data[at:at + 3], "little") + 1 for at in (24, 27))
+    assert data[12:16] == b"VP8 ", "%s: unknown kind of WebP" % path
+    return tuple(int.from_bytes(data[at:at + 2], "little") & 0x3FFF for at in (26, 28))
+
+
+# The pictures of the app, taken by site_shots.js.
+IMG = os.path.join(SRC, "img")
+PICTURES = {name[:-5]: picture_size(os.path.join(IMG, name)) for name in sorted(os.listdir(IMG)) if name.endswith(".webp")}
+
 template = io.open(os.path.join(SRC, "index.html"), encoding="utf-8").read()
 for lang, page in PAGES.items():
     root = "../" * page["path"].count("/")
@@ -411,7 +425,10 @@ for lang, page in PAGES.items():
         "cloud_link": html.escape(CLOUD_URL.rstrip("/") + "/signup" if CLOUD_URL else WAITLIST["cloud"], quote=True),
         "cloud_label": CLOUD[lang]["open" if CLOUD_URL else "closed"],
         "cloud_note": CLOUD[lang]["open_note" if CLOUD_URL else "closed_note"],
-        "waitlist_teams": html.escape(WAITLIST["teams"], quote=True),
+        "invoices_short": INVOICES["short"],
+        "invoices_tag": INVOICES["tag"],
+        "invoices_text": INVOICES["text"],
+        "invoices_plan": INVOICES["plan"],
         "installer": INSTALLER,
         "install_command": html.escape(INSTALL_COMMAND),
         "send_mail": html.escape(pages.send_links(URL)[0], quote=True),
@@ -420,8 +437,12 @@ for lang, page in PAGES.items():
         "en": root or "./",
         "es": root + PAGES["es"]["path"],
     }
+    for name, (width, height) in PICTURES.items():
+        values.update({name + "_width": str(width), name + "_height": str(height)})
     for key, value in values.items():
         text = text.replace("{{%s}}" % key, value)
+    if not INVOICES_OPEN:
+        text = re.sub(r'\n *<a class="more" href="[^"]*factura-arca-desde-tus-horas/">.*?</a>', "", text)
     assert "{{" not in text and 'lang="en">' not in text.split("</head>")[1].replace('hreflang="en">', ""), lang
     write(os.path.join(OUT, page["path"], "index.html"), text)
 
@@ -434,6 +455,10 @@ for name in os.listdir(SRC):
 if other_site:
     # The live demo of the dashboard, built by demo_site.py into docs/demo.
     shutil.copytree(os.path.join(ROOT, "docs", "demo"), os.path.join(OUT, "demo"), dirs_exist_ok=True)
+    shutil.copytree(IMG, os.path.join(OUT, "img"), dirs_exist_ok=True)
+    # The typeface of the app.
+    for name in ("jakarta.woff2", "jakarta-LICENSE.txt"):
+        shutil.copyfile(os.path.join(ROOT, "crates", "desktop", "ui", name), os.path.join(OUT, name))
 
 extra = []
 if other_site:
@@ -441,6 +466,8 @@ if other_site:
     # how to install, privacy and terms.
     own_posts = sorted((p["es"] for p in posts.values() if "es" in p), key=lambda p: (int(p.get("weight", 0)), p["date"]), reverse=True)
     calculator = pages.calculator(GUIDES_UPDATED)
+    feature_pages = [(path, title, description, pages.article(title, features.UPDATED, body))
+                     for path, title, description, body in features.every(PICTURES, INVOICES_OPEN)]
     # What search engines are told a page is, besides where it sits.
     more = {calculator[0]: [{
         "@context": "https://schema.org", "@type": "WebApplication", "name": calculator[1], "description": calculator[2],
@@ -453,7 +480,8 @@ if other_site:
             calculator,
             pages.download(URL, REPO, INSTALLER, VERSION, INSTALL_COMMAND, CLOUD_URL, TRIAL_DAYS, UPDATED),
             pages.privacy(REPO, CLOUD_URL, LEGAL_UPDATED),
-            pages.terms(REPO, CLOUD_URL, PRICE_ARS, TRIAL_DAYS, LEGAL_UPDATED)):
+            pages.terms(REPO, CLOUD_URL, PRICE_ARS, TRIAL_DAYS, LEGAL_UPDATED),
+            *feature_pages):
         crumbs = blog.breadcrumbs(URL, "es", [(title.split(" · ")[0], path)])
         write(os.path.join(OUT, path, "index.html"),
               blog.render("es", path, URL, title, description, body, {"es": path}, structured=[crumbs] + more.get(path, [])))
