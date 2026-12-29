@@ -3,6 +3,12 @@
 What the Monday task did, newest first. It reads this before starting, so
 it does not repeat itself, and can see later what worked.
 
+## 2026-12-29 (fuera de la corrida semanal, pedido por el dueño)
+
+**Cambio:** la portada enlaza a crear la cuenta y a entrar desde la primera pantalla, y la calculadora invita a descargar la app o a probar el panel. Antes, el único enlace de la portada a crear la cuenta estaba en los planes. No se hicieron búsquedas.
+
+**Próximo lunes:** siguen los pendientes de la entrada de abajo.
+
 ## 2026-12-28
 
 **Búsquedas** (buscador del agente, con resultados de EE. UU.; no es Google Argentina, así que no es una medición de posición). tuhoravale.com no apareció en ninguna.
