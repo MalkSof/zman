@@ -66,10 +66,10 @@ PRICE_ARS = "9.900"
 TRIAL_DAYS = 15
 # Whether any account can invoice through ARCA. Until then the site says it
 # is coming, and the page about it is not built.
-INVOICES_OPEN = False
+INVOICES_OPEN = True
 INVOICES = {
     True: {"short": "desde tus horas", "tag": "", "plan": "Facturas de ARCA desde tus horas",
-           "text": "Elegís el cliente y el mes, ponés tu precio por hora y la factura sale armada con las horas que registraste."},
+           "text": "Elegís el cliente y el mes, ponés tu precio por hora y la factura sale armada con las horas que registraste. Por ahora hay cupo limitado para conectar tu CUIT."},
     False: {"short": "muy pronto", "tag": ' <span class="soon">Muy pronto</span>', "plan": "Muy pronto: facturas de ARCA desde tus horas",
             "text": "Vas a elegir el cliente y el mes, poner tu precio por hora y la factura va a salir armada con las horas que registraste."},
 }[INVOICES_OPEN]
@@ -202,7 +202,7 @@ if os.environ.get("SITE") == "tuhoravale":
         ("¿Cómo sabe para qué cliente estoy trabajando?", keep["¿Cómo sabe para qué cliente estoy trabajando?"]),
         ("¿Cómo calcula mi tarifa por hora?", keep["¿Cómo calcula mi tarifa por hora?"]),
         ("¿Puedo facturar en ARCA desde Tu Hora Vale?",
-         "Sí, con el plan Freelancer. Conectás tu CUIT una vez y hacés facturas A, B o C y notas de crédito a partir de las horas del mes, con CAE y código QR."
+         "Sí, con el plan Freelancer. Conectás tu CUIT una vez y hacés facturas A, B o C y notas de crédito a partir de las horas del mes, con CAE y código QR. Por ahora hay cupo limitado para conectar CUIT: si te interesa sobre todo por esto, escribinos antes de suscribirte."
          if INVOICES_OPEN else
          "Muy pronto. Estamos terminando de habilitarlo: la factura va a salir armada con las horas del mes, con CAE. Hoy mide las horas y calcula tu tarifa."),
         ("¿Qué registra la app? ¿Es privado?",

@@ -173,7 +173,8 @@ def invoices(sizes):
 
       <h2>Qué no hace todavía</h2>
       <p>No hace facturas de exportación (E), facturas en otra moneda, factura de crédito MiPyME, notas de débito ni notas de crédito parciales.</p>
-      <p>Va con el plan Freelancer. Ante una duda impositiva, consultá con tu contador.</p>""")
+      <p><b>Va con el plan Freelancer, y por ahora hay cupo limitado para conectar CUIT.</b> Si te interesa sobre todo por esto, <a href="https://malkadigital.com/#contacto">escribinos</a> antes de suscribirte.</p>
+      <p>Ante una duda impositiva, consultá con tu contador.</p>""")
 
 
 def every(sizes, invoicing):
