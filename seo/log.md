@@ -3,6 +3,12 @@
 What the Monday task did, newest first. It reads this before starting, so
 it does not repeat itself, and can see later what worked.
 
+## 2026-12-29, segundo cambio (pedido por el dueño)
+
+**Cambio:** portada nueva, con pantallas de la app, y cuatro páginas por función: `registro-de-horas-automatico`, `rentabilidad-por-cliente`, `metas-con-semaforo` y `conectar-claude-con-tus-horas`. Están en `scripts/features.py`. No se midieron posiciones.
+
+**Próximo lunes:** enlazar esas páginas desde las notas donde ayuden, y no escribir notas para las mismas búsquedas.
+
 ## 2026-12-29 (fuera de la corrida semanal, pedido por el dueño)
 
 **Cambio:** la portada enlaza a crear la cuenta y a entrar desde la primera pantalla, y la calculadora invita a descargar la app o a probar el panel. Antes, el único enlace de la portada a crear la cuenta estaba en los planes. No se hicieron búsquedas.
