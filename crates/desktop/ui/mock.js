@@ -56,6 +56,9 @@
   // OKRs: dates move with the day the demo is opened on.
   const day = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
   const say = (es, en) => (lang === "es" ? es : en);
+  // Milestones are initiatives named after the month they are for.
+  const monthOf = (n) => new Date(Date.now() + n * 86400000).toLocaleDateString(lang, { month: "long" });
+  const milestones = (first, last) => [[10, first], [45, last]].map(([n, text]) => ({ title: `${say("Hito", "Milestone")} ${monthOf(n)}: ${text}`, done_on: null }));
   const goalList = [
     {
       id: "g1", client: "Acme", state: "active", closing: null, ambition: "aspirational", start: day(-45), due: day(45),
@@ -67,7 +70,8 @@
         { id: "k3", title: say("Clientes que vuelven a comprar", "Customers who buy again"), kind: "manual", unit: "%", from: 10, target: 30 },
       ],
       initiatives: [say("Checkout nuevo en producción", "New checkout live"), say("Recuperar carritos abandonados", "Win back abandoned carts"), say("Primera campaña", "First campaign")]
-        .map((title, i) => ({ title, done_on: i === 0 ? day(-20) : null })),
+        .map((title, i) => ({ title, done_on: i === 0 ? day(-20) : null }))
+        .concat(milestones(say("180 pedidos por mes", "180 orders a month"), say("300 pedidos por mes, sin promociones", "300 orders a month, without promotions"))),
       history: [0.04, 0.09, 0.16, 0.19, 0.22, 0.27].map((score, i) => ({ week: day(-7 * (6 - i)), date: day(-7 * (6 - i)), score })),
       checkins: [
         { date: day(-20), by_assistant: false, note: say("Salió el checkout nuevo.", "The new checkout is live."), next_step: "",
@@ -87,15 +91,15 @@
       ],
     },
   ];
-  const life = (id, area, title, kr, unit, from, target, now) => ({
-    id, client: "", area, state: "active", closing: null, ambition: "aspirational", start: day(-45), due: day(45), title, why: "", initiatives: [],
+  const life = (id, area, title, kr, unit, from, target, now, task, ...marks) => ({
+    id, client: "", area, state: "active", closing: null, ambition: "aspirational", start: day(-45), due: day(45), title, why: "", initiatives: [{ title: task, done_on: null }, ...milestones(...marks)],
     key_results: [{ id: id + "k", title: kr, kind: "manual", unit, from, target }],
     checkins: [{ date: day(-2), by_assistant: false, note: "", next_step: "", updates: [{ key_result: id + "k", value: now, confidence: 8 }] }],
   });
   goalList.push(
-    life("g3", "spiritual", say("Estudiar un rato todos los días", "Study a little every day"), say("Días de estudio por semana", "Days of study a week"), say("días", "days"), 1, 6, 5),
-    life("g4", "money", say("Seis meses de gastos ahorrados", "Six months of expenses saved"), say("Meses cubiertos", "Months covered"), say("meses", "months"), 0, 6, 3),
-    life("g5", "health", say("Entrenar tres veces por semana", "Work out three times a week"), say("Entrenamientos por semana", "Workouts a week"), say("veces", "times"), 0, 3, 2),
+    life("g3", "spiritual", say("Estudiar un rato todos los días", "Study a little every day"), say("Días de estudio por semana", "Days of study a week"), say("días", "days"), 1, 6, 5, say("Dejar el libro abierto en la mesa", "Leave the book open on the table"), say("cinco días por semana", "five days a week"), say("seis días, sin pensarlo", "six days, without thinking")),
+    life("g4", "money", say("Seis meses de gastos ahorrados", "Six months of expenses saved"), say("Ahorro", "Savings"), "USD", 0, 9000, 4500, say("Separar el 20 por ciento del próximo cobro", "Set aside 20 percent of the next payment"), say("4 meses ahorrados", "4 months saved"), say("los 6 meses completos", "the full 6 months")),
+    life("g5", "health", say("Entrenar tres veces por semana", "Work out three times a week"), say("Entrenamientos por semana", "Workouts a week"), say("veces", "times"), 0, 3, 2, say("Dejar preparada la ropa de entrenar", "Lay out the workout clothes"), say("dos semanas seguidas con tres", "two weeks in a row with three"), say("tres por semana, todo el mes", "three a week, all month")),
   );
   const repos = { Acme: [{ path: "C:\\Proyectos\\acme-tienda", name: "acme-tienda", error: null }] };
   const now = new Date();

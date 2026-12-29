@@ -99,7 +99,7 @@ function areaRow(key, plan) {
   const goals = areaGoals(key);
   const text = plan.areas?.[key] || goals[0]?.title;
   return `<button type="button" class="area-row${text ? "" : " is-empty"}" style="--tone: var(${AREA_LOOK[key][0]})" data-year-tile="${key}">${areaIcon(key)}
-    <span><em>${esc(t.areas[key])}</em><b>${esc(text || t.yearAreaNew)}</b></span>${goals.length ? `<strong>${score(areaScore(goals))}</strong>` : text ? `<small>${esc(t.yearMeasure)}</small>` : ""}</button>`;
+    <span><em>${esc(t.areas[key])}</em><b>${esc(text || t.yearAreaNew)}</b></span>${goals.some((g) => g.assessment.status !== "not_started") ? `<strong>${score(areaScore(goals))}</strong>` : text && !goals.length ? `<small>${esc(t.yearMeasure)}</small>` : ""}</button>`;
 }
 
 function renderYearCard() {
@@ -111,14 +111,17 @@ function renderYearCard() {
   const week = !saved ? ""
     : thisWeek(plan) ? `<label class="year-week${plan.week_done ? " is-done" : ""}"><input type="checkbox" data-year-week ${plan.week_done ? "checked" : ""}><span><em>${esc(t.yearWeek)}</em><b>${esc(plan.week)}</b></span></label>`
     : `<button type="button" class="year-week" data-year-open="3"><span><em>${esc(t.yearWeek)}</em><b>${esc(t.yearWeekNew)}</b></span></button>`;
-  yearCard.className = "year-card";
+  // The goals under way are already on the page: here only what has none.
+  const under = state.goals.goals.some((g) => g.state === "active");
+  const rows = Object.keys(t.areas).filter((key) => !under || !(areaGoals(key).length || plan.areas?.[key]));
+  yearCard.className = `year-card${under ? " is-brief" : ""}`;
   yearCard.innerHTML = `${yearWheel(year, plan)}
     <div class="year-side"><h3>${esc(t.yearTitle(year))}</h3>
       <p class="${vision ? "year-quote" : ""}">${esc(vision || t.yearInvite(year))}</p>
       ${week}
       ${saved && done.includes(false) ? `<div class="year-progress">${t.yearSteps.map((name, i) => `<button type="button" data-year-open="${i}" ${done[i] ? 'class="is-done"' : ""}>${esc(name)}</button>`).join("")}</div>` : ""}
       <button type="button" class="year-go" data-year-open>${esc(saved ? t.yearOpen : t.yearStart)}</button></div>
-    <div class="area-rows">${Object.keys(t.areas).map((key) => areaRow(key, plan)).join("")}</div>`;
+    ${rows.length ? `<div class="area-rows">${rows.map((key) => areaRow(key, plan)).join("")}</div>` : ""}`;
 }
 
 function openYear(step) {
