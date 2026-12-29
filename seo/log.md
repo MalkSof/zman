@@ -3,6 +3,10 @@
 What the Monday task did, newest first. It reads this before starting, so
 it does not repeat itself, and can see later what worked.
 
+## 2026-12-29, cuarto cambio (pedido por el dueño)
+
+**Cambio:** la página de privacidad cuenta qué se guarda al facturar en ARCA. Sin cambios de SEO.
+
 ## 2026-12-29, tercer cambio (pedido por el dueño)
 
 **Cambio:** las facturas de ARCA ya no figuran como «Muy pronto», y se suma la página `factura-arca-desde-tus-horas`. Dice que hay cupo limitado para conectar CUIT: no quitar esa frase sin que lo pida el dueño.
