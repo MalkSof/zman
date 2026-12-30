@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="es" data-lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculadora de tarifa por hora para freelancers</title>
+  <meta name="description" content="Calculá cuánto cobrar la hora como freelancer: lo que querés ganar, tus gastos, tus vacaciones y tus horas facturables. Gratis y sin registrarte.">
+  <link rel="canonical" href="https://tuhoravale.com/calculadora-tarifa-freelance/">
+  <link rel="alternate" hreflang="es" href="https://tuhoravale.com/calculadora-tarifa-freelance/">
+  <link rel="alternate" hreflang="x-default" href="https://tuhoravale.com/calculadora-tarifa-freelance/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Tu Hora Vale">
+  <meta property="og:url" content="https://tuhoravale.com/calculadora-tarifa-freelance/">
+  <meta property="og:title" content="Calculadora de tarifa por hora para freelancers">
+  <meta property="og:description" content="Calculá cuánto cobrar la hora como freelancer: lo que querés ganar, tus gastos, tus vacaciones y tus horas facturables. Gratis y sin registrarte.">
+  <meta property="og:image" content="https://tuhoravale.com/og-es.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Calculadora de tarifa por hora para freelancers">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Calculadora de tarifa por hora para freelancers">
+  <meta name="twitter:description" content="Calculá cuánto cobrar la hora como freelancer: lo que querés ganar, tus gastos, tus vacaciones y tus horas facturables. Gratis y sin registrarte.">
+  <meta name="twitter:image" content="https://tuhoravale.com/og-es.png">
+  <meta name="theme-color" content="#14161c">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://tuhoravale.com/"}, {"@type": "ListItem", "position": 2, "name": "Calculadora de tarifa por hora para freelancers", "item": "https://tuhoravale.com/calculadora-tarifa-freelance/"}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Calculadora de tarifa por hora para freelancers", "description": "Calculá cuánto cobrar la hora como freelancer: lo que querés ganar, tus gastos, tus vacaciones y tus horas facturables. Gratis y sin registrarte.", "url": "https://tuhoravale.com/calculadora-tarifa-freelance/", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "inLanguage": "es", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "ARS"}, "publisher": {"@id": "https://tuhoravale.com/#organization"}}</script>
+  <link rel="alternate" type="application/rss+xml" title="Tu Hora Vale" href="https://tuhoravale.com/blog/feed.xml">
+  <link rel="icon" href="../favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="512x512" href="../icon.png">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../site.css">
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="../"><img src="../icon-64.png" alt="Tu Hora Vale" width="28" height="28">Tu Hora Vale</a>
+    <nav>
+      <a href="../">Inicio</a>
+      <a href="../blog/">Blog</a>
+      <a href="../como-funciona/">Cómo funciona</a>
+      <a href="../calculadora-tarifa-freelance/">Calculadora</a>
+    </nav>
+    <div class="nav-right">
+      
+      <a class="btn small" href="../#download">Descargar</a>
+    </div>
+  </header>
+  <main>
+    <article class="post">
+      <a class="post-back" href="../">← Inicio</a>
+      <h1>Calculadora de tarifa por hora para freelancers</h1>
+      <p class="post-meta">Actualizado el <time datetime="2026-12-29">29 de diciembre de 2026</time></p>
+      <p><b>Completá tus datos y la calculadora te dice cuál es la tarifa mínima por hora que tenés que cobrar</b> para que te quede lo que querés ganar, después de gastos, impuestos, vacaciones y horas que no se facturan. Es gratis, no pide registro y nada de lo que escribís sale de tu navegador.</p>
+
+      <form class="calc" id="calc" onsubmit="return false">
+        <label><span>Moneda</span>
+          <select name="currency"><option value="$">Pesos ($)</option><option value="US$">Dólares (US$)</option><option value="€">Euros (€)</option></select></label>
+        <label><span>Cuánto querés que te quede por mes, en mano</span>
+          <input name="net" type="number" inputmode="decimal" min="0" step="any" value="1500000"></label>
+        <label><span>Gastos del trabajo por mes</span>
+          <input name="costs" type="number" inputmode="decimal" min="0" step="any" value="200000">
+          <small>Monotributo o autónomos, contador, programas, internet, equipo.</small></label>
+        <label><span>Impuestos y comisiones sobre lo que facturás (%)</span>
+          <input name="tax" type="number" inputmode="decimal" min="0" max="95" step="any" value="5">
+          <small>Ingresos brutos, comisión de la plataforma de cobro, retenciones.</small></label>
+        <label><span>Horas que trabajás por semana</span>
+          <input name="hours" type="number" inputmode="decimal" min="0" max="168" step="any" value="40">
+          <small>Todas: las que cobrás y las que no.</small></label>
+        <label><span>Semanas que no trabajás por año</span>
+          <input name="off" type="number" inputmode="decimal" min="0" max="52" step="any" value="6">
+          <small>Vacaciones, feriados y días de enfermedad.</small></label>
+        <label><span>De tus horas, cuántas son facturables (%)</span>
+          <input name="billable" type="number" inputmode="decimal" min="1" max="100" step="any" value="60">
+          <small>El resto se va en mensajes, reuniones, presupuestos y administración.</small></label>
+        <label><span>Margen para imprevistos y meses flojos (%)</span>
+          <input name="margin" type="number" inputmode="decimal" min="0" step="any" value="10"></label>
+      </form>
+      <noscript><p class="post-note">La calculadora necesita JavaScript. Más abajo está la fórmula para hacer la cuenta a mano.</p></noscript>
+
+      <div class="calc-result" id="calc-result" aria-live="polite">
+        <p class="stat"><b id="calc-rate">—</b> es tu tarifa mínima por hora</p>
+        <div class="table-wrap">
+        <table>
+          <tr><th>Tenés que facturar por mes, en promedio</th><td id="calc-month">—</td></tr>
+          <tr><th>Tenés que facturar por año</th><td id="calc-year">—</td></tr>
+          <tr><th>Horas facturables por mes, en promedio</th><td id="calc-hours">—</td></tr>
+          <tr><th>La cuenta rápida daría (lo que necesitás por mes ÷ cuatro semanas de trabajo)</th><td id="calc-naive">—</td></tr>
+        </table>
+        </div>
+        <p class="calc-project"><label>Un proyecto de <input name="project" id="calc-project-hours" type="number" inputmode="decimal" min="0" step="any" value="20" aria-label="Horas del proyecto"> horas</label> no debería salir menos de <b id="calc-project">—</b>.</p>
+      </div>
+      <p><b>¿Y cuánto ganás hoy por hora con cada cliente?</b> Tu Hora Vale mide tus horas sola y las cruza con lo que te pagan.</p>
+      <p><a class="btn" href="../descargar/">Descargar gratis para Windows</a> <a class="btn ghost" href="https://app.tuhoravale.com/signup">Probar el panel 15 días gratis</a></p>
+      <p class="post-note">Los valores iniciales son un ejemplo para mostrar la cuenta, no un promedio de nada: cambialos por los tuyos. El resultado es un piso, no un precio de lista. Si el mercado paga más por lo que hacés, cobrá más.</p>
+
+      <h2>Cómo se hace la cuenta</h2>
+      <p class="formula">Tarifa por hora = lo que tenés que facturar en el año ÷ las horas que vas a poder cobrar</p>
+      <ol>
+        <li><b>Lo que necesitás por año.</b> Lo que querés que te quede por mes más los gastos del trabajo, por doce. Se multiplica por doce y no por once porque en vacaciones también comés.</li>
+        <li><b>El margen.</b> Se suma un porcentaje para los meses flojos, el cliente que paga tarde y la computadora que se rompe.</li>
+        <li><b>Impuestos y comisiones.</b> Lo que sale de cada factura antes de llegar a tu bolsillo. Se divide por lo que queda: si se va el 5%, dividís por 0,95.</li>
+        <li><b>Las horas que vas a poder cobrar.</b> Horas por semana, por las semanas que trabajás, por el porcentaje que es facturable.</li>
+      </ol>
+      <p>Con los valores del ejemplo: ($ 1.500.000 + $ 200.000) × 12 = $ 20.400.000. Con 10% de margen, $ 22.440.000. Dividido 0,95, hay que facturar $ 23.621.053 por año. Las horas: 40 por semana × 46 semanas × 60% = 1.104 horas facturables. La tarifa mínima da $ 21.396 por hora.</p>
+
+      <h2>El error de las 160 horas</h2>
+      <p>La cuenta que hace casi todo el mundo es dividir lo que quiere ganar por 160 horas, que son las de un mes de oficina. En el ejemplo daría $ 10.625 la hora: la mitad de lo que hace falta. La diferencia sale de tres cosas que esa cuenta ignora: las semanas en que no trabajás, las horas que trabajás y no cobrás, y lo que se llevan los impuestos.</p>
+      <p>Por eso la última fila de la tabla muestra el resultado de esa cuenta rápida con tus números. Si hoy cobrás algo parecido a eso, estás trabajando por bastante menos de lo que creés.</p>
+
+      <h2>Qué poner en cada casillero</h2>
+      <h3>Cuánto querés que te quede</h3>
+      <p>Lo que querés tener disponible para vivir y ahorrar. Si venís de un trabajo en relación de dependencia, no alcanza con poner tu sueldo de bolsillo: un empleado también recibe aguinaldo, vacaciones pagas, obra social y aportes jubilatorios. Como independiente, todo eso sale de tu tarifa.</p>
+      <h3>Gastos del trabajo</h3>
+      <p>Todo lo que pagás para poder trabajar: el monotributo o autónomos, el contador, las licencias de programas, internet, el celular, el coworking y una parte del equipo. Una computadora que cuesta lo que cuesta y dura cuatro años es un gasto mensual, aunque la pagues una sola vez.</p>
+      <h3>Horas facturables</h3>
+      <p>Es el dato que más mueve el resultado y el que casi nadie conoce. De 40 horas de trabajo, una parte se va en contestar mensajes, reuniones, presupuestos que no salen, facturas y cobranzas. Si nunca lo mediste, 60% sirve como punto de partida, pero no es un dato: el tuyo puede ser 40% u 80%, y la tarifa cambia mucho entre uno y otro.</p>
+      <p>Para tener tu número real, medí un mes. <a href="../como-funciona/">Tu Hora Vale</a> lo hace sola: registra tus horas, las reparte por cliente y te muestra cuántas quedaron sin cliente. En <a href="../blog/horas-facturables-y-no-facturables/">horas facturables y no facturables</a> está explicado cómo calcular el porcentaje.</p>
+
+      <h2>Preguntas frecuentes</h2>
+      <h3>¿Sirve si soy monotributista?</h3>
+      <p>Sí. Poné la cuota mensual del monotributo en los gastos del trabajo. Tené en cuenta además que cada categoría tiene un tope de facturación anual: si la calculadora te dice que tenés que facturar más que el tope de tu categoría, vas a tener que recategorizarte, y la cuota nueva cambia la cuenta. Los valores vigentes están en <a href="https://www.arca.gob.ar/monotributo/categorias.asp">la tabla de categorías de ARCA</a>, que se actualiza dos veces por año.</p>
+      <h3>¿Y si cobro en dólares?</h3>
+      <p>Elegí dólares en la moneda y cargá todo en dólares, también los gastos. La cuenta es la misma.</p>
+      <h3>¿Cada cuánto conviene rehacer la cuenta?</h3>
+      <p>Cada vez que cambian tus gastos o tus horas, y si cobrás en pesos, cada pocos meses: con inflación, una tarifa que no se mueve es una tarifa que baja. En <a href="../blog/ajustar-tarifa-freelance-por-inflacion/">cómo ajustar tu tarifa por inflación</a> hay tres formas de hacerlo.</p>
+      <h3>¿Cobro por hora o por proyecto?</h3>
+      <p>La tarifa por hora es la base de las dos. Para un proyecto, multiplicá las horas que estimás por tu tarifa y sumá un margen por lo que no podés prever. La diferencia entre una forma y otra está en <a href="../blog/cobrar-por-hora-o-por-proyecto/">cobrar por hora o por proyecto</a>.</p>
+      <h3>¿Cómo sé si el número que cobro hoy está bien?</h3>
+      <p>Comparando esta tarifa mínima con tu tarifa real: lo que te pagó cada cliente dividido por todas las horas que te llevó. La cuenta está en <a href="../blog/cuanto-ganas-por-hora-como-freelancer/">cuánto ganás por hora como freelancer</a>.</p>
+
+      <h2>Seguí leyendo</h2>
+      <ul>
+        <li><a href="../blog/cuanto-cobrar-la-hora-como-freelancer/">Cuánto cobrar la hora como freelancer: la cuenta completa</a></li>
+        <li><a href="../blog/como-presupuestar-un-proyecto-freelance/">Cómo presupuestar un proyecto sin quedarte corto</a></li>
+        <li><a href="../blog/como-subirle-el-precio-a-un-cliente/">Cómo subirle el precio a un cliente, con mensajes de ejemplo</a></li>
+      </ul>
+      <script src="../calc.js" defer></script>
+    </article>
+    <section class="post-cta">
+      <h2>Mirá cuánto te deja cada cliente</h2>
+      <p>Tu Hora Vale es un control de horas automático, gratis y open source para Windows. Sin cuenta, tus datos quedan en tu computadora.</p>
+      <a class="btn" href="../#download">Descargar Tu Hora Vale gratis</a> <a class="btn ghost" href="https://app.tuhoravale.com/signup">Probar 15 días gratis</a>
+    </section>
+  </main>
+  <footer>
+    <span>Tu Hora Vale · time tracker gratis y open source · MIT</span>
+    <a href="https://malkadigital.com/">Hecho por MalkaDigital · sitios y software a medida</a>
+    <a href="../como-funciona/">Cómo funciona</a>
+    <a href="../calculadora-tarifa-freelance/">Calculadora de tarifa</a>
+    <a href="../descargar/">Descargar</a>
+    <a href="../privacidad/">Privacidad</a>
+    <a href="../terminos/">Términos</a>
+    <a href="https://github.com/MalkSof/zman">github.com/MalkSof/zman</a>
+  </footer>
+</body>
+</html>

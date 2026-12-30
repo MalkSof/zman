@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es" data-lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacidad · qué registra Tu Hora Vale y dónde queda</title>
+  <meta name="description" content="Qué registra Tu Hora Vale, qué queda en tu computadora, qué se sincroniza con el plan Freelancer y cómo pedir que borremos tus datos.">
+  <link rel="canonical" href="https://tuhoravale.com/privacidad/">
+  <link rel="alternate" hreflang="es" href="https://tuhoravale.com/privacidad/">
+  <link rel="alternate" hreflang="x-default" href="https://tuhoravale.com/privacidad/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Tu Hora Vale">
+  <meta property="og:url" content="https://tuhoravale.com/privacidad/">
+  <meta property="og:title" content="Privacidad · qué registra Tu Hora Vale y dónde queda">
+  <meta property="og:description" content="Qué registra Tu Hora Vale, qué queda en tu computadora, qué se sincroniza con el plan Freelancer y cómo pedir que borremos tus datos.">
+  <meta property="og:image" content="https://tuhoravale.com/og-es.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Privacidad · qué registra Tu Hora Vale y dónde queda">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Privacidad · qué registra Tu Hora Vale y dónde queda">
+  <meta name="twitter:description" content="Qué registra Tu Hora Vale, qué queda en tu computadora, qué se sincroniza con el plan Freelancer y cómo pedir que borremos tus datos.">
+  <meta name="twitter:image" content="https://tuhoravale.com/og-es.png">
+  <meta name="theme-color" content="#14161c">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://tuhoravale.com/"}, {"@type": "ListItem", "position": 2, "name": "Privacidad", "item": "https://tuhoravale.com/privacidad/"}]}</script>
+  <link rel="alternate" type="application/rss+xml" title="Tu Hora Vale" href="https://tuhoravale.com/blog/feed.xml">
+  <link rel="icon" href="../favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="512x512" href="../icon.png">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="stylesheet" href="../site.css">
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="../"><img src="../icon-64.png" alt="Tu Hora Vale" width="28" height="28">Tu Hora Vale</a>
+    <nav>
+      <a href="../">Inicio</a>
+      <a href="../blog/">Blog</a>
+      <a href="../como-funciona/">Cómo funciona</a>
+      <a href="../calculadora-tarifa-freelance/">Calculadora</a>
+    </nav>
+    <div class="nav-right">
+      
+      <a class="btn small" href="../#download">Descargar</a>
+    </div>
+  </header>
+  <main>
+    <article class="post">
+      <a class="post-back" href="../">← Inicio</a>
+      <h1>Privacidad</h1>
+      <p class="post-meta">Actualizado el <time datetime="2026-12-29">29 de diciembre de 2026</time></p>
+      <p>Tu Hora Vale es un producto de MalkaDigital. Esta página cuenta qué datos registra la app, cuáles salen de tu computadora y cuáles guardamos nosotros. El código es abierto, así que todo lo que dice acá se puede verificar en <a href="https://github.com/MalkSof/zman">GitHub</a>.</p>
+
+      <h2>La app, sin cuenta</h2>
+      <p>La app registra cuatro cosas: el nombre de la aplicación en uso, el título de la ventana, la dirección del sitio abierto en el navegador y por cuánto tiempo.</p>
+      <ul>
+        <li>No registra teclas, capturas de pantalla ni el contenido de las páginas.</li>
+        <li>Saltea las ventanas privadas del navegador.</li>
+        <li>Podés excluir cualquier app, título de ventana o sitio: lo excluido nunca se escribe en disco.</li>
+        <li>Todo se guarda en un archivo en tu computadora. Sin cuenta, nada sale de ahí y nosotros no recibimos nada.</li>
+      </ul>
+
+      <h2>Si la conectás con un asistente de IA</h2>
+      <p>Cuando conectás Claude o ChatGPT, el asistente recibe totales: tiempo por categoría, por app, por sitio y por cliente. No recibe títulos de ventana ni lo que escribís en otras apps.</p>
+      <p>Si usás los OKR por cliente, un asistente conectado en tu computadora también lee y anota tus objetivos, sus resultados clave, tus check-ins y tu plan del año (Metas). Y si conectás un repositorio de git a un cliente, lee las fechas y los títulos de sus commits, nunca el código. Un asistente conectado por internet ve y anota tus OKR y tus Metas solo si lo activás en tu panel, y nunca recibe los títulos de los commits.</p>
+      <p>Lo que el asistente hace con esos datos depende de la empresa que lo ofrece y de su propia política.</p>
+
+      <h2>El plan Freelancer</h2>
+      <p>Con el plan Freelancer tus registros se sincronizan con nuestros servidores para que los veas en el panel web, en <a href="https://app.tuhoravale.com">app.tuhoravale.com</a>. Ahí guardamos:</p>
+      <ul>
+        <li><b>Tu cuenta:</b> tu email. Si entrás con Google, también el identificador de tu cuenta de Google; no le pedimos a Google nada más. Si elegís una contraseña, guardamos solo su hash, nunca la contraseña.</li>
+        <li><b>Tus registros:</b> nombre de la app, título de la ventana, sitio, duración y desde qué computadora. Si preferís que los títulos de ventana no salgan de tu computadora, agregá <code>titles = false</code> en la sección <code>[sync]</code> del archivo de configuración.</li>
+        <li><b>Tus clientes y cobros:</b> los clientes que cargaste, sus reglas y lo que anotaste que te pagaron.</li>
+        <li><b>Tus OKR:</b> los objetivos por cliente o por área de tu vida, sus resultados clave, tus check-ins, el puntaje de cada semana y cuántos commits hubo. También tu plan del año (Metas), si lo completás. Ahí podés escribir cosas personales, como metas espirituales o de salud: es optativo, lo usamos solo para mostrártelo y lo podés borrar; quien lidere tu equipo no lo ve, y tus asistentes solo si vos los conectás. Las carpetas de tus repositorios y los títulos de los commits no salen de tu computadora. Si preferís que los OKR y el plan tampoco salgan, agregá <code>okrs = false</code> en la sección <code>[sync]</code> del archivo de configuración.</li>
+        <li><b>Tus ajustes:</b> tus categorías y tu zona horaria.</li>
+        <li><b>Tu suscripción:</b> el identificador que nos da Mercado Pago. El pago lo procesa Mercado Pago; nosotros no vemos ni guardamos los datos de tu tarjeta.</li>
+      </ul>
+      <p>Los servidores están en Amazon Web Services, en Estados Unidos. No vendemos tus datos ni los compartimos con nadie para publicidad. Los únicos terceros que intervienen son los que hacen funcionar el servicio: Amazon Web Services (alojamiento), Mercado Pago (cobro), Google (inicio de sesión, solo si lo elegís) y afipsdk.com (facturas de ARCA, solo si facturás desde el panel).</p>
+      <p>Si no querés usar nuestros servidores, el servidor de sincronización es open source y lo podés alojar vos.</p>
+
+      <h2>Si facturás en ARCA desde el panel</h2>
+      <p>Facturar es opcional. Si lo usás, la conexión con ARCA pasa por <a href="https://afipsdk.com/">afipsdk.com</a>, un servicio de terceros, y guardamos:</p>
+      <ul>
+        <li><b>Tus datos fiscales:</b> CUIT, nombre o razón social, domicilio, condición frente al IVA, punto de venta y, si los cargás, tu número de Ingresos Brutos y tu inicio de actividades.</li>
+        <li><b>Tu certificado de ARCA y su clave privada:</b> es lo que te identifica ante ARCA para facturar. Se guardan cifrados. Para emitir o consultar un comprobante se envían a afipsdk.com, que es quien habla con ARCA.</li>
+        <li><b>Los clientes que cargás para facturar:</b> nombre, documento, domicilio y condición frente al IVA, aunque no llegues a emitirles nada, y el precio por hora de la última factura que les hiciste.</li>
+        <li><b>Tus comprobantes:</b> a quién le facturaste (documento, nombre, domicilio y condición frente al IVA), el detalle, los importes y el CAE. Esos mismos datos pasan por afipsdk.com camino a ARCA.</li>
+      </ul>
+      <p><b>Cuando ponés el CUIT de un cliente, lo consultamos en ARCA</b> a través de afipsdk.com, para completar su nombre, su domicilio y su condición frente al IVA. La respuesta queda hasta un día en la memoria del servidor. También podés escribir esos datos a mano.</p>
+      <p><b>Tu clave fiscal no se guarda.</b> Si elegís conectar con tu clave fiscal, se usa una sola vez: viaja cifrada a afipsdk.com, que entra a ARCA para crear el certificado y autorizarlo a facturar y a consultar la constancia de inscripción de un CUIT, y se descarta. No queda en nuestra base ni en nuestros registros. Si preferís no escribirla, podés generar el certificado vos en ARCA y pegarlo en el panel. Lo que afipsdk.com hace con lo que recibe depende de su propia política.</p>
+      <p>Al desconectar tu CUIT borramos el certificado y su clave de nuestros servidores. El certificado sigue existiendo en ARCA hasta que lo des de baja ahí, en «Administración de Certificados Digitales». Los comprobantes emitidos quedan en ARCA aunque borres tu cuenta: son documentos fiscales y no dependen de nosotros.</p>
+
+      <h2>Si formás parte de un equipo</h2>
+      <p>Quien lidera un equipo puede invitarte con un enlace. No se comparte nada hasta que aceptás: la invitación te muestra qué se comparte y recién al aceptar quien lidera el equipo empieza a ver tus datos. Guardamos a qué equipo pertenecés y desde cuándo.</p>
+      <ul>
+        <li><b>Qué ve quien lidera el equipo:</b> tu email, cuántas horas registró la app por día, a qué cliente del equipo corresponden, qué aplicaciones y qué sitios usaste (del sitio, solo el nombre: por ejemplo «github.com») y si estás trabajando ahora.</li>
+        <li><b>Qué no ve:</b> los títulos de tus ventanas, las páginas exactas, tus propios clientes, tus cobros ni nada de lo que registraste antes de unirte.</li>
+        <li><b>Cómo se reconoce el cliente:</b> con las palabras y los sitios que el equipo definió para cada cliente, que se buscan en tus registros. Quien lidera ve el resultado, es decir cuánto tiempo fue a cada cliente, y no el registro.</li>
+      </ul>
+      <p>Se comparte todo lo que la app registra mientras está andando, no solo el trabajo. Podés pausar el registro desde el ícono de la app y excluir apps o sitios, igual que siempre. Podés salir del equipo cuando quieras desde tu panel: desde ese momento quien lo lidera deja de ver tus horas, y tus registros siguen en tu cuenta.</p>
+      <p>Si liderás un equipo, las personas que no cargaron clientes propios ven los nombres de tus clientes, para saber a cuál le dedicaron sus horas. Nunca ven lo que cada cliente te pagó.</p>
+
+      <h2>Este sitio web</h2>
+      <p>tuhoravale.com no usa cookies ni herramientas de seguimiento de terceros. El servidor guarda registros técnicos de acceso (dirección IP, página pedida y fecha) durante 30 días, para contar visitas y detectar errores. El panel web usa solo las cookies necesarias para iniciar y mantener tu sesión.</p>
+
+      <h2>Tus datos son tuyos</h2>
+      <p>Podés pedirnos una copia de tus datos, que los corrijamos o que borremos tu cuenta con todo lo que guardamos: <a href="https://malkadigital.com/#contacto">escribinos</a> y lo hacemos. Desde la app podés exportar tus registros a CSV cuando quieras.</p>
+      <p>La Agencia de Acceso a la Información Pública, órgano de control de la Ley 25.326 de Protección de Datos Personales de la Argentina, atiende las denuncias y reclamos de quienes consideren afectados sus derechos.</p>
+
+      <h2>Contacto</h2>
+      <p>Por cualquier duda sobre privacidad, <a href="https://malkadigital.com/#contacto">escribinos desde malkadigital.com</a>.</p>
+    </article>
+    <section class="post-cta">
+      <h2>Mirá cuánto te deja cada cliente</h2>
+      <p>Tu Hora Vale es un control de horas automático, gratis y open source para Windows. Sin cuenta, tus datos quedan en tu computadora.</p>
+      <a class="btn" href="../#download">Descargar Tu Hora Vale gratis</a> <a class="btn ghost" href="https://app.tuhoravale.com/signup">Probar 15 días gratis</a>
+    </section>
+  </main>
+  <footer>
+    <span>Tu Hora Vale · time tracker gratis y open source · MIT</span>
+    <a href="https://malkadigital.com/">Hecho por MalkaDigital · sitios y software a medida</a>
+    <a href="../como-funciona/">Cómo funciona</a>
+    <a href="../calculadora-tarifa-freelance/">Calculadora de tarifa</a>
+    <a href="../descargar/">Descargar</a>
+    <a href="../privacidad/">Privacidad</a>
+    <a href="../terminos/">Términos</a>
+    <a href="https://github.com/MalkSof/zman">github.com/MalkSof/zman</a>
+  </footer>
+</body>
+</html>

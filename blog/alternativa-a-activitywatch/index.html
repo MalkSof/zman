@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es" data-lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alternativa a ActivityWatch para medir horas por cliente</title>
+  <meta name="description" content="ActivityWatch es gratis, open source y guarda todo en tu equipo, pero no sabe de clientes ni de cobros. Qué hace bien, qué le falta a un freelancer y qué elegir.">
+  <link rel="canonical" href="https://tuhoravale.com/blog/alternativa-a-activitywatch/">
+  <link rel="alternate" hreflang="es" href="https://tuhoravale.com/blog/alternativa-a-activitywatch/">
+  <link rel="alternate" hreflang="x-default" href="https://tuhoravale.com/blog/alternativa-a-activitywatch/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Tu Hora Vale">
+  <meta property="og:url" content="https://tuhoravale.com/blog/alternativa-a-activitywatch/">
+  <meta property="og:title" content="Alternativa a ActivityWatch para medir horas por cliente">
+  <meta property="og:description" content="ActivityWatch es gratis, open source y guarda todo en tu equipo, pero no sabe de clientes ni de cobros. Qué hace bien, qué le falta a un freelancer y qué elegir.">
+  <meta property="og:image" content="https://tuhoravale.com/og-es.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Alternativa a ActivityWatch para medir horas por cliente">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Alternativa a ActivityWatch para medir horas por cliente">
+  <meta name="twitter:description" content="ActivityWatch es gratis, open source y guarda todo en tu equipo, pero no sabe de clientes ni de cobros. Qué hace bien, qué le falta a un freelancer y qué elegir.">
+  <meta name="twitter:image" content="https://tuhoravale.com/og-es.png">
+  <meta name="theme-color" content="#14161c">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Alternativa a ActivityWatch para medir horas por cliente", "description": "ActivityWatch es gratis, open source y guarda todo en tu equipo, pero no sabe de clientes ni de cobros. Qué hace bien, qué le falta a un freelancer y qué elegir.", "datePublished": "2026-12-21", "dateModified": "2026-12-21", "inLanguage": "es", "wordCount": 1015, "mainEntityOfPage": {"@type": "WebPage", "@id": "https://tuhoravale.com/blog/alternativa-a-activitywatch/"}, "image": "https://tuhoravale.com/og-es.png", "author": {"@type": "Organization", "name": "MalkaDigital", "url": "https://malkadigital.com/"}, "publisher": {"@type": "Organization", "name": "Tu Hora Vale", "url": "https://tuhoravale.com/", "logo": {"@type": "ImageObject", "url": "https://tuhoravale.com/icon.png"}}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://tuhoravale.com/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://tuhoravale.com/blog/"}, {"@type": "ListItem", "position": 3, "name": "Alternativa a ActivityWatch para medir horas por cliente", "item": "https://tuhoravale.com/blog/alternativa-a-activitywatch/"}]}</script>
+  <link rel="alternate" type="application/rss+xml" title="Tu Hora Vale" href="https://tuhoravale.com/blog/feed.xml">
+  <link rel="icon" href="../../favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="512x512" href="../../icon.png">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+  <link rel="stylesheet" href="../../site.css">
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="../../"><img src="../../icon-64.png" alt="Tu Hora Vale" width="28" height="28">Tu Hora Vale</a>
+    <nav>
+      <a href="../../">Inicio</a>
+      <a href="../../blog/">Blog</a>
+      <a href="../../como-funciona/">Cómo funciona</a>
+      <a href="../../calculadora-tarifa-freelance/">Calculadora</a>
+    </nav>
+    <div class="nav-right">
+      
+      <a class="btn small" href="../../#download">Descargar</a>
+    </div>
+  </header>
+  <main>
+    <article class="post">
+      <a class="post-back" href="../">← Todos los artículos</a>
+      <h1>Alternativa a ActivityWatch para medir horas por cliente</h1>
+      <p class="post-meta"><time datetime="2026-12-21">21 de diciembre de 2026</time> · Por el equipo de MalkaDigital · 5 min de lectura</p>
+<p><b>ActivityWatch es el mejor registro automático de tiempo que hay si lo que querés es ver en qué se te va el día, gratis, con código abierto y sin que tus datos salgan de tu computadora.</b> Lo que no tiene es la idea de cliente: no sabe para quién trabajaste ni cuánto te pagaron. Si sos freelancer y esa es la pregunta que querés contestar, hay que armarlo a mano con categorías, o usar una herramienta pensada para eso.</p>
+<p>Esta nota la escribimos los que hacemos Tu Hora Vale, que es una de esas herramientas. Los datos de ActivityWatch salen de su sitio y de su repositorio, consultados el 21 de diciembre de 2026 y enlazados al final.</p>
+
+<h2>Qué es ActivityWatch</h2>
+<p>Un programa open source, con licencia MPL 2.0, que registra solo qué aplicación y qué ventana tenés adelante, la pestaña del navegador y si estás frente a la computadora. Después agrupa ese tiempo en categorías con reglas que definís vos.</p>
+<ul>
+  <li><b>Sistemas:</b> Windows, macOS, Linux y Android.</li>
+  <li><b>Datos:</b> quedan en tu equipo. Su documentación dice que nunca se envían a un servidor.</li>
+  <li><b>Precio:</b> gratis, sin funciones bloqueadas.</li>
+  <li><b>Idioma:</b> tiene traducción al castellano desde la versión 0.14.2.</li>
+  <li><b>Estado:</b> sigue en desarrollo. La versión 0.14.4 salió el 17 de diciembre de 2026.</li>
+</ul>
+
+<h2>Lo que hace muy bien</h2>
+<ul>
+  <li><b>Es de verdad tuyo.</b> Código abierto, datos locales, sin cuenta.</li>
+  <li><b>Funciona en los tres sistemas de escritorio.</b> Si usás Mac o Linux, es la opción.</li>
+  <li><b>Es extensible.</b> Tiene una API, se le pueden agregar «watchers» para registrar otras cosas y se pueden escribir consultas propias sobre los datos.</li>
+  <li><b>Las categorías son flexibles:</b> reglas con expresiones regulares sobre la aplicación y el título de la ventana, con subcategorías.</li>
+</ul>
+
+<h2>Lo que le falta a un freelancer</h2>
+<ul>
+  <li><b>No tiene clientes.</b> Hay categorías, y una categoría se puede usar como cliente, pero no hay un lugar donde cargar a quién le trabajás.</li>
+  <li><b>No sabe cuánto cobraste.</b> No hay cobros ni pagos, así que no puede decirte cuánto te quedó por hora con cada cliente.</li>
+  <li><b>No bloquea sitios.</b> Mide las distracciones, no las frena.</li>
+  <li><b>Las reglas se escriben a mano.</b> Para cada cliente hay que pensar una expresión que matchee sus ventanas.</li>
+</ul>
+<p>Para ser justos: desde la versión 0.14.0 trae una exportación de «horas facturables», que suma las horas por categoría, les aplica una tarifa por hora si se la ponés y saca un CSV. Sirve para facturar por hora. No es lo mismo que cruzar las horas con lo que el cliente te pagó de verdad.</p>
+
+<h2>Cómo llevar horas por cliente con ActivityWatch</h2>
+<p>Se puede, y si ya lo usás conviene probarlo antes de cambiar:</p>
+<ol>
+  <li><b>Creá una categoría por cliente,</b> por ejemplo dentro de una categoría «Trabajo».</li>
+  <li><b>Escribí la regla de cada una</b> con lo que aparece en el título de la ventana cuando trabajás para ese cliente: el nombre de la carpeta del proyecto, su dominio, su nombre.</li>
+  <li><b>Revisá lo que quedó sin categoría</b> y ajustá las reglas.</li>
+  <li><b>A fin de mes, usá la exportación de horas facturables</b> para sacar las horas por categoría.</li>
+  <li><b>Llevá los cobros aparte,</b> en una planilla, y dividí lo cobrado por las horas de cada cliente. Hay una <a href="../../blog/planilla-de-horas-por-cliente-excel/">planilla para descargar</a> que hace esa división.</li>
+</ol>
+<p>Funciona. El costo es el mantenimiento: cada cliente nuevo es una regla nueva, y la cuenta de cuánto te deja cada uno la hacés vos, todos los meses.</p>
+
+<h2>La comparación</h2>
+<div class="table-wrap">
+<table>
+  <tr><th></th><th>ActivityWatch</th><th>Tu Hora Vale</th></tr>
+  <tr><th>Licencia</th><td>MPL 2.0, open source</td><td>MIT, open source</td></tr>
+  <tr><th>Precio</th><td>Gratis</td><td>App gratis; plan web opcional</td></tr>
+  <tr><th>Sistemas</th><td>Windows, macOS, Linux, Android</td><td>Windows</td></tr>
+  <tr><th>Datos</th><td>En tu equipo</td><td>En tu equipo, sin cuenta</td></tr>
+  <tr><th>Registro automático</th><td>Sí</td><td>Sí</td></tr>
+  <tr><th>Categorías</th><td>Sí, con reglas propias</td><td>Sí, con un puntaje de productividad</td></tr>
+  <tr><th>Clientes</th><td>No; se arman con categorías</td><td>Sí, con reglas simples y sugerencias</td></tr>
+  <tr><th>Cobros y tarifa real por hora</th><td>No</td><td>Sí</td></tr>
+  <tr><th>Bloqueo de sitios</th><td>No</td><td>Sí, con sesiones de foco y límites diarios</td></tr>
+  <tr><th>Asistentes de IA</th><td>No viene incluido</td><td>Conexión con Claude y ChatGPT</td></tr>
+  <tr><th>Extensible</th><td>Mucho: API, watchers, consultas</td><td>Poco: exporta a CSV</td></tr>
+</table>
+</div>
+
+<h2>Qué cambia con Tu Hora Vale</h2>
+<p>Tu Hora Vale registra lo mismo que ActivityWatch, la aplicación, el título de la ventana y el sitio, y está construida alrededor de la pregunta que ActivityWatch deja afuera: cuánto ganás por hora con cada cliente.</p>
+<ul>
+  <li><b>Los clientes son una lista,</b> no expresiones regulares. A cada uno le ponés una palabra del título de la ventana, su sitio o una app.</li>
+  <li><b>Te sugiere clientes.</b> Detecta las carpetas de proyecto que vio en tus ventanas y todavía no tienen cliente; tocás una y queda creada.</li>
+  <li><b>Anotás los cobros ahí mismo,</b> en pesos, dólares o euros, y divide lo cobrado por las horas reales.</li>
+  <li><b>Le podés preguntar a Claude o a ChatGPT</b> «¿cuánto gané por hora con este cliente?». El asistente recibe totales, nunca los títulos de tus ventanas. Ver <a href="../../blog/preguntarle-a-claude-por-tu-tiempo/">preguntale a Claude por tu semana</a>.</li>
+  <li><b>Está en castellano</b> y pensada para quien cobra en pesos y en dólares.</li>
+</ul>
+<p>El detalle de qué registra y qué no está en <a href="../../como-funciona/">cómo funciona</a>, y el paso a paso para cargar clientes, en <a href="../../blog/horas-por-cliente-sin-cronometro/">horas por cliente sin cronómetro</a>.</p>
+
+<h2>Cuándo quedarte con ActivityWatch</h2>
+<ul>
+  <li><b>Usás Mac o Linux.</b> Tu Hora Vale hoy funciona solo en Windows.</li>
+  <li><b>Querés el máximo control:</b> consultas propias, datos crudos, integraciones hechas por vos.</li>
+  <li><b>Tu pregunta es en qué se va tu tiempo,</b> no cuánto te deja cada cliente.</li>
+  <li><b>Tenés pocos clientes</b> y no te molesta mantener las reglas y hacer la cuenta a mano.</li>
+</ul>
+
+<h2>Cuándo probar Tu Hora Vale</h2>
+<ul>
+  <li>Trabajás en Windows para varios clientes y querés ver <a href="../../blog/cuanto-ganas-por-hora-como-freelancer/">cuánto ganás por hora con cada uno</a> sin armar nada.</li>
+  <li>Querés <a href="../../blog/bloquear-sitios-que-distraen-en-windows/">bloquear los sitios que te distraen</a>, además de medirlos.</li>
+  <li>Preferís cargar clientes en un formulario antes que escribir reglas.</li>
+</ul>
+<p>Las dos son gratis y guardan los datos en tu equipo, así que se pueden probar una semana en paralelo y comparar. Si venís de otro tipo de herramienta, también están comparados los <a href="../../blog/toggl-clockify-o-registro-automatico/">cronómetros como Toggl y Clockify</a> y las <a href="../../blog/alternativas-a-rescuetime/">alternativas a RescueTime</a>.</p>
+
+<div class="sources">
+  <p><b>Fuentes</b>, consultadas el 21 de diciembre de 2026.</p>
+  <ul>
+    <li><a href="https://activitywatch.net/" rel="nofollow">Sitio de ActivityWatch</a> y <a href="https://docs.activitywatch.net/en/latest/faq.html" rel="nofollow">sus preguntas frecuentes</a></li>
+    <li><a href="https://github.com/ActivityWatch/activitywatch" rel="nofollow">Repositorio en GitHub</a> y <a href="https://github.com/ActivityWatch/activitywatch/releases/tag/v0.14.4" rel="nofollow">versión 0.14.4</a></li>
+  </ul>
+</div>
+      <p class="post-note">También podés <a href="https://app.tuhoravale.com/signup">probar el panel web 15 días gratis</a>.</p>
+      <h2>Seguí leyendo</h2>
+      <div class="post-list">
+        <a class="post-card" href="../../blog/control-de-horas-por-cliente/"><time datetime="2026-12-21">21 de diciembre de 2026</time><h3>Control de horas por cliente: guía para freelancers</h3><p>Para qué sirve llevar las horas por cliente, qué anotar, los tres métodos para hacerlo (planilla, cronómetro y registro automático) y qué mirar cada mes.</p></a>
+        <a class="post-card" href="../../blog/informe-de-horas-para-un-cliente/"><time datetime="2026-12-21">21 de diciembre de 2026</time><h3>Cómo armar un informe de horas para un cliente, con ejemplo</h3><p>Qué poner en un informe de horas para un cliente, cuánto detalle dar y un ejemplo listo para copiar. Sirve para abonos, bolsas de horas y trabajo por hora.</p></a>
+        <a class="post-card" href="../../blog/planilla-de-horas-por-cliente-excel/"><time datetime="2026-12-21">21 de diciembre de 2026</time><h3>Planilla de horas por cliente en Excel y Google Sheets (gratis)</h3><p>Descargá gratis una planilla para anotar tus horas por cliente: suma las horas del mes, separa las que se cobran y calcula tu tarifa real por hora.</p></a>
+      </div>
+    </article>
+    <section class="post-cta">
+      <h2>Mirá cuánto te deja cada cliente</h2>
+      <p>Tu Hora Vale es un control de horas automático, gratis y open source para Windows. Sin cuenta, tus datos quedan en tu computadora.</p>
+      <a class="btn" href="../../#download">Descargar Tu Hora Vale gratis</a> <a class="btn ghost" href="https://app.tuhoravale.com/signup">Probar 15 días gratis</a>
+    </section>
+  </main>
+  <footer>
+    <span>Tu Hora Vale · time tracker gratis y open source · MIT</span>
+    <a href="https://malkadigital.com/">Hecho por MalkaDigital · sitios y software a medida</a>
+    <a href="../../como-funciona/">Cómo funciona</a>
+    <a href="../../calculadora-tarifa-freelance/">Calculadora de tarifa</a>
+    <a href="../../descargar/">Descargar</a>
+    <a href="../../privacidad/">Privacidad</a>
+    <a href="../../terminos/">Términos</a>
+    <a href="https://github.com/MalkSof/zman">github.com/MalkSof/zman</a>
+  </footer>
+</body>
+</html>

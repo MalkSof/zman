@@ -1,0 +1,52 @@
+# Tu Hora Vale
+
+> Control de horas automático para freelancers: mide tu trabajo sin cronómetro, lo separa por cliente y te muestra cuánto ganás por hora. App gratis para Windows.
+
+Tu Hora Vale es una app gratis y open source para Windows que registra sola en qué trabajás, separa las horas por cliente y las cruza con lo que cobrás para mostrar la tarifa real por hora. Hasta noviembre de 2026 se llamaba zman. La hace MalkaDigital.
+
+## Páginas
+
+- [Inicio](https://tuhoravale.com/): qué hace, planes, preguntas frecuentes y demo
+- [Cómo funciona](https://tuhoravale.com/como-funciona/): qué es la app, para quién es, qué registra y cuánto cuesta
+- [Registro de horas automático](https://tuhoravale.com/registro-de-horas-automatico/)
+- [Rentabilidad por cliente](https://tuhoravale.com/rentabilidad-por-cliente/)
+- [Metas con semáforo](https://tuhoravale.com/metas-con-semaforo/)
+- [Conectar Claude y ChatGPT](https://tuhoravale.com/conectar-claude-con-tus-horas/)
+- [Factura de ARCA desde tus horas](https://tuhoravale.com/factura-arca-desde-tus-horas/)
+- [Calculadora de tarifa por hora](https://tuhoravale.com/calculadora-tarifa-freelance/): cuánto cobrar la hora como freelancer, con la fórmula
+- [Descargar](https://tuhoravale.com/descargar/): comando de instalación, instalador para Windows y pasos
+- [Privacidad](https://tuhoravale.com/privacidad/): qué se registra y dónde queda
+- [Términos](https://tuhoravale.com/terminos/): condiciones de la app y del plan Freelancer
+- [Blog](https://tuhoravale.com/blog/): guías para freelancers
+
+## Blog
+
+- [Cuánto cobrar la hora como freelancer: la cuenta completa](https://tuhoravale.com/blog/cuanto-cobrar-la-hora-como-freelancer/): Cómo calcular tu tarifa por hora como freelancer, paso a paso: lo que querés ganar, tus gastos, las semanas que no trabajás y las horas que de verdad facturás.
+- [Control de horas por cliente: guía para freelancers](https://tuhoravale.com/blog/control-de-horas-por-cliente/): Para qué sirve llevar las horas por cliente, qué anotar, los tres métodos para hacerlo (planilla, cronómetro y registro automático) y qué mirar cada mes.
+- [Alternativa a ActivityWatch para medir horas por cliente](https://tuhoravale.com/blog/alternativa-a-activitywatch/): ActivityWatch es gratis, open source y guarda todo en tu equipo, pero no sabe de clientes ni de cobros. Qué hace bien, qué le falta a un freelancer y qué elegir.
+- [Horas facturables y no facturables: qué son y cómo medirlas](https://tuhoravale.com/blog/horas-facturables-y-no-facturables/): Qué cuenta como hora facturable, qué trabajo queda sin cobrar y cómo calcular tu porcentaje de horas facturables para poner bien tu tarifa.
+- [¿Cobrar por hora o por proyecto? Cuándo conviene cada una](https://tuhoravale.com/blog/cobrar-por-hora-o-por-proyecto/): Cobrar por hora, por proyecto o por abono: quién corre el riesgo en cada caso, cuándo conviene cada forma y cómo pasar de una a otra sin perder plata.
+- [Cómo armar un informe de horas para un cliente, con ejemplo](https://tuhoravale.com/blog/informe-de-horas-para-un-cliente/): Qué poner en un informe de horas para un cliente, cuánto detalle dar y un ejemplo listo para copiar. Sirve para abonos, bolsas de horas y trabajo por hora.
+- [Cómo ajustar tu tarifa freelance por inflación](https://tuhoravale.com/blog/ajustar-tarifa-freelance-por-inflacion/): Si cobrás en pesos y no ajustás, cada mes ganás menos. Tres formas de actualizar tu tarifa, cómo hacer la cuenta con el IPC y cada cuánto conviene revisarla.
+- [Abono mensual para freelancers: cómo armarlo y cuánto cobrar](https://tuhoravale.com/blog/abono-mensual-freelance/): Qué es un abono mensual, cuándo conviene, cómo calcular el precio y qué dejar por escrito: horas incluidas, tiempos de respuesta y qué pasa con el excedente.
+- [Cómo saber cuál es tu cliente más rentable (y cuál no)](https://tuhoravale.com/blog/cliente-mas-rentable/): El cliente que más paga no siempre es el que más te deja. Cómo calcular la rentabilidad de cada cliente con dos datos y qué hacer con los que quedan abajo.
+- [Cómo presupuestar un proyecto freelance sin quedarte corto](https://tuhoravale.com/blog/como-presupuestar-un-proyecto-freelance/): Un método en seis pasos para presupuestar un proyecto freelance: definir el alcance, estimar con horas reales, sumar lo que nadie cuenta y poner límites.
+- [Cómo subirle el precio a un cliente, con mensajes de ejemplo](https://tuhoravale.com/blog/como-subirle-el-precio-a-un-cliente/): Cuándo y cómo avisarle a un cliente que tu tarifa aumenta: cuánto subir, con cuánta anticipación y tres mensajes de ejemplo para copiar y adaptar.
+- [Planilla de horas por cliente en Excel y Google Sheets (gratis)](https://tuhoravale.com/blog/planilla-de-horas-por-cliente-excel/): Descargá gratis una planilla para anotar tus horas por cliente: suma las horas del mes, separa las que se cobran y calcula tu tarifa real por hora.
+- [Toggl, Clockify o registro automático: cuál te conviene](https://tuhoravale.com/blog/toggl-clockify-o-registro-automatico/): Comparación de Toggl, Clockify, Harvest y Tu Hora Vale para freelancers: plan gratis, precio, idioma, cómo registran el tiempo y qué hacen con tus clientes.
+- [Cuántas horas te lleva cada cliente, sin usar cronómetro](https://tuhoravale.com/blog/horas-por-cliente-sin-cronometro/): Los cronómetros fallan porque dependen de tu memoria. Cómo medir las horas de cada cliente en automático, paso a paso, y qué mirar cada semana.
+- [Cuánto ganás por hora como freelancer y cómo calcularlo](https://tuhoravale.com/blog/cuanto-ganas-por-hora-como-freelancer/): Tu tarifa por hora no es la que le pasás al cliente. Cómo calcular la tarifa real de cada cliente, qué horas se te escapan y qué hacer con el número.
+- [Registro de horas con MCP: preguntale a Claude por tu semana](https://tuhoravale.com/blog/preguntarle-a-claude-por-tu-tiempo/): Conectá un time tracker automático con Claude o ChatGPT usando MCP y preguntá por tu semana en lenguaje natural: configuración, ejemplos y qué ve el asistente.
+- [Cómo bloquear sitios que distraen en Windows, gratis](https://tuhoravale.com/blog/bloquear-sitios-que-distraen-en-windows/): Cuatro formas de bloquear YouTube, redes y otros sitios que distraen en Windows: archivo hosts, extensiones, sesiones de foco y límites diarios.
+- [Cuánto cuesta una interrupción: 23 minutos y otros datos](https://tuhoravale.com/blog/cuanto-cuesta-una-interrupcion/): Lo que dice la investigación sobre las interrupciones, en números: cuánto tardamos en retomar una tarea y cómo medir tu propio día.
+- [Alternativas a RescueTime gratis y open source](https://tuhoravale.com/blog/alternativas-a-rescuetime/): Comparación de RescueTime, ActivityWatch, ManicTime, Toggl y zman: precio, dónde quedan tus datos, sistemas, bloqueo de sitios e IA.
+
+## Acciones
+
+- Instalar en Windows desde PowerShell: `powershell -c "irm https://tuhoravale.com/install.ps1 | iex"`
+- [Descargar el instalador para Windows](https://github.com/MalkSof/zman/releases/download/v0.7.1/TuHoraVale_0.7.1_x64-setup.exe)
+- [Probar el plan Freelancer 15 días gratis](https://app.tuhoravale.com/signup)
+
+## Optional
+
+- [Código fuente en GitHub](https://github.com/MalkSof/zman)
