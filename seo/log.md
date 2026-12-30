@@ -3,6 +3,10 @@
 What the Monday task did, newest first. It reads this before starting, so
 it does not repeat itself, and can see later what worked.
 
+## 2026-12-30 (pedido por el dueño)
+
+**Cambio:** botón «Ver demo» en la primera pantalla de la portada. Abre el panel con datos inventados, sin crear una cuenta (`https://app.tuhoravale.com/demo`, fuera de los buscadores). Sin cambios de SEO.
+
 ## 2026-12-29, cuarto cambio (pedido por el dueño)
 
 **Cambio:** la página de privacidad cuenta qué se guarda al facturar en ARCA. Sin cambios de SEO.
